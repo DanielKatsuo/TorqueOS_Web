@@ -7,7 +7,7 @@
     ViewData["ActionDestino"] = "CadastrarCliente";
 }
 
-@await Html.PartialAsync("../Partials/_PartialFormulario", Model)
+@await Html.PartialAsync("../Clientes/Partials/_PartialFormulario", Model)
 
 <script>
     document.getElementById("formCadastro").onsubmit = function() {
@@ -15,10 +15,27 @@
             const spinner = document.getElementById("spinner");
             const btnText = document.getElementById("btnText");
             const btnIcon = document.getElementById("btmAddIcon")
-            // Estado de carregamento
             btn.disabled = true;
             spinner.classList.remove("hidden");
             btnIcon.innerText = "";
             btnText.innerText = "Processando...";
     };
+
+    const tel = document.getElementById('telefoneId');
+
+    tel.addEventListener('input', (e) => {
+        let valor = e.target.value;
+        valor = valor.replace(/\D/g, "");
+        if (valor.length > 0) {
+            valor = valor.replace(/^(\d{2})/, "($1) ");
+        }
+        if (valor.length > 7) {
+            if (valor.length > 12) {
+                valor = valor.replace(/(\d{5})(\d{4})$/, "$1-$2");
+            } else {
+                valor = valor.replace(/(\d{4})(\d{4})$/, "$1-$2");
+            }
+        }
+        e.target.value = valor;
+    });
 </script>

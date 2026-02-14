@@ -56,7 +56,7 @@ namespace TorqueOS.Controllers
                     TotalPaginas = (int)Math.Ceiling(totalClientes / (double)tamanhoPagina)
                 };
 
-                return PartialView("_PartialTabela", viewModel);
+                return PartialView("../Clientes/Partials/_PartialTabela", viewModel);
             }
             catch (Exception ex)
             {
