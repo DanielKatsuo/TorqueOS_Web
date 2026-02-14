@@ -1,0 +1,24 @@
+﻿@using TorqueOS.Models.Clientes
+@model IEnumerable<VisualizarClientes>
+
+@{
+    ViewData["Title"] = "Clientes";
+    ViewData["Subtitle"] = "Cadastrar Clientes";
+    ViewData["ActionDestino"] = "CadastrarCliente";
+}
+
+@await Html.PartialAsync("../Clientes/Shared/_PartialFormulario", Model)
+
+<script>
+    document.getElementById("formCadastro").onsubmit = function() {
+            const btn = document.getElementById("btnSubmit");
+            const spinner = document.getElementById("spinner");
+            const btnText = document.getElementById("btnText");
+            const btnIcon = document.getElementById("btmAddIcon")
+            // Estado de carregamento
+            btn.disabled = true;
+            spinner.classList.remove("hidden");
+            btnIcon.innerText = "";
+            btnText.innerText = "Processando...";
+    };
+</script>

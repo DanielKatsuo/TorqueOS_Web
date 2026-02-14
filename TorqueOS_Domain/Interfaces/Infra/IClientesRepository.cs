@@ -1,0 +1,11 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using TorqueOS_Domain.Entities;
+
+namespace TorqueOS_Domain.Interfaces.Infra
+{
+    public interface IClientesRepository : IBaseRepository<Clientes>
+    {
+    }
+}

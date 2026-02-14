@@ -1,0 +1,115 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+    ViewData["Subtitle"] = "Visão Geral do sistema";
+}
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-3 bg-slate-900/30 backdrop-blur-sm border border-slate-800/50 p-6 rounded-xl">
+        <div class="flex items-center gap-4 mb-6">
+            <div class="w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-light shadow-lg shadow-primary/20">
+                <span class="material-icons-outlined text-white">security</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white">Segurança</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg">
+                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                    <span class="material-icons-outlined text-base">person</span>
+                    <span class="font-semibold text-sm uppercase tracking-wider">Usuários Ativos</span>
+                </div>
+                <p class="text-4xl font-bold text-white">12</p>
+                <p class="text-sm text-slate-400 mt-1">usuários logados agora.</p>
+            </div>
+            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg">
+                <div class="flex items-center gap-3 text-slate-400 mb-4">
+                    <span class="material-icons-outlined text-base">login</span>
+                    <span class="font-semibold text-sm uppercase tracking-wider">Últimos Acessos</span>
+                </div>
+                <ul class="space-y-3">
+                    <li class="flex items-center justify-between text-sm">
+                        <span class="text-slate-300">usuario1@torqueos.com</span>
+                        <span class="text-slate-400">Desktop - 2 min atrás</span>
+                    </li>
+                    <li class="flex items-center justify-between text-sm">
+                        <span class="text-slate-300">usuario2@torqueos.com</span>
+                        <span class="text-slate-400">Mobile - 5 min atrás</span>
+                    </li>
+                    <li class="flex items-center justify-between text-sm">
+                        <span class="text-slate-300">usuario3@torqueos.com</span>
+                        <span class="text-slate-400">Desktop - 15 min atrás</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="lg:col-span-3 bg-slate-900/30 backdrop-blur-sm border border-slate-800/50 p-6 rounded-xl">
+        <div class="flex items-center gap-4 mb-6">
+            <div class="w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-light shadow-lg shadow-primary/20">
+                <span class="material-icons-outlined text-white">edit</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">Cadastros</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-3 text-slate-400">
+                        <span class="material-icons-outlined text-base">group</span>
+                        <span class="font-semibold text-sm uppercase tracking-wider">Clientes</span>
+                    </div>
+                    <a class="text-sm font-semibold text-primary-light hover:underline" href="#">Ver todos</a>
+                </div>
+                <p class="text-4xl font-bold text-white">254</p>
+                <p class="text-sm text-slate-400 mt-1"><span class="text-green-500">+12</span> na última semana.</p>
+            </div>
+            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-3 text-slate-400">
+                        <span class="material-icons-outlined text-base">directions_car</span>
+                        <span class="font-semibold text-sm uppercase tracking-wider">Veículos</span>
+                    </div>
+                    <a class="text-sm font-semibold text-primary-light hover:underline" href="#">Ver todos</a>
+                </div>
+                <p class="text-4xl font-bold text-white">312</p>
+                <p class="text-sm text-slate-400 mt-1"><span class="text-green-500">+20</span> no último mês.</p>
+            </div>
+        </div>
+    </div>
+    <div class="lg:col-span-3 bg-slate-900/30 backdrop-blur-sm border border-slate-800/50 p-6 rounded-xl">
+        <div class="flex items-center gap-4 mb-6">
+            <div class="w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-light shadow-lg shadow-primary/20">
+                <span class="material-icons-outlined text-white">home_repair_service</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">Serviços</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg flex flex-col">
+                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                    <span class="material-icons-outlined text-base">pending_actions</span>
+                    <span class="font-semibold text-sm uppercase tracking-wider">Pendentes</span>
+                </div>
+                <p class="text-4xl font-bold text-white mt-auto">8</p>
+            </div>
+            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg flex flex-col">
+                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                    <span class="material-icons-outlined text-base">construction</span>
+                    <span class="font-semibold text-sm uppercase tracking-wider">Em Andamento</span>
+                </div>
+                <p class="text-4xl font-bold text-white mt-auto">15</p>
+            </div>
+            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg flex flex-col">
+                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                    <span class="material-icons-outlined text-base">task_alt</span>
+                    <span class="font-semibold text-sm uppercase tracking-wider">Concluídos Hoje</span>
+                </div>
+                <p class="text-4xl font-bold text-white mt-auto">22</p>
+            </div>
+            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg flex flex-col">
+                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                    <span class="material-icons-outlined text-base">paid</span>
+                    <span class="font-semibold text-sm uppercase tracking-wider">Faturamento Dia</span>
+                </div>
+                <p class="text-4xl font-bold text-white mt-auto">R$ 5.8K</p>
+            </div>
+        </div>
+    </div>
+</div>
