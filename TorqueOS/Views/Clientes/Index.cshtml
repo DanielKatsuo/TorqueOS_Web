@@ -1,6 +1,3 @@
-@using TorqueOS.Models.Utils;
-@using TorqueOS.Models.Clientes;
-@model PaginaçãoTabela<VisualizarClientes>
 @{
     ViewData["Title"] = "Clientes";
     ViewData["Subtitle"] = "Visão Geral de Clientes";
@@ -17,6 +14,7 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+
     <script>
         tailwind.config = {
           darkMode: "class",
@@ -69,19 +67,19 @@
     </div>
 
     @section Scripts {
-        <script>
-            function carregarGrid(pagina = 1) {
-                $("#gridContainer").load("../Cliente/ListarClientes?pagina=" + pagina);
-            }
+    <script>
+        function carregarGrid(pagina = 1) {
+            $("#gridContainer").load("../Clientes/ObterTabela?pagina=" + pagina);
+        }
 
-            $(document).ready(function () {
-                carregarGrid();
-            });
+        $(document).ready(function () {
+            carregarGrid();
+        });
 
-            function UrlCad(){
-                window.location.href = "../Clientes/Cadastrar";
-            }
-        </script>
+        function UrlCad(){
+            window.location.href = "../Clientes/Cadastrar";
+        }
+    </script>
     }
 </body>
 </html>

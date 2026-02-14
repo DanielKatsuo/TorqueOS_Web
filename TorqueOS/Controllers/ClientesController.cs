@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using TorqueOS.Models.Clientes;
+using TorqueOS.Models.Utils;
 using TorqueOS_Domain.DTOs.Clientes;
+using TorqueOS_Domain.Entities;
 using TorqueOS_Domain.Interfaces.Services;
 
 namespace TorqueOS.Controllers
@@ -39,9 +41,29 @@ namespace TorqueOS.Controllers
             }
         }
 
-        //public async Task<IActionResult> ObterTabela(int pagina = 1)
-        //{
-        //    int tamanhoPagina = 10;
-        //}
+        public async Task<IActionResult> ObterTabela(int pagina = 1)
+        {
+            try
+            {
+                int tamanhoPagina = 10;
+                var retorno = await _service.ObterClientesParaGrid(pagina, tamanhoPagina);
+                var totalClientes = await _service.GetTotalClientes();
+                var conversao = _map.Map<IEnumerable<VisualizarClientes>>(retorno);
+                var viewModel = new PaginacaoTabela<VisualizarClientes>
+                {
+                    Itens = conversao,
+                    PaginaAtual = pagina,
+                    TotalPaginas = (int)Math.Ceiling(totalClientes / (double)tamanhoPagina)
+                };
+
+                return PartialView("_PartialTabela", viewModel);
+            }
+            catch (Exception ex)
+            {
+                // Isso vai te ajudar a ver o erro no log de saída do Visual Studio
+                System.Diagnostics.Debug.WriteLine(ex.Message);
+                return StatusCode(500, ex.Message);
+            }
+        }
     }
 }

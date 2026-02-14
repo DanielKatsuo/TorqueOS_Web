@@ -7,7 +7,7 @@
     ViewData["ActionDestino"] = "CadastrarCliente";
 }
 
-@await Html.PartialAsync("../Clientes/Shared/_PartialFormulario", Model)
+@await Html.PartialAsync("../Partials/_PartialFormulario", Model)
 
 <script>
     document.getElementById("formCadastro").onsubmit = function() {

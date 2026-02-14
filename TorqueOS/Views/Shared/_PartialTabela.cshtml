@@ -1,6 +1,6 @@
 ﻿@using TorqueOS.Models.Utils;
 @using TorqueOS.Models.Clientes;
-@model PaginaçãoTabela<VisualizarClientes>
+@model PaginacaoTabela<VisualizarClientes>
 
 <div class="bg-white/30 dark:bg-slate-900/40 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
     <table class="w-full text-left">
@@ -16,22 +16,22 @@
             @foreach (var item in Model.Itens)
             {
                 <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                <td class="p-4 text-slate-800 dark:text-slate-100">@item.NomeCliente</td>
-                <td class="p-4 text-slate-500 dark:text-slate-400">@item.Telefone</td>
-                <td class="p-4 text-right">
-                    <div class="inline-flex gap-2">
-                        <button class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary dark:hover:text-primary transition-colors">
-                            <span class="material-symbols-outlined text-base">visibility</span>
-                        </button>
-                        <button class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary dark:hover:text-primary transition-colors">
-                            <span class="material-symbols-outlined text-base">edit</span>
-                        </button>
-                        <button class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:text-rose-500 dark:hover:text-rose-500 transition-colors">
-                            <span class="material-symbols-outlined text-base">delete</span>
-                        </button>
-                    </div>
-                </td>
-            </tr>
+                    <td class="p-4 text-slate-800 dark:text-slate-100">@item.NomeCliente</td>
+                    <td class="p-4 text-slate-500 dark:text-slate-400">@item.Telefone</td>
+                    <td class="p-4 text-right">
+                        <div class="inline-flex gap-2">
+                            <button class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary dark:hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined text-base">visibility</span>
+                            </button>
+                            <button class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary dark:hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined text-base">edit</span>
+                            </button>
+                            <button class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:text-rose-500 dark:hover:text-rose-500 transition-colors">
+                                <span class="material-symbols-outlined text-base">delete</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
             }
         </tbody>
     </table>
@@ -48,10 +48,10 @@
         <div class="flex items-center gap-6 text-sm text-slate-500 dark:text-slate-400">
             <span>Página @Model.PaginaAtual de @Model.TotalPaginas</span>
             <div class="flex items-center gap-1">
-                <button class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50" disabled="">
+                <button onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
                     <span class="material-symbols-outlined text-lg">chevron_left</span>
                 </button>
-                <button class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                <button onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
                     <span class="material-symbols-outlined text-lg">chevron_right</span>
                 </button>
             </div>

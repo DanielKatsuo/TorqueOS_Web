@@ -1,6 +1,6 @@
 ﻿namespace TorqueOS.Models.Utils
 {
-    public class PaginaçãoTabela<T> where T : class
+    public class PaginacaoTabela<T> where T : class
     {
         public required IEnumerable<T> Itens { get; set; }
         public int PaginaAtual { get; set; }

@@ -7,5 +7,7 @@ namespace TorqueOS_Domain.Interfaces.Infra
 {
     public interface IClientesRepository : IBaseRepository<Clientes>
     {
+        Task<IEnumerable<Clientes>> GetClientesForGrid(int pagina, int tamanhoPagina);
+        Task<int> GetTotalClientes();
     }
 }

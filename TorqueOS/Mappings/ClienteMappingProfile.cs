@@ -8,6 +8,7 @@ namespace TorqueOS.Mappings
     {
         public ClienteMappingProfile () {
             CreateMap<CadastrarClientes, CadastrarClientesDTO>();
+            CreateMap<VisualizarClientes, VisualizarClientesDTO>().ReverseMap();
         }
     }
 }

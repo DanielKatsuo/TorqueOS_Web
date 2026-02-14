@@ -11,7 +11,7 @@ using TorqueOS_Domain.Helpers;
 
 namespace TorqueOS_Services.Services
 {
-    public class ClientesService (IClientesRepository repo, IMapper map) : IClientesService
+    public class ClientesService(IClientesRepository repo, IMapper map) : IClientesService
     {
         private readonly IClientesRepository _repo = repo;
         private readonly IMapper _mapper = map;
@@ -20,7 +20,7 @@ namespace TorqueOS_Services.Services
             try
             {
                 dados.NomeCliente = dados.NomeCliente?.Trim();
-                if(dados.Telefone is not null) dados.Telefone = StringHelpers.SomenteNumeros(dados.Telefone);
+                if (dados.Telefone is not null) dados.Telefone = StringHelpers.SomenteNumeros(dados.Telefone);
                 var request = _mapper.Map<Clientes>(dados);
                 request.DT_Cadastro = DateTime.Now;
                 await _repo.Add(request);
@@ -29,6 +29,32 @@ namespace TorqueOS_Services.Services
             {
                 throw new Exception($"Erro ao adicionar cliente: {ex.Message}");
             }
+        }
+
+        public async Task<IEnumerable<VisualizarClientesDTO>> ObterClientesParaGrid(int pagina, int tamanhoPagina)
+        {
+            try
+            {
+                var consulta = await _repo.GetClientesForGrid(pagina, tamanhoPagina);
+                return _mapper.Map<IEnumerable<VisualizarClientesDTO>>(consulta);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Erro ao obter clientes para grid: {ex.Message}");
+            }
+        }
+
+        public async Task<int> GetTotalClientes()
+        {
+            try
+            {
+                return await _repo.GetTotalClientes();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Erro ao obter total de clientes: {ex.Message}");
+            }
+
         }
     }
 }
