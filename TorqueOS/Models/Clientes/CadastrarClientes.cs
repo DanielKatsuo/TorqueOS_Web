@@ -5,7 +5,11 @@ namespace TorqueOS.Models.Clientes
 {
     public class CadastrarClientes
     {
+        [Required(ErrorMessage = "O nome é obrigatório.")]
         public string? NomeCliente { get; set; }
+
+        [Required(ErrorMessage = "Informe o telefone.")]
+        [RegularExpression(@"^\(\d{2}\) \d{4,5}-\d{4}$", ErrorMessage = "Formato de telefone inválido.")]
         public string? Telefone { get; set; }
     }
 }

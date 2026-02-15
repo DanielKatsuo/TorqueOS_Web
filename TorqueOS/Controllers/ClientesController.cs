@@ -30,10 +30,14 @@ namespace TorqueOS.Controllers
         {
             try
             {
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest(ModelState);
+                }
                 var request = _map.Map<CadastrarClientesDTO>(dados);
                 await _service.AdicionarClientes(request);
                 TempData["Sucesso"] = $"{dados.NomeCliente} adicionado com sucesso!";
-                return RedirectToAction("Index");
+                return Ok();
             }
             catch (Exception ex)
             {
@@ -60,7 +64,6 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                // Isso vai te ajudar a ver o erro no log de saída do Visual Studio
                 System.Diagnostics.Debug.WriteLine(ex.Message);
                 return StatusCode(500, ex.Message);
             }

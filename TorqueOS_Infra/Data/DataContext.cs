@@ -14,5 +14,24 @@ namespace TorqueOS_Infra.Data
         public DbSet<Servicos> Servico { get; set; }
         public DbSet<Usuarios> Usuario { get; set; }
         public DbSet<ItensServico> ItemServico { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            #region Clientes
+            modelBuilder.Entity<Clientes>(entity =>
+            {
+                entity.ToTable("Cliente");
+
+                entity.HasKey(p => new { p.ID_Cliente, p.Nome, p.Contato });
+
+                entity.Property(p => p.Nome)
+                      .IsRequired();
+                entity.Property(p => p.Contato)
+                      .IsRequired();
+            });
+            #endregion
+        }
     }
 }

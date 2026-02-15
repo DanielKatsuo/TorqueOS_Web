@@ -10,16 +10,51 @@
 @await Html.PartialAsync("../Clientes/Partials/_PartialFormulario", Model)
 
 <script>
-    document.getElementById("formCadastro").onsubmit = function() {
-            const btn = document.getElementById("btnSubmit");
-            const spinner = document.getElementById("spinner");
-            const btnText = document.getElementById("btnText");
-            const btnIcon = document.getElementById("btmAddIcon")
-            btn.disabled = true;
-            spinner.classList.remove("hidden");
-            btnIcon.innerText = "";
-            btnText.innerText = "Processando...";
-    };
+    $(document).ready(function () {
+        $("#formCadastro").on("submit", function (e) {
+            e.preventDefault();
+
+            var $form = $(this);
+            var $btn = $("#btnSubmit");
+            var $spinner = $("#spinner");
+            var $btnText = $("#btnText");
+            var $btnIcon = $("#btmAddIcon");
+            var originalBtnText = $btnText.text();
+
+            if ($form.valid()) {
+                // UI Loading State
+                $btn.prop("disabled", true);
+                $spinner.removeClass("hidden");
+                $btnIcon.addClass("hidden");
+                $btnText.text("Processando...");
+
+                $.ajax({
+                    url: $form.attr("action"),
+                    type: "POST",
+                    data: $form.serialize(),
+                    success: function (response) {
+                        notifcacaoSucesso("Dados salvos com sucesso!");
+                    },
+                    error: function (xhr) {
+                        var msg = "Erro ao salvar.";
+                        if(xhr.responseText) {
+                            msg += " " + xhr.responseText;
+                        }
+                        notificacaoErro("Erro ao salvar:" + msg);
+                    },
+                    complete: function () {
+                        // Reset UI State
+                        $btn.prop("disabled", false);
+                        $spinner.addClass("hidden");
+                        $btnIcon.removeClass("hidden");
+                        $btnText.text(originalBtnText);
+                    }
+                });
+            } else {
+                // Form is invalid, validation plugin handles UI
+            }
+        });
+    });
 
     const tel = document.getElementById('telefoneId');
 
@@ -38,4 +73,6 @@
         }
         e.target.value = valor;
     });
+
+
 </script>
