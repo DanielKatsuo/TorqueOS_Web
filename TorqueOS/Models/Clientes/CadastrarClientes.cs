@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TorqueOS.Models.Clientes
 {
-    public class CadastrarClientes
+    public class CadastrarEditarClientes
     {
         [Required(ErrorMessage = "O nome é obrigatório.")]
         public string? NomeCliente { get; set; }

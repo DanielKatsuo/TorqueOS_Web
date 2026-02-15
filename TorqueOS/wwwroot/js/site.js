@@ -73,6 +73,7 @@ function closeNotify(id) {
     }
 }
 
+
 // 1. Sucesso
 const notifcacaoSucesso = (msg) => notificacao("Sucesso", msg, "success");
 // 2. Erro

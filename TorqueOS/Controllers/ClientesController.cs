@@ -26,7 +26,7 @@ namespace TorqueOS.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CadastrarCliente(CadastrarClientes dados)
+        public async Task<IActionResult> CadastrarCliente(CadastrarEditarClientes dados)
         {
             try
             {
@@ -36,9 +36,23 @@ namespace TorqueOS.Controllers
                 }
                 var request = _map.Map<CadastrarClientesDTO>(dados);
                 await _service.AdicionarClientes(request);
-                TempData["Sucesso"] = $"{dados.NomeCliente} adicionado com sucesso!";
                 return Ok();
             }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditarCliente(int id)
+        {
+            try
+            {
+                var cliente = await _service.ObterClienteUnico(id);
+                _map.Map<VisualizarClientes>(cliente);
+                return View("../Clientes/Editar", id);
+            } 
             catch (Exception ex)
             {
                 return BadRequest(ex.Message);

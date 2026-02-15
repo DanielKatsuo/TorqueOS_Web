@@ -56,5 +56,18 @@ namespace TorqueOS_Services.Services
             }
 
         }
+
+        public Task<VisualizarClientesDTO> ObterClienteUnico(int id)
+        {
+            try
+            {
+                var consulta = _repo.GetById(id);
+                return Task.FromResult(_mapper.Map<VisualizarClientesDTO>(consulta));
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Erro ao obter cliente: {ex.Message}");
+            }
+        }
     }
 }
