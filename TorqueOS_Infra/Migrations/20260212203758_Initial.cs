@@ -24,7 +24,7 @@ namespace TorqueOS_Infra.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Cliente", x => x.ID_Cliente);
+                    table.PrimaryKey("PK_Cliente", x => new { x.ID_Cliente, x.Nome, x.Contato });
                 });
 
             migrationBuilder.CreateTable(

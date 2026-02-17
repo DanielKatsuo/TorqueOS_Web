@@ -62,11 +62,25 @@ namespace TorqueOS_Services.Services
             try
             {
                 var consulta = _repo.GetById(id);
-                return Task.FromResult(_mapper.Map<VisualizarClientesDTO>(consulta));
+                return Task.FromResult(_mapper.Map<VisualizarClientesDTO>(consulta.Result));
             }
             catch (Exception ex)
             {
                 throw new Exception($"Erro ao obter cliente: {ex.Message}");
+            }
+        }
+
+        public Task<bool> AtualizarCliente(CadastrarClientesDTO request)
+        {
+            var updateRequest = _mapper.Map<Clientes>(request);
+            try
+            {
+                _repo.Update(updateRequest);
+                return Task.FromResult(true);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Erro ao atualizar cliente: {ex.Message}");
             }
         }
     }

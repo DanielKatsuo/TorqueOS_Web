@@ -12,6 +12,7 @@ namespace TorqueOS_Domain.Interfaces.Services
         Task<IEnumerable<VisualizarClientesDTO>> ObterClientesParaGrid(int pagina, int tamanhoPagina);
         Task<int> GetTotalClientes();
         Task<VisualizarClientesDTO> ObterClienteUnico(int id);
+        Task<bool> AtualizarCliente (CadastrarClientesDTO request);
 
     }
 }

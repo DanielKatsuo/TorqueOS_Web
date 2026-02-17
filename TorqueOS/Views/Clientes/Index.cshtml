@@ -74,14 +74,14 @@
                 window.location.href = "../Clientes/Cadastrar";
             }
       
-            // function editarCliente(id) {
-            //     if (!id) {
-            //         console.error("ID inválido");
-            //         return;
-            //     }
-            //     const url = `../Clientes/Editar?id=${encodeURIComponent(id)}`;
-            //     window.location.assign(url);
-            // }
+            function EditarClienteId(id) {
+                if (!id) {
+                    console.error("ID inválido");
+                    return;
+                }
+                const url = `../Clientes/EditarCliente?id=${encodeURIComponent(id)}`;
+                window.location.assign(url);
+            }
 
         </script>
     }

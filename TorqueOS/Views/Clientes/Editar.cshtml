@@ -1,10 +1,11 @@
 ﻿@{
     ViewData["Title"] = "Clientes";
     ViewData["Subtitle"] = "Editar Cliente";
-    ViewData["ActionDestino"] = "EditarCliente";
+    ViewData["ActionDestino"] = "SalvarAlteracaoCliente";
+
 }
 
-@await Html.PartialAsync("../Partials/_PartialFormulario")
+@await Html.PartialAsync("../Clientes/Partials/_PartialFormulario")
 
 <script>
     document.getElementById("formCadastro").onsubmit = function() {
@@ -12,10 +13,89 @@
             const spinner = document.getElementById("spinner");
             const btnText = document.getElementById("btnText");
             const btnIcon = document.getElementById("btmAddIcon")
-            // Estado de carregamento
             btn.disabled = true;
             spinner.classList.remove("hidden");
             btnIcon.innerText = "";
             btnText.innerText = "Processando...";
     };
+
+    $(document).ready(function () {
+        $("#formCadastro").on("submit", function (e) {
+            e.preventDefault();
+
+            var $form = $(this);
+            var $btn = $("#btnSubmit");
+            var $spinner = $("#spinner");
+            var $btnText = $("#btnText");
+            var $btnIcon = $("#btmAddIcon");
+            var originalBtnText = $btnText.text();
+
+            if ($form.valid()) {
+                // UI Loading State
+                $btn.prop("disabled", true);
+                $spinner.removeClass("hidden");
+                $btnIcon.addClass("hidden");
+                $btnText.text("Processando...");
+
+                $.ajax({
+                    url: $form.attr("action"),
+                    type: "POST",
+                    data: $form.serialize(),
+                    success: function (response) {
+                        notifcacaoSucesso("Dados salvos com sucesso!");
+                    },
+                    error: function (xhr) {
+                        var msg = "Erro ao salvar.";
+                        if(xhr.responseText) {
+                            msg += " " + xhr.responseText;
+                        }
+                        notificacaoErro("Erro ao salvar:" + msg);
+                    },
+                    complete: function () {
+                        // Reset UI State
+                        $btn.prop("disabled", false);
+                        $spinner.addClass("hidden");
+                        $btnIcon.removeClass("hidden");
+                        $btnText.text(originalBtnText);
+                    }
+                });
+            } else {
+                // Form is invalid, validation plugin handles UI
+            }
+        });
+    });
+
+    const tel = document.getElementById('telefoneId');
+
+    tel.addEventListener('input', (e) => {
+        let valor = e.target.value;
+        valor = valor.replace(/\D/g, "");
+        if (valor.length > 0) {
+            valor = valor.replace(/^(\d{2})/, "($1) ");
+        }
+        if (valor.length > 7) {
+            if (valor.length > 12) {
+                valor = valor.replace(/(\d{5})(\d{4})$/, "$1-$2");
+            } else {
+                valor = valor.replace(/(\d{4})(\d{4})$/, "$1-$2");
+            }
+        }
+        e.target.value = valor;
+    });
+
+        tel.addEventListener('change', (e) => {
+        let valor = e.target.value;
+        valor = valor.replace(/\D/g, "");
+        if (valor.length > 0) {
+            valor = valor.replace(/^(\d{2})/, "($1) ");
+        }
+        if (valor.length > 7) {
+            if (valor.length > 12) {
+                valor = valor.replace(/(\d{5})(\d{4})$/, "$1-$2");
+            } else {
+                valor = valor.replace(/(\d{4})(\d{4})$/, "$1-$2");
+            }
+        }
+        e.target.value = valor;
+    });
 </script>

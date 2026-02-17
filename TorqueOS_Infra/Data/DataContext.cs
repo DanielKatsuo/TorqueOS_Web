@@ -24,7 +24,7 @@ namespace TorqueOS_Infra.Data
             {
                 entity.ToTable("Cliente");
 
-                entity.HasKey(p => new { p.ID_Cliente, p.Nome, p.Contato });
+                entity.HasKey(p => new { p.ID_Cliente });
 
                 entity.Property(p => p.Nome)
                       .IsRequired();

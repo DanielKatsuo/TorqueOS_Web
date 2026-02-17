@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 using TorqueOS_Domain.Entities;
 using TorqueOS_Domain.Interfaces.Infra;
 using TorqueOS_Infra.Data;
@@ -17,10 +18,11 @@ namespace TorqueOS_Infra.Repositories
             try
             {
                 var query = _context.Cliente.AsNoTracking();
-                return await query.OrderBy(p => p.ID_Cliente)
+                var retorno = await query.OrderBy(p => p.ID_Cliente)
                                .Skip((pagina - 1) * tamanhoPagina)
                                .Take(tamanhoPagina)
                                .ToListAsync();
+                return retorno;
             }
             catch (Exception ex)
             {

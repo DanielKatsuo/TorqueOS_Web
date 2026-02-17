@@ -44,14 +44,33 @@ namespace TorqueOS.Controllers
             }
         }
 
+        [HttpPost]
+        public async Task<IActionResult> SalvarAlteracaoCliente(CadastrarEditarClientes dados)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest(ModelState);
+                }
+                var request = _map.Map<CadastrarClientesDTO>(dados);
+                await _service.AtualizarCliente(request); //TODO: UpdateCliente
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
         [HttpGet]
         public async Task<IActionResult> EditarCliente(int id)
         {
             try
             {
                 var cliente = await _service.ObterClienteUnico(id);
-                _map.Map<VisualizarClientes>(cliente);
-                return View("../Clientes/Editar", id);
+                var retorno = _map.Map<CadastrarEditarClientes>(cliente);
+                return View("../Clientes/Editar", retorno);
             } 
             catch (Exception ex)
             {
