@@ -1,6 +1,14 @@
 <Solution>
-  <Project Path="TorqueOS/TorqueOS.csproj" />
-  <Project Path="TorqueOS_Core/TorqueOS_Services.csproj" />
-  <Project Path="TorqueOS_Domain/TorqueOS_Domain.csproj" />
-  <Project Path="TorqueOS_Infra/TorqueOS_Infra.csproj" />
+  <Folder Name="/1 - View/">
+    <Project Path="TorqueOS/TorqueOS.csproj" />
+  </Folder>
+  <Folder Name="/2 - Services/">
+    <Project Path="TorqueOS_Core/TorqueOS_Services.csproj" />
+  </Folder>
+  <Folder Name="/3 - Domain/">
+    <Project Path="TorqueOS_Domain/TorqueOS_Domain.csproj" />
+  </Folder>
+  <Folder Name="/4 - Infra/">
+    <Project Path="TorqueOS_Infra/TorqueOS_Infra.csproj" />
+  </Folder>
 </Solution>

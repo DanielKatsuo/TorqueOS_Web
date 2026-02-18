@@ -5,6 +5,8 @@ namespace TorqueOS.Models.Clientes
 {
     public class CadastrarEditarClientes
     {
+        public int? Id { get; set; }
+
         [Required(ErrorMessage = "O nome é obrigatório.")]
         public string? NomeCliente { get; set; }
 

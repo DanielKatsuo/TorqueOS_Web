@@ -2,6 +2,7 @@
 {
     public class CadastrarClientesDTO
     {
+        public int? id { get; set; }
         public string? NomeCliente { get; set; }
         public string? Telefone { get; set; }
     }

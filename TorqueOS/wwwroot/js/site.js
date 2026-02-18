@@ -84,3 +84,24 @@ const notificacaoInfo = (msg) => notificacao("Informação", msg, "info");
 const notificaoAviso = (msg) => notificacao("Atenção", msg, "warning");
 // 5. Personalizado (Exemplo: Especial/Sistema)
 const notificacaoEspecial = (titulo, msg) => notificacao(titulo, msg, "info");
+
+function mascaraTelefone(valor) {
+    valor = valor.replace(/\D/g, "");
+    valor = valor.replace(/^(\d{2})(\d)/g, "($1) $2");
+    valor = valor.replace(/(\d)(\d{4})$/, "$1-$2");
+    return valor;
+}
+
+function applyPhoneMask(input) {
+    input.value = mascaraTelefone(input.value);
+}
+
+function initPhoneMask(selector) {
+    const inputs = document.querySelectorAll(selector);
+    inputs.forEach(input => {
+        applyPhoneMask(input); // Apply on load
+        input.addEventListener('input', (e) => {
+            e.target.value = mascaraTelefone(e.target.value);
+        });
+    });
+}

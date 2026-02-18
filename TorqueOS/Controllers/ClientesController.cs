@@ -54,8 +54,15 @@ namespace TorqueOS.Controllers
                     return BadRequest(ModelState);
                 }
                 var request = _map.Map<CadastrarClientesDTO>(dados);
-                await _service.AtualizarCliente(request); //TODO: UpdateCliente
-                return Ok();
+                var response = await _service.AtualizarCliente(request);
+                if (response is true)
+                {
+                    return Ok();
+                }
+                else
+                {
+                    return NotFound("Cliente não alterado");
+                }
             }
             catch (Exception ex)
             {
@@ -71,20 +78,20 @@ namespace TorqueOS.Controllers
                 var cliente = await _service.ObterClienteUnico(id);
                 var retorno = _map.Map<CadastrarEditarClientes>(cliente);
                 return View("../Clientes/Editar", retorno);
-            } 
+            }
             catch (Exception ex)
             {
                 return BadRequest(ex.Message);
             }
         }
 
-        public async Task<IActionResult> ObterTabela(int pagina = 1)
+        public async Task<IActionResult> ObterTabela(int pagina = 1, string? termoPesquisa = null)
         {
             try
             {
                 int tamanhoPagina = 10;
-                var retorno = await _service.ObterClientesParaGrid(pagina, tamanhoPagina);
-                var totalClientes = await _service.GetTotalClientes();
+                var retorno = await _service.ObterClientesParaGrid(pagina, tamanhoPagina, termoPesquisa);
+                var totalClientes = await _service.GetTotalClientes(termoPesquisa);
                 var conversao = _map.Map<IEnumerable<VisualizarClientes>>(retorno);
                 var viewModel = new PaginacaoTabela<VisualizarClientes>
                 {

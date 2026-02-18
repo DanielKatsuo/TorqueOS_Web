@@ -65,37 +65,5 @@
         });
     });
 
-    const tel = document.getElementById('telefoneId');
-
-    tel.addEventListener('input', (e) => {
-        let valor = e.target.value;
-        valor = valor.replace(/\D/g, "");
-        if (valor.length > 0) {
-            valor = valor.replace(/^(\d{2})/, "($1) ");
-        }
-        if (valor.length > 7) {
-            if (valor.length > 12) {
-                valor = valor.replace(/(\d{5})(\d{4})$/, "$1-$2");
-            } else {
-                valor = valor.replace(/(\d{4})(\d{4})$/, "$1-$2");
-            }
-        }
-        e.target.value = valor;
-    });
-
-        tel.addEventListener('change', (e) => {
-        let valor = e.target.value;
-        valor = valor.replace(/\D/g, "");
-        if (valor.length > 0) {
-            valor = valor.replace(/^(\d{2})/, "($1) ");
-        }
-        if (valor.length > 7) {
-            if (valor.length > 12) {
-                valor = valor.replace(/(\d{5})(\d{4})$/, "$1-$2");
-            } else {
-                valor = valor.replace(/(\d{4})(\d{4})$/, "$1-$2");
-            }
-        }
-        e.target.value = valor;
-    });
+    initPhoneMask('#telefoneId');
 </script>

@@ -12,7 +12,8 @@ public class MappingProfile : Profile
         #region Request
         CreateMap<CadastrarClientesDTO, Clientes>()
             .ForMember(dest => dest.Nome, opt => opt.MapFrom(src => src.NomeCliente))
-            .ForMember(dest => dest.Contato, opt => opt.MapFrom(src => src.Telefone));
+            .ForMember(dest => dest.Contato, opt => opt.MapFrom(src => src.Telefone))
+            .ForMember(dest => dest.ID_Cliente, opt => opt.MapFrom(src => src.id));
         #endregion
 
         #region Response

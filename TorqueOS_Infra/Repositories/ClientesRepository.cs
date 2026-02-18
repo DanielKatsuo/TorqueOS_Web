@@ -13,11 +13,17 @@ namespace TorqueOS_Infra.Repositories
     {
         private readonly DataContext _context = context;
 
-        public async Task<IEnumerable<Clientes>> GetClientesForGrid(int pagina, int tamanhoPagina)
+        public async Task<IEnumerable<Clientes>> GetClientesForGrid(int pagina, int tamanhoPagina, string? termoPesquisa)
         {
             try
             {
                 var query = _context.Cliente.AsNoTracking();
+
+                if (!string.IsNullOrEmpty(termoPesquisa))
+                {
+                    query = query.Where(c => c.Nome.Contains(termoPesquisa) || c.Contato.Contains(termoPesquisa));
+                }
+
                 var retorno = await query.OrderBy(p => p.ID_Cliente)
                                .Skip((pagina - 1) * tamanhoPagina)
                                .Take(tamanhoPagina)
@@ -30,17 +36,46 @@ namespace TorqueOS_Infra.Repositories
             }
         }
 
-        public async Task<int> GetTotalClientes()
+        public async Task<int> GetTotalClientes(string? termoPesquisa)
         {
             try
             {
                 var query = _context.Cliente.AsNoTracking();
+
+                if (!string.IsNullOrEmpty(termoPesquisa))
+                {
+                    query = query.Where(c => c.Nome.Contains(termoPesquisa) || c.Contato.Contains(termoPesquisa));
+                }
+
                 var totalRegistros = await query.CountAsync();
                 return totalRegistros;
             }
             catch (Exception ex)
             {
                 throw new Exception($"Erro ao contar clientes: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<bool> UpdateCliente(Clientes dados)
+        {
+            try
+            {
+                var query = await _context.Cliente.Where(g => g.ID_Cliente == dados.ID_Cliente).FirstOrDefaultAsync();
+                if (query is not null)
+                {
+                    query.Nome = dados.Nome;
+                    query.Contato = dados.Contato;
+                    await _context.SaveChangesAsync();
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Erro ao atualizar clientes: {ex.Message}", ex);
             }
         }
     }

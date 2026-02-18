@@ -2,6 +2,17 @@
 @using TorqueOS.Models.Clientes;
 @model PaginacaoTabela<VisualizarClientes>
 
+@{
+    string FormatPhone(string? phone)
+    {
+        if (string.IsNullOrEmpty(phone)) return "";
+        var numeric = new string(phone.Where(char.IsDigit).ToArray());
+        if (numeric.Length == 11) return long.Parse(numeric).ToString(@"(00) 00000-0000");
+        if (numeric.Length == 10) return long.Parse(numeric).ToString(@"(00) 0000-0000");
+        return phone;
+    }
+}
+
 <div class="bg-white/30 dark:bg-slate-900/40 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
     <table class="w-full text-left">
         <thead class="bg-slate-100 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
@@ -17,7 +28,7 @@
             {
                 <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td class="p-4 text-slate-800 dark:text-slate-100">@item.NomeCliente</td>
-                    <td class="p-4 text-slate-500 dark:text-slate-400">@item.Telefone</td>
+                    <td class="p-4 text-slate-500 dark:text-slate-400">@FormatPhone(item.Telefone)</td>
                     <td class="p-4 text-right">
                         <div class="inline-flex gap-2">
                             <button onclick="VisualizarClienteId(@item.IdCliente)" class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary dark:hover:text-primary transition-colors">

@@ -31,11 +31,11 @@ namespace TorqueOS_Services.Services
             }
         }
 
-        public async Task<IEnumerable<VisualizarClientesDTO>> ObterClientesParaGrid(int pagina, int tamanhoPagina)
+        public async Task<IEnumerable<VisualizarClientesDTO>> ObterClientesParaGrid(int pagina, int tamanhoPagina, string? termoPesquisa)
         {
             try
             {
-                var consulta = await _repo.GetClientesForGrid(pagina, tamanhoPagina);
+                var consulta = await _repo.GetClientesForGrid(pagina, tamanhoPagina, termoPesquisa);
                 return _mapper.Map<IEnumerable<VisualizarClientesDTO>>(consulta);
             }
             catch (Exception ex)
@@ -44,11 +44,11 @@ namespace TorqueOS_Services.Services
             }
         }
 
-        public async Task<int> GetTotalClientes()
+        public async Task<int> GetTotalClientes(string? termoPesquisa)
         {
             try
             {
-                return await _repo.GetTotalClientes();
+                return await _repo.GetTotalClientes(termoPesquisa);
             }
             catch (Exception ex)
             {
@@ -72,11 +72,14 @@ namespace TorqueOS_Services.Services
 
         public Task<bool> AtualizarCliente(CadastrarClientesDTO request)
         {
+            request.NomeCliente = request.NomeCliente?.Trim();
+            if (request.Telefone is not null) request.Telefone = StringHelpers.SomenteNumeros(request.Telefone);
             var updateRequest = _mapper.Map<Clientes>(request);
+            updateRequest.DT_Cadastro = DateTime.Now;
             try
             {
-                _repo.Update(updateRequest);
-                return Task.FromResult(true);
+                var retorno = _repo.UpdateCliente(updateRequest);
+                return Task.FromResult(retorno.Result);
             }
             catch (Exception ex)
             {
