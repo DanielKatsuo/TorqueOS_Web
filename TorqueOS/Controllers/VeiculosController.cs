@@ -2,9 +2,14 @@
 
 namespace TorqueOS.Controllers
 {
-    public class VeiculoController : Controller
+    public class VeiculosController : Controller
     {
         public IActionResult Index()
+        {
+            return View();
+        }
+
+        public IActionResult Cadastrar()
         {
             return View();
         }
