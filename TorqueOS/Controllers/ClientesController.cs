@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using TorqueOS.Models.Clientes;
 using TorqueOS.Models.Utils;
@@ -101,6 +101,23 @@ namespace TorqueOS.Controllers
                 };
 
                 return PartialView("../Clientes/Partials/_PartialTabela", viewModel);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.Message);
+                return StatusCode(500, ex.Message);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> BuscarClientesParaSelect(string q)
+        {
+            try
+            {
+                // Busca até 20 clientes que dão match com "q"
+                var clientes = await _service.ObterClientesParaGrid(1, 20, q);
+                var resultado = clientes.Select(c => new { id = c.IdCliente, nome = c.NomeCliente });
+                return Ok(resultado);
             }
             catch (Exception ex)
             {
