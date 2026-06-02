@@ -1,5 +1,6 @@
 using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TorqueOS.Models.Clientes;
 using TorqueOS.Models.Utils;
 using TorqueOS_Domain.DTOs.Clientes;
@@ -9,14 +10,39 @@ using TorqueOS_Domain.Interfaces.Services;
 namespace TorqueOS.Controllers
 {
     [Controller]
-    public class ClientesController(IMapper map, IClientesService service) : Controller
+    public class ClientesController(IMapper map, IClientesService service, TorqueOS_Infra.Data.DataContext context) : Controller
     {
         private readonly IClientesService _service = service;
         private readonly IMapper _map = map;
+        private readonly TorqueOS_Infra.Data.DataContext _context = context;
 
         public IActionResult Index()
         {
-            return View();
+            return View("../Clientes/Index");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Visualizar(int id)
+        {
+            try
+            {
+                var cliente = await _service.ObterClienteUnico(id);
+                if (cliente == null)
+                {
+                    return NotFound();
+                }
+
+                var veiculos = await _context.Veiculo
+                    .Where(v => v.ID_Cliente != null && v.ID_Cliente.ID_Cliente == id)
+                    .ToListAsync();
+
+                ViewBag.Veiculos = veiculos;
+                return View("../Clientes/Visualizar", cliente);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpGet]

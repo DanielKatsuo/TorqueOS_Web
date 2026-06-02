@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -21,7 +21,8 @@ namespace TorqueOS_Infra.Repositories
 
                 if (!string.IsNullOrEmpty(termoPesquisa))
                 {
-                    query = query.Where(c => c.Nome.Contains(termoPesquisa) || c.Contato.Contains(termoPesquisa));
+                    var term = termoPesquisa.ToLower();
+                    query = query.Where(c => c.Nome.ToLower().Contains(term) || c.Contato.ToLower().Contains(term));
                 }
 
                 var retorno = await query.OrderBy(p => p.ID_Cliente)
@@ -44,7 +45,8 @@ namespace TorqueOS_Infra.Repositories
 
                 if (!string.IsNullOrEmpty(termoPesquisa))
                 {
-                    query = query.Where(c => c.Nome.Contains(termoPesquisa) || c.Contato.Contains(termoPesquisa));
+                    var term = termoPesquisa.ToLower();
+                    query = query.Where(c => c.Nome.ToLower().Contains(term) || c.Contato.ToLower().Contains(term));
                 }
 
                 var totalRegistros = await query.CountAsync();

@@ -1,0 +1,157 @@
+@using TorqueOS_Domain.Entities
+@model TorqueOS_Domain.Entities.Servicos
+
+@{
+    ViewData["Title"] = "Visualizar Serviço";
+    ViewData["Subtitle"] = "Detalhes completos do serviço, incluindo cliente, veículo e itens registrados.";
+    var itens = ViewBag.Itens as List<TorqueOS_Domain.Entities.ItensServico> ?? new List<TorqueOS_Domain.Entities.ItensServico>();
+    var valorTotal = ViewBag.ValorTotal as decimal? ?? 0;
+
+    var statusText = "";
+    var statusBadgeColor = "";
+
+    switch (Model.Status)
+    {
+        case TorqueOS_Domain.Entities.StatusServico.NaFila:
+            statusText = "Na Fila";
+            statusBadgeColor = "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700";
+            break;
+        case TorqueOS_Domain.Entities.StatusServico.EmAndamento:
+            statusText = "Em Manutenção";
+            statusBadgeColor = "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 border-yellow-200 dark:border-yellow-900/50";
+            break;
+        case TorqueOS_Domain.Entities.StatusServico.Concluido:
+            statusText = "Finalizado";
+            statusBadgeColor = "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-900/50";
+            break;
+        case TorqueOS_Domain.Entities.StatusServico.Cancelado:
+            statusText = "Cancelado";
+            statusBadgeColor = "bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-900/50";
+            break;
+        default:
+            statusText = "N/A";
+            statusBadgeColor = "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400";
+            break;
+    }
+}
+
+<div class="space-y-8 max-w-5xl mx-auto">
+    <!-- Header/Dados do Serviço -->
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">
+            <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100">Dados do Serviço</h3>
+            <span class="px-3 py-1 text-xs font-semibold rounded-md border uppercase @statusBadgeColor">
+                @statusText
+            </span>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+            <div>
+                <p class="text-sm font-semibold mb-1 text-slate-500 dark:text-slate-400">Cliente</p>
+                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 px-4 py-3 rounded-lg border border-slate-100 dark:border-slate-800/50">
+                    <span class="material-symbols-outlined text-slate-400">person</span>
+                    <span class="font-medium text-slate-800 dark:text-slate-200">@(Model.ID_Cliente?.Nome ?? "N/A")</span>
+                </div>
+            </div>
+
+            <div>
+                <p class="text-sm font-semibold mb-1 text-slate-500 dark:text-slate-400">Veículo</p>
+                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 px-4 py-3 rounded-lg border border-slate-100 dark:border-slate-800/50">
+                    <span class="material-symbols-outlined text-slate-400">directions_car</span>
+                    <span class="font-medium text-slate-800 dark:text-slate-200">
+                        @(Model.ID_Veiculo?.Marca) @(Model.ID_Veiculo?.Modelo) - @(Model.ID_Veiculo?.Placa)
+                    </span>
+                </div>
+            </div>
+
+            <div>
+                <p class="text-sm font-semibold mb-1 text-slate-500 dark:text-slate-400">Status</p>
+                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 px-4 py-3 rounded-lg border border-slate-100 dark:border-slate-800/50">
+                    <span class="material-symbols-outlined text-primary">info</span>
+                    <span class="font-medium text-slate-800 dark:text-slate-200">@statusText</span>
+                </div>
+            </div>
+
+            <div>
+                <p class="text-sm font-semibold mb-1 text-slate-500 dark:text-slate-400">Data de Entrada</p>
+                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 px-4 py-3 rounded-lg border border-slate-100 dark:border-slate-800/50">
+                    <span class="material-symbols-outlined text-slate-400">calendar_today</span>
+                    <span class="font-medium text-slate-800 dark:text-slate-200">@Model.Dt_Entrada.ToString("dd/MM/yyyy")</span>
+                </div>
+            </div>
+
+            <div>
+                <p class="text-sm font-semibold mb-1 text-slate-500 dark:text-slate-400">Data de Saída</p>
+                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 px-4 py-3 rounded-lg border border-slate-100 dark:border-slate-800/50">
+                    <span class="material-symbols-outlined text-slate-400">event_available</span>
+                    <span class="font-medium text-slate-800 dark:text-slate-200">
+                        @(Model.Dt_Saida.HasValue ? Model.Dt_Saida.Value.ToString("dd/MM/yyyy") : "—")
+                    </span>
+                </div>
+            </div>
+            
+            <div>
+                <p class="text-sm font-semibold mb-1 text-slate-500 dark:text-slate-400">Código do Pedido</p>
+                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 px-4 py-3 rounded-lg border border-slate-100 dark:border-slate-800/50">
+                    <span class="material-symbols-outlined text-slate-400">receipt</span>
+                    <span class="font-medium text-slate-800 dark:text-slate-200">#@Model.Cod_Pedido</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Itens do Serviço -->
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
+        <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Itens do Serviço</h3>
+        
+        <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Tipo</th>
+                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Descrição</th>
+                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Qtd</th>
+                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">V. Unitário</th>
+                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    @if (!itens.Any())
+                    {
+                        <tr>
+                            <td class="p-8 text-center text-slate-500 dark:text-slate-400 italic" colspan="5">
+                                Nenhum item adicionado ao serviço ainda.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in itens)
+                        {
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                                <td class="p-4 text-sm text-slate-700 dark:text-slate-300">@item.Tipo</td>
+                                <td class="p-4 text-sm text-slate-700 dark:text-slate-300 font-medium">@item.Descricao</td>
+                                <td class="p-4 text-sm text-slate-700 dark:text-slate-300">@item.Quantidade</td>
+                                <td class="p-4 text-sm text-slate-700 dark:text-slate-300">@((item.Valor_Unitario ?? 0).ToString("C2"))</td>
+                                <td class="p-4 text-sm font-semibold text-slate-900 dark:text-white">@((item.Valor_Total ?? 0).ToString("C2"))</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="bg-slate-50 dark:bg-slate-800/50 font-bold border-t border-slate-200 dark:border-slate-800 text-base">
+                        <td class="p-4 text-right" colspan="4">Valor Total do Serviço:</td>
+                        <td class="p-4 text-primary">@valorTotal.ToString("C2")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-end gap-4 mt-8 pt-6">
+        <button onclick="window.location.href='/Servicos'" class="px-6 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors" type="button">
+            Voltar
+        </button>
+    </div>
+</div>

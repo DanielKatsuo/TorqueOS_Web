@@ -1,6 +1,6 @@
-﻿
+
 <!DOCTYPE html>
-<html class="dark" lang="en">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -9,6 +9,7 @@
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
     <script src="~/js/site.js"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
@@ -81,7 +82,7 @@
                     <span class="material-icons-outlined">directions_car</span>
                     <span>Veículos</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Servicos")" href="#">
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Servicos")" asp-controller="Servicos" asp-action="Index">
                     <span class="material-icons-outlined">miscellaneous_services</span>
                     <span>Serviços</span>
                 </a>

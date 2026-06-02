@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 
 namespace TorqueOS.Controllers
 {
@@ -6,6 +6,11 @@ namespace TorqueOS.Controllers
     public class SegurancaController : Controller
     {
         public IActionResult Login()
+        {
+            return View();
+        }
+
+        public IActionResult Cadastrar()
         {
             return View();
         }

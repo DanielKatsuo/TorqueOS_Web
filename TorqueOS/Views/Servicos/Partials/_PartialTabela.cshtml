@@ -1,0 +1,111 @@
+@using TorqueOS.Models.Utils
+@using TorqueOS.Controllers
+@using TorqueOS_Domain.Entities
+@model PaginacaoTabela<ServicoTabelaViewModel>
+
+<div class="bg-white/30 dark:bg-slate-900/40 rounded-md border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-100 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+                <tr>
+                    <th class="p-4 font-semibold text-slate-600 dark:text-slate-300">Cliente</th>
+                    <th class="p-4 font-semibold text-slate-600 dark:text-slate-300">Veículo</th>
+                    <th class="p-4 font-semibold text-slate-600 dark:text-slate-300">Status</th>
+                    <th class="p-4 font-semibold text-slate-600 dark:text-slate-300">Data de Entrada</th>
+                    <th class="p-4 font-semibold text-slate-600 dark:text-slate-300">Data de Saída</th>
+                    <th class="p-4 font-semibold text-slate-600 dark:text-slate-300">Valor Total</th>
+                    <th class="p-4 font-semibold text-slate-600 dark:text-slate-300 text-right">Ações</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                @if (!Model.Itens.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="p-8 text-center text-slate-500 dark:text-slate-400 italic">
+                            Nenhum serviço cadastrado.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Itens)
+                    {
+                        var statusBadgeColor = "";
+                        var statusText = "";
+
+                        switch (item.Status)
+                        {
+                            case TorqueOS_Domain.Entities.StatusServico.NaFila:
+                                statusBadgeColor = "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400";
+                                statusText = "Na Fila";
+                                break;
+                            case TorqueOS_Domain.Entities.StatusServico.EmAndamento:
+                                statusBadgeColor = "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400";
+                                statusText = "Em Manutenção";
+                                break;
+                            case TorqueOS_Domain.Entities.StatusServico.Concluido:
+                                statusBadgeColor = "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400";
+                                statusText = "Finalizado";
+                                break;
+                            case TorqueOS_Domain.Entities.StatusServico.Cancelado:
+                                statusBadgeColor = "bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400";
+                                statusText = "Cancelado";
+                                break;
+                            default:
+                                statusBadgeColor = "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400";
+                                statusText = "N/A";
+                                break;
+                        }
+
+                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                            <td class="p-4 text-slate-800 dark:text-slate-100 font-semibold">@item.ClienteNome</td>
+                            <td class="p-4">
+                                <div class="flex flex-col">
+                                    <span class="text-slate-800 dark:text-slate-100">@item.VeiculoModelo</span>
+                                    <span class="text-xs font-mono text-slate-500 dark:text-slate-400">@item.VeiculoPlaca</span>
+                                </div>
+                            </td>
+                            <td class="p-4">
+                                <span class="px-2 py-1 @statusBadgeColor text-xs font-semibold rounded uppercase">@statusText</span>
+                            </td>
+                            <td class="p-4 text-slate-500 dark:text-slate-400">@item.Dt_Entrada.ToString("dd/MM/yyyy")</td>
+                            <td class="p-4 text-slate-500 dark:text-slate-400">@(item.Dt_Saida.HasValue ? item.Dt_Saida.Value.ToString("dd/MM/yyyy") : "—")</td>
+                            <td class="p-4 text-slate-800 dark:text-slate-100 font-semibold">@item.ValorTotal.ToString("C2")</td>
+                            <td class="p-4 text-right">
+                                <div class="inline-flex gap-2">
+                                    <a href="/Servicos/Visualizar?id=@item.ID_Servico" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors" title="Visualizar Detalhes">
+                                        <span class="material-symbols-outlined text-base">visibility</span>
+                                    </a>
+                                    <button onclick="ExcluirServicoId(@item.ID_Servico)" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:text-rose-500 transition-colors" title="Excluir">
+                                        <span class="material-symbols-outlined text-base">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginação -->
+    <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/20 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+            <span class="text-sm text-slate-500 dark:text-slate-400">Linhas por página:</span>
+            <select class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 text-sm rounded-md focus:ring-primary focus:border-primary block p-1.5 cursor-pointer outline-none">
+                <option selected="">10</option>
+            </select>
+        </div>
+        <div class="flex items-center gap-6 text-sm text-slate-500 dark:text-slate-400">
+            <span>Página @Model.PaginaAtual de @Model.TotalPaginas</span>
+            <div class="flex items-center gap-1">
+                <button onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") class="p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
+                    <span class="material-symbols-outlined text-lg">chevron_left</span>
+                </button>
+                <button onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") class="p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
+                    <span class="material-symbols-outlined text-lg">chevron_right</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,115 +1,136 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-    ViewData["Subtitle"] = "Visão Geral do sistema";
+@{
+    ViewData["Title"] = "Overview Executivo do Mês";
+    ViewData["Subtitle"] = "Métricas essenciais para acompanhamento rápido e estratégico.";
 }
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <div class="lg:col-span-3 bg-slate-900/30 backdrop-blur-sm border border-slate-800/50 p-6 rounded-xl">
-        <div class="flex items-center gap-4 mb-6">
-            <div class="w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-light shadow-lg shadow-primary/20">
-                <span class="material-icons-outlined text-white">security</span>
+<section class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+    <!-- Novos Clientes Card -->
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300">
+        <div>
+            <div class="flex items-center justify-between mb-6">
+                <span class="text-slate-500 dark:text-slate-400 font-semibold text-sm tracking-wider uppercase">Clientes Cadastrados</span>
+                <div class="w-12 h-12 bg-sky-500/10 dark:bg-sky-500/20 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-sky-500">group</span>
+                </div>
             </div>
-            <h3 class="text-xl font-bold text-slate-900 dark:text-white">Segurança</h3>
+            <div class="flex items-baseline gap-2">
+                <span class="text-6xl font-bold text-slate-900 dark:text-white tracking-tight">@ViewBag.TotalClientes</span>
+                <span class="text-slate-400 dark:text-slate-500 font-medium text-lg">no sistema</span>
+            </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg">
-                <div class="flex items-center gap-3 text-slate-400 mb-2">
-                    <span class="material-icons-outlined text-base">person</span>
-                    <span class="font-semibold text-sm uppercase tracking-wider">Usuários Ativos</span>
-                </div>
-                <p class="text-4xl font-bold text-white">12</p>
-                <p class="text-sm text-slate-400 mt-1">usuários logados agora.</p>
+        <div class="mt-8 flex items-center gap-2">
+            <div class="flex items-center text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full font-bold text-sm">
+                <span class="material-symbols-outlined text-lg mr-1">trending_up</span>
+                Ativos
             </div>
-            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg">
-                <div class="flex items-center gap-3 text-slate-400 mb-4">
-                    <span class="material-icons-outlined text-base">login</span>
-                    <span class="font-semibold text-sm uppercase tracking-wider">Últimos Acessos</span>
-                </div>
-                <ul class="space-y-3">
-                    <li class="flex items-center justify-between text-sm">
-                        <span class="text-slate-300">usuario1@torqueos.com</span>
-                        <span class="text-slate-400">Desktop - 2 min atrás</span>
-                    </li>
-                    <li class="flex items-center justify-between text-sm">
-                        <span class="text-slate-300">usuario2@torqueos.com</span>
-                        <span class="text-slate-400">Mobile - 5 min atrás</span>
-                    </li>
-                    <li class="flex items-center justify-between text-sm">
-                        <span class="text-slate-300">usuario3@torqueos.com</span>
-                        <span class="text-slate-400">Desktop - 15 min atrás</span>
-                    </li>
-                </ul>
-            </div>
+            <span class="text-slate-500 dark:text-slate-400 text-sm">Prontos para atendimento</span>
         </div>
     </div>
-    <div class="lg:col-span-3 bg-slate-900/30 backdrop-blur-sm border border-slate-800/50 p-6 rounded-xl">
-        <div class="flex items-center gap-4 mb-6">
-            <div class="w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-light shadow-lg shadow-primary/20">
-                <span class="material-icons-outlined text-white">edit</span>
+
+    <!-- Novos Veículos Card -->
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300">
+        <div>
+            <div class="flex items-center justify-between mb-6">
+                <span class="text-slate-500 dark:text-slate-400 font-semibold text-sm tracking-wider uppercase">Veículos Registrados</span>
+                <div class="w-12 h-12 bg-purple-500/10 dark:bg-purple-500/20 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-purple-500">directions_car</span>
+                </div>
             </div>
-            <h3 class="text-xl font-bold text-white">Cadastros</h3>
+            <div class="flex items-baseline gap-2">
+                <span class="text-6xl font-bold text-slate-900 dark:text-white tracking-tight">@ViewBag.TotalVeiculos</span>
+                <span class="text-slate-400 dark:text-slate-500 font-medium text-lg">no sistema</span>
+            </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="flex items-center gap-3 text-slate-400">
-                        <span class="material-icons-outlined text-base">group</span>
-                        <span class="font-semibold text-sm uppercase tracking-wider">Clientes</span>
+        <div class="mt-8 flex items-center gap-2">
+            <div class="flex items-center text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full font-bold text-sm">
+                <span class="material-symbols-outlined text-lg mr-1">trending_up</span>
+                Frotas
+            </div>
+            <span class="text-slate-500 dark:text-slate-400 text-sm">Histórico e dados completos</span>
+        </div>
+    </div>
+
+    <!-- Serviços Realizados Card -->
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300">
+        <div>
+            <div class="flex items-center justify-between mb-6">
+                <span class="text-slate-500 dark:text-slate-400 font-semibold text-sm tracking-wider uppercase">Serviços Executados</span>
+                <div class="w-12 h-12 bg-amber-500/10 dark:bg-amber-500/20 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-amber-500">engineering</span>
+                </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+                <span class="text-6xl font-bold text-slate-900 dark:text-white tracking-tight">@ViewBag.TotalServicos</span>
+                <span class="text-slate-400 dark:text-slate-500 font-medium text-lg">realizados</span>
+            </div>
+        </div>
+        <div class="mt-8 flex items-center gap-2">
+            <div class="flex items-center text-primary bg-primary/10 px-3 py-1 rounded-full font-bold text-sm">
+                <span class="material-symbols-outlined text-lg mr-1">build</span>
+                @ViewBag.ServicosConcluidos
+            </div>
+            <span class="text-slate-500 dark:text-slate-400 text-sm">concluídos com sucesso</span>
+        </div>
+    </div>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Serviços por Categoria -->
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-bold">Serviços por Categoria</h3>
+            <a href="/Servicos" class="text-primary text-sm font-semibold hover:underline">Ver tudo</a>
+        </div>
+        <div class="space-y-4">
+            @{
+                var colors = new[] { "bg-primary", "bg-purple-500", "bg-amber-500" };
+                int idx = 0;
+            }
+            @foreach (var item in ViewBag.ServicosPorCategoria)
+            {
+                var colorClass = colors[idx % colors.Length];
+                idx++;
+                <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/40 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <div class="w-2 h-8 @colorClass rounded-full"></div>
+                        <span class="font-medium">@item.Categoria</span>
                     </div>
-                    <a class="text-sm font-semibold text-primary-light hover:underline" href="#">Ver todos</a>
+                    <span class="font-bold">@item.Quantidade</span>
                 </div>
-                <p class="text-4xl font-bold text-white">254</p>
-                <p class="text-sm text-slate-400 mt-1"><span class="text-green-500">+12</span> na última semana.</p>
-            </div>
-            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="flex items-center gap-3 text-slate-400">
-                        <span class="material-icons-outlined text-base">directions_car</span>
-                        <span class="font-semibold text-sm uppercase tracking-wider">Veículos</span>
-                    </div>
-                    <a class="text-sm font-semibold text-primary-light hover:underline" href="#">Ver todos</a>
-                </div>
-                <p class="text-4xl font-bold text-white">312</p>
-                <p class="text-sm text-slate-400 mt-1"><span class="text-green-500">+20</span> no último mês.</p>
-            </div>
+            }
         </div>
     </div>
-    <div class="lg:col-span-3 bg-slate-900/30 backdrop-blur-sm border border-slate-800/50 p-6 rounded-xl">
-        <div class="flex items-center gap-4 mb-6">
-            <div class="w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-light shadow-lg shadow-primary/20">
-                <span class="material-icons-outlined text-white">home_repair_service</span>
-            </div>
-            <h3 class="text-xl font-bold text-white">Serviços</h3>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg flex flex-col">
-                <div class="flex items-center gap-3 text-slate-400 mb-2">
-                    <span class="material-icons-outlined text-base">pending_actions</span>
-                    <span class="font-semibold text-sm uppercase tracking-wider">Pendentes</span>
-                </div>
-                <p class="text-4xl font-bold text-white mt-auto">8</p>
-            </div>
-            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg flex flex-col">
-                <div class="flex items-center gap-3 text-slate-400 mb-2">
-                    <span class="material-icons-outlined text-base">construction</span>
-                    <span class="font-semibold text-sm uppercase tracking-wider">Em Andamento</span>
-                </div>
-                <p class="text-4xl font-bold text-white mt-auto">15</p>
-            </div>
-            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg flex flex-col">
-                <div class="flex items-center gap-3 text-slate-400 mb-2">
-                    <span class="material-icons-outlined text-base">task_alt</span>
-                    <span class="font-semibold text-sm uppercase tracking-wider">Concluídos Hoje</span>
-                </div>
-                <p class="text-4xl font-bold text-white mt-auto">22</p>
-            </div>
-            <div class="p-5 bg-slate-800/40 border border-slate-700/50 rounded-lg flex flex-col">
-                <div class="flex items-center gap-3 text-slate-400 mb-2">
-                    <span class="material-icons-outlined text-base">paid</span>
-                    <span class="font-semibold text-sm uppercase tracking-wider">Faturamento Dia</span>
-                </div>
-                <p class="text-4xl font-bold text-white mt-auto">R$ 5.8K</p>
-            </div>
+
+    <!-- Últimos Cadastros -->
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="text-lg font-bold mb-6">Últimos Cadastros</h3>
+        <div class="overflow-hidden">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="text-xs font-bold text-slate-500 uppercase border-b border-slate-200 dark:border-slate-800">
+                        <th class="pb-3">Tipo</th>
+                        <th class="pb-3">Nome / Descrição</th>
+                        <th class="pb-3">Data</th>
+                        <th class="pb-3 text-right">Ação</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    @foreach (var item in ViewBag.UltimosCadastros)
+                    {
+                        var tagColor = item.Tipo == "Cliente" ? "bg-sky-100 dark:bg-sky-900/40 text-sky-600 dark:text-sky-400" : "bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400";
+                        <tr>
+                            <td class="py-4">
+                                <span class="px-2 py-1 @tagColor text-[10px] font-bold rounded uppercase">@item.Tipo</span>
+                            </td>
+                            <td class="py-4 font-medium">@item.NomeDescricao</td>
+                            <td class="py-4 text-sm text-slate-500">@item.Data</td>
+                            <td class="py-4 text-right">
+                                <a href="@item.Link" class="text-slate-400 hover:text-primary"><span class="material-symbols-outlined text-xl">open_in_new</span></a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     </div>
-</div>
+</section>

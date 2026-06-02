@@ -1,7 +1,8 @@
-﻿@{
+@model TorqueOS.Models.VeiculoInsertViewModel
+
+@{
     ViewData["Title"] = "Veículos";
-    ViewData["Subtitle"] = "Cadastrar Veículos";
+    ViewData["Subtitle"] = "Cadastrar Veículo";
 }
 
-@await Html.PartialAsync("../Veiculos/Partials/_PartialFormulario")
-
+@await Html.PartialAsync("../Veiculos/Partials/_PartialFormulario", Model)

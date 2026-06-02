@@ -1,5 +1,8 @@
-﻿<!DOCTYPE html>
-<html class="dark" lang="pt-BR">
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -8,6 +11,7 @@
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
     <script>
         tailwind.config = {
@@ -50,7 +54,7 @@
                     <h1 class="text-3xl font-bold text-white">TorqueOS</h1>
                     <p class="text-slate-400 mt-2 text-center">Gerencie sua frota com potência e precisão.</p>
                 </div>
-                <form class="space-y-6">
+                 <form class="space-y-6" onsubmit="event.preventDefault(); window.location.href='/Home';">
                     <div>
                         <label class="text-sm font-semibold text-slate-300 mb-2 block" for="email">E-mail</label>
                         <div class="relative">
@@ -74,7 +78,7 @@
                     </button>
                 </form>
                 <div class="text-center mt-6">
-                    <a class="text-sm text-slate-400 hover:text-primary transition-colors" href="#">
+                    <a class="text-sm text-slate-400 hover:text-primary transition-colors" href="/Seguranca/Cadastrar">
                         Não tem conta? <span class="font-semibold">Criar agora</span>
                     </a>
                 </div>

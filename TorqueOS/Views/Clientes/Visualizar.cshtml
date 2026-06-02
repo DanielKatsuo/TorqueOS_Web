@@ -1,0 +1,95 @@
+@model TorqueOS_Domain.DTOs.Clientes.VisualizarClientesDTO
+@using TorqueOS_Domain.Entities
+
+@{
+    ViewData["Title"] = "Detalhes do Cliente";
+    ViewData["Subtitle"] = "Veja as informações detalhadas do cliente e seus veículos associados.";
+    var veiculos = ViewBag.Veiculos as List<TorqueOS_Domain.Entities.Veiculos> ?? new List<TorqueOS_Domain.Entities.Veiculos>();
+}
+
+<div class="mx-auto w-full max-w-5xl">
+    <!-- Page Heading & Button Group -->
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-col gap-2">
+            <h2 class="text-slate-900 dark:text-white text-3xl font-bold leading-tight tracking-tight">@Model.NomeCliente</h2>
+            <p class="text-slate-500 dark:text-slate-400 text-sm">Registro completo do cliente e frotas.</p>
+        </div>
+        <div class="flex flex-shrink-0 gap-3">
+            <button onclick="window.location.href='/Clientes'" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white text-sm font-bold leading-normal hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
+                <span>Voltar para Lista</span>
+            </button>
+            <button onclick="window.location.href='/Clientes/EditarCliente?id=@Model.IdCliente'" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold leading-normal hover:bg-primary/95 transition-colors">
+                <span>Editar Cliente</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Information Card -->
+    <div class="mt-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-4 pb-2 border-b border-slate-100 dark:border-slate-800">Informações Pessoais</h3>
+        <div class="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2 lg:grid-cols-3">
+            <div class="flex flex-col gap-1">
+                <p class="text-slate-500 dark:text-slate-400 text-sm">Nome Completo</p>
+                <p class="text-slate-900 dark:text-white text-base font-medium">@Model.NomeCliente</p>
+            </div>
+            <div class="flex flex-col gap-1">
+                <p class="text-slate-500 dark:text-slate-400 text-sm">ID do Cliente</p>
+                <p class="text-slate-900 dark:text-white text-base font-medium">CLI-@Model.IdCliente.ToString("D5")</p>
+            </div>
+            <div class="flex flex-col gap-1">
+                <p class="text-slate-500 dark:text-slate-400 text-sm">Telefone / Contato</p>
+                <p class="text-slate-900 dark:text-white text-base font-medium">@Model.Telefone</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Associated Vehicles Section -->
+    <div class="mt-10">
+        <h2 class="text-slate-900 dark:text-white text-xl font-bold leading-tight tracking-tight">Veículos Associados</h2>
+        <div class="mt-4 flex flex-col gap-4">
+            @if (veiculos.Count == 0)
+            {
+                <div class="flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
+                    <span class="material-symbols-outlined text-slate-400 text-5xl mb-3">directions_car</span>
+                    <p class="text-slate-500 dark:text-slate-400 font-medium">Nenhum veículo associado a este cliente.</p>
+                    <a href="/Veiculos/Cadastrar" class="mt-4 px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/95 transition-colors">Cadastrar Veículo</a>
+                </div>
+            }
+            else
+            {
+                @foreach (var veiculo in veiculos)
+                {
+                    <div class="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:flex-row sm:items-center shadow-sm hover:scale-[1.005] transition-transform duration-300">
+                        <div class="flex items-center gap-4">
+                            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary">
+                                <span class="material-symbols-outlined" style="font-size: 28px;">directions_car</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3">
+                                <div class="flex flex-col">
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Marca / Modelo</p>
+                                    <p class="text-sm font-medium text-slate-900 dark:text-white">@veiculo.Marca @veiculo.Modelo</p>
+                                </div>
+                                <div class="flex flex-col">
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Ano</p>
+                                    <p class="text-sm font-medium text-slate-900 dark:text-white">@veiculo.Ano</p>
+                                </div>
+                                <div class="flex flex-col">
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Placa</p>
+                                    <p class="text-sm font-medium text-slate-900 dark:text-white">
+                                        <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs font-mono font-bold tracking-wider">
+                                            @veiculo.Placa
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="/Veiculos" class="flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/10">
+                            <span>Ver Frotas</span>
+                            <span class="material-symbols-outlined text-base">arrow_forward</span>
+                        </a>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

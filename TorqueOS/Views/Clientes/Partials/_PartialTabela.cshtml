@@ -1,4 +1,4 @@
-﻿@using TorqueOS.Models.Utils;
+@using TorqueOS.Models.Utils;
 @using TorqueOS.Models.Clientes;
 @model PaginacaoTabela<VisualizarClientes>
 
@@ -71,7 +71,7 @@
 </div>
 <script>
     function VisualizarClienteId(id) {
-        if (id === null || id === undefined || id === '' || id == 0) {
+        if (id === null || id === undefined || id === '') {
             notificacaoErro("ID inválido!");
             return;
         }

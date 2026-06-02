@@ -1,90 +1,44 @@
 @{
-    ViewData["Title"] = "Clientes";
-    ViewData["Subtitle"] = "Visão Geral de Clientes";
+    ViewData["Title"] = "Lista de Clientes";
+    ViewData["Subtitle"] = "Gerencie os clientes cadastrados.";
 }
 
-<!DOCTYPE html>
-<html class="dark" lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
-
-    <script>
-        tailwind.config = {
-          darkMode: "class",
-          theme: {
-            extend: {
-              colors: {
-                primary: "#0EA5E9",
-                "background-light": "#F1F5F9",
-                "background-dark": "#0B1120",
-              },
-              fontFamily: {
-                display: ["Sora", "sans-serif"],
-              },
-              borderRadius: {
-                DEFAULT: "0.75rem",
-              },
-            },
-          },
-        };
-    </script>
-    <style>
-        .material-icons-outlined, .material-symbols-outlined {
-            font-feature-settings: 'liga';
-        }
-    </style>
-</head>
-<body class="font-display bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-200">
-    <div class="flex h-screen">
-        <main class="flex-1 p-8 overflow-y-auto">
-            <div class="space-y-6">
-                <div class="flex items-center justify-between">
-                    <div class="relative w-full max-w-sm">
-                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">search</span>
-                        <input id="searchInput" onkeyup="carregarGrid(1)" class="w-full pl-10 pr-4 py-3 bg-slate-100/80 dark:bg-slate-800/50 border border-transparent dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all" placeholder="Buscar cliente por nome ou contato..." type="text" />
-                    </div>
-                    <button class="px-6 py-3 rounded-lg text-white font-semibold bg-gradient-to-r from-primary to-sky-400 hover:opacity-90 transition-opacity flex items-center gap-2" type="button" onclick="UrlCad()">
-                        <span class="material-icons-outlined text-base">add_circle_outline</span>
-                        <span>Adicionar Novo Cliente</span>
-                    </button>
-                </div>
-                <div id="gridContainer"></div>
-            </div>
-        </main>
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <div class="relative w-full max-w-sm">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">search</span>
+            <input id="searchInput" onkeyup="carregarGrid(1)" class="w-full pl-10 pr-4 py-3 bg-slate-100/80 dark:bg-slate-800/50 border border-transparent dark:border-slate-700 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent transition-all" placeholder="Pesquisar por nome..." type="text" />
+        </div>
+        <button class="px-6 py-3 rounded-md text-white font-semibold bg-gradient-to-r from-primary to-sky-400 hover:opacity-90 transition-opacity flex items-center gap-2" type="button" onclick="UrlCad()">
+            <span class="material-icons-outlined text-base">add_circle_outline</span>
+            <span>Adicionar Novo Cliente</span>
+        </button>
     </div>
+    <div id="gridContainer"></div>
+</div>
 
-    @section Scripts {
-            <script>
-                function carregarGrid(pagina = 1) {
-                    const busca = $("#searchInput").val() || "";
-                    $("#gridContainer").load(`../Clientes/ObterTabela?pagina=${pagina}&termoPesquisa=${encodeURIComponent(busca)}`);
-                }
+@section Scripts {
+    <script>
+        function carregarGrid(pagina = 1) {
+            const busca = $("#searchInput").val() || "";
+            $("#gridContainer").load(`../Clientes/ObterTabela?pagina=${pagina}&termoPesquisa=${encodeURIComponent(busca)}`);
+        }
 
-                $(document).ready(function () {
-                    carregarGrid();
-                });
+        $(document).ready(function () {
+            carregarGrid();
+        });
 
-                function UrlCad(){
-                    window.location.href = "../Clientes/Cadastrar";
-                }
+        function UrlCad(){
+            window.location.href = "../Clientes/Cadastrar";
+        }
 
-                function EditarClienteId(id) {
-                    if (!id) {
-                        console.error("ID inválido");
-                        return;
-                    }
-                    const url = `../Clientes/EditarCliente?id=${encodeURIComponent(id)}`;
-                    window.location.assign(url);
-                }
-
-            </script>
-    }
-</body>
-</html>
+        function EditarClienteId(id) {
+            if (!id) {
+                console.error("ID inválido");
+                return;
+            }
+            const url = `../Clientes/EditarCliente?id=${encodeURIComponent(id)}`;
+            window.location.assign(url);
+        }
+    </script>
+}
