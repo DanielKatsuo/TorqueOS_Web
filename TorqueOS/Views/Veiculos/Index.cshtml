@@ -38,23 +38,33 @@
 
         function ExcluirVeiculoId(id) {
             if (!id) return;
-            if (confirm("Tem certeza que deseja excluir este veículo?")) {
-                $.ajax({
-                    url: `/Veiculos/ExcluirVeiculo?id=${id}`,
-                    type: 'POST',
-                    success: function() {
-                        carregarGrid();
-                        if (typeof notificacaoSucesso === 'function') {
-                            notificacaoSucesso("Veículo excluído com sucesso.");
-                        } else {
-                            alert("Veículo excluído com sucesso.");
-                        }
-                    },
-                    error: function(err) {
-                        alert("Erro ao excluir veículo.");
-                    }
-                });
-            }
+            
+            abrirModalExclusao(
+                "Confirmar Exclusão de Veículo",
+                "Tem certeza que deseja excluir este veículo? Esta ação não pode ser desfeita.",
+                [],
+                function() {
+                    return new Promise((resolve, reject) => {
+                        $.ajax({
+                            url: `/Veiculos/ExcluirVeiculo?id=${id}`,
+                            type: 'POST',
+                            success: function() {
+                                carregarGrid();
+                                abrirModalSucesso("Excluído!", "Veículo excluído com sucesso.");
+                                resolve();
+                            },
+                            error: function(err) {
+                                if (typeof notificacaoErro === 'function') {
+                                    notificacaoErro("Erro ao excluir veículo.");
+                                } else {
+                                    console.error("Erro ao excluir veículo.");
+                                }
+                                resolve();
+                            }
+                        });
+                    });
+                }
+            );
         }
     </script>
 }

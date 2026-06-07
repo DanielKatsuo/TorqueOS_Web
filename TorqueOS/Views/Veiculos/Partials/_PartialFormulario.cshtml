@@ -157,7 +157,7 @@
             e.preventDefault();
             
             if(!idClienteHidden.value) {
-                alert("Selecione um Cliente válido na lista antes de prosseguir.");
+                notificaoAviso("Selecione um Cliente válido na lista antes de prosseguir.");
                 searchInput.focus();
                 return;
             }
@@ -179,11 +179,7 @@
                 type: 'POST',
                 data: formData,
                 success: function(response) {
-                    if (typeof notificacaoSucesso === 'function') {
-                        notificacaoSucesso("Dados do veículo salvos com sucesso!");
-                    } else {
-                        alert("Dados do veículo salvos com sucesso!");
-                    }
+                    abrirModalSucesso("Sucesso!", "Dados do veículo salvos com sucesso!");
                     setTimeout(() => {
                         window.location.href = '/Veiculos';
                     }, 1000);
@@ -193,7 +189,7 @@
                     if (xhr.responseText) {
                         msg += " " + xhr.responseText;
                     }
-                    alert(msg);
+                    notificacaoErro(msg);
                     btn.disabled = false;
                     spinner.classList.add('hidden');
                     btnText.textContent = originalText;

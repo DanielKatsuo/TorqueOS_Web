@@ -162,17 +162,17 @@
             const valor = parseFloat(document.getElementById('item_valor').value);
 
             if (!desc) {
-                alert("Informe a descrição do item!");
+                notificaoAviso("Informe a descrição do item!");
                 document.getElementById('item_desc').focus();
                 return;
             }
             if (isNaN(qtd) || qtd <= 0) {
-                alert("Informe uma quantidade válida!");
+                notificaoAviso("Informe uma quantidade válida!");
                 document.getElementById('item_qtd').focus();
                 return;
             }
             if (isNaN(valor) || valor < 0) {
-                alert("Informe um valor unitário válido!");
+                notificaoAviso("Informe um valor unitário válido!");
                 document.getElementById('item_valor').focus();
                 return;
             }
@@ -261,22 +261,15 @@
                 url: formServico.getAttribute('action'),
                 type: 'POST',
                 data: $(formServico).serialize(),
-                success: function(response) {
-                    if (typeof notificacaoSucesso === 'function') {
-                        notificacaoSucesso("Ordem de serviço cadastrada com sucesso!");
-                    } else {
-                        alert("Ordem de serviço cadastrada com sucesso!");
-                    }
+                success: function(resp) {
+                    abrirModalSucesso("Sucesso!", "Ordem de serviço cadastrada com sucesso!");
                     setTimeout(() => {
-                        window.location.href = '/Servicos';
-                    }, 1000);
+                        window.location.href = '/Servicos/Index';
+                    }, 2000);
                 },
                 error: function(xhr) {
-                    let msg = "Erro ao cadastrar serviço.";
-                    if (xhr.responseText) {
-                        msg += " " + xhr.responseText;
-                    }
-                    alert(msg);
+                    const msg = xhr.responseText || "Erro ao cadastrar serviço.";
+                    notificacaoErro(msg);
                     btn.disabled = false;
                     spinner.classList.add('hidden');
                     btnText.textContent = originalText;

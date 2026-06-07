@@ -86,23 +86,38 @@
             const respDados = await fetch(`../Clientes/ObterDadosParaExclusao?id=${encodeURIComponent(id)}`);
             if (respDados.ok) {
                 const dados = await respDados.json();
-                let msg = "Tem certeza que deseja excluir este cliente?\n";
+                
+                let detalhes = [];
                 if (dados.veiculosCount > 0 || dados.servicosCount > 0) {
-                    msg += `Este cliente possui ${dados.veiculosCount} veículo(s) e ${dados.servicosCount} serviço(s) salvos. Eles também serão excluídos da base!\n`;
+                    detalhes.push({ label: "Veículos associados", value: dados.veiculosCount });
+                    detalhes.push({ label: "Serviços associados", value: dados.servicosCount });
                 }
-                msg += "Esta ação não pode ser desfeita.";
 
-                if (confirm(msg)) {
-                    const respExcluir = await fetch(`../Clientes/ExcluirCliente?id=${encodeURIComponent(id)}`, { method: 'POST' });
-                    if (respExcluir.ok) {
-                        if (typeof notifcacaoSucesso !== 'undefined') notifcacaoSucesso("Cliente excluído com sucesso.");
-                        carregarGrid();
-                    } else {
-                        const errorMsg = await respExcluir.text();
-                        if (typeof notificacaoErro !== 'undefined') notificacaoErro("Erro ao excluir: " + errorMsg);
-                        else alert("Erro ao excluir: " + errorMsg);
+                abrirModalExclusao(
+                    "Confirmar Exclusão de Cliente",
+                    "Você está prestes a excluir permanentemente este cliente. " + (detalhes.length > 0 ? "Os veículos e serviços associados também serão excluídos da base!" : "") + " Esta ação não pode ser desfeita.",
+                    detalhes,
+                    async () => {
+                        return new Promise(async (resolve, reject) => {
+                            try {
+                                const respExcluir = await fetch(`../Clientes/ExcluirCliente?id=${encodeURIComponent(id)}`, { method: 'POST' });
+                                if (respExcluir.ok) {
+                                    carregarGrid();
+                                    abrirModalSucesso("Excluído!", "Cliente excluído com sucesso.");
+                                    resolve();
+                                } else {
+                                    const errorMsg = await respExcluir.text();
+                                    notificacaoErro("Erro ao excluir: " + errorMsg);
+                                    resolve(); // Resolve to close the exclusion modal anyway
+                                }
+                            } catch (err) {
+                                if (typeof notificacaoErro !== 'undefined') notificacaoErro("Erro na requisição.");
+                                resolve();
+                            }
+                        });
                     }
-                }
+                );
+
             } else {
                 const errorMsg = await respDados.text();
                 if (typeof notificacaoErro !== 'undefined') notificacaoErro("Erro ao verificar dados: " + errorMsg);
