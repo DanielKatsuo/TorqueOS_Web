@@ -78,4 +78,38 @@
         const url = `../Clientes/Visualizar?id=${encodeURIComponent(id)}`;
         window.location.assign(url);
     }
+
+    async function ExcluirClienteId(id) {
+        if (!id) return;
+
+        try {
+            const respDados = await fetch(`../Clientes/ObterDadosParaExclusao?id=${encodeURIComponent(id)}`);
+            if (respDados.ok) {
+                const dados = await respDados.json();
+                let msg = "Tem certeza que deseja excluir este cliente?\n";
+                if (dados.veiculosCount > 0 || dados.servicosCount > 0) {
+                    msg += `Este cliente possui ${dados.veiculosCount} veículo(s) e ${dados.servicosCount} serviço(s) salvos. Eles também serão excluídos da base!\n`;
+                }
+                msg += "Esta ação não pode ser desfeita.";
+
+                if (confirm(msg)) {
+                    const respExcluir = await fetch(`../Clientes/ExcluirCliente?id=${encodeURIComponent(id)}`, { method: 'POST' });
+                    if (respExcluir.ok) {
+                        if (typeof notifcacaoSucesso !== 'undefined') notifcacaoSucesso("Cliente excluído com sucesso.");
+                        carregarGrid();
+                    } else {
+                        const errorMsg = await respExcluir.text();
+                        if (typeof notificacaoErro !== 'undefined') notificacaoErro("Erro ao excluir: " + errorMsg);
+                        else alert("Erro ao excluir: " + errorMsg);
+                    }
+                }
+            } else {
+                const errorMsg = await respDados.text();
+                if (typeof notificacaoErro !== 'undefined') notificacaoErro("Erro ao verificar dados: " + errorMsg);
+            }
+        } catch (error) {
+            console.error(error);
+            if (typeof notificacaoErro !== 'undefined') notificacaoErro("Erro na requisição.");
+        }
+    }
 </script>

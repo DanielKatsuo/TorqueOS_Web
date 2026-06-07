@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using TorqueOS_Domain.DTOs.Clientes;
@@ -13,6 +13,8 @@ namespace TorqueOS_Domain.Interfaces.Services
         Task<int> GetTotalClientes(string? termoPesquisa);
         Task<VisualizarClientesDTO> ObterClienteUnico(int id);
         Task<bool> AtualizarCliente(CadastrarClientesDTO request);
+        Task<(int veiculosCount, int servicosCount)> ObterContagemParaExclusao(int id);
+        Task ExcluirCliente(int id);
 
     }
 }

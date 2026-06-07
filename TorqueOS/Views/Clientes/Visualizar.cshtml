@@ -5,6 +5,7 @@
     ViewData["Title"] = "Detalhes do Cliente";
     ViewData["Subtitle"] = "Veja as informações detalhadas do cliente e seus veículos associados.";
     var veiculos = ViewBag.Veiculos as List<TorqueOS_Domain.Entities.Veiculos> ?? new List<TorqueOS_Domain.Entities.Veiculos>();
+    var servicos = ViewBag.Servicos as List<TorqueOS_Domain.Entities.Servicos> ?? new List<TorqueOS_Domain.Entities.Servicos>();
 }
 
 <div class="mx-auto w-full max-w-5xl">
@@ -15,10 +16,10 @@
             <p class="text-slate-500 dark:text-slate-400 text-sm">Registro completo do cliente e frotas.</p>
         </div>
         <div class="flex flex-shrink-0 gap-3">
-            <button onclick="window.location.href='/Clientes'" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white text-sm font-bold leading-normal hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
+            <button onclick="window.location.href='@Url.Action("Index", "Clientes")'" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white text-sm font-bold leading-normal hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
                 <span>Voltar para Lista</span>
             </button>
-            <button onclick="window.location.href='/Clientes/EditarCliente?id=@Model.IdCliente'" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold leading-normal hover:bg-primary/95 transition-colors">
+            <button onclick="window.location.href='@Url.Action("EditarCliente", "Clientes", new { id = Model.IdCliente })'" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold leading-normal hover:bg-primary/95 transition-colors">
                 <span>Editar Cliente</span>
             </button>
         </div>
@@ -45,14 +46,18 @@
 
     <!-- Associated Vehicles Section -->
     <div class="mt-10">
-        <h2 class="text-slate-900 dark:text-white text-xl font-bold leading-tight tracking-tight">Veículos Associados</h2>
+        <div class="flex items-center justify-between">
+            <h2 class="text-slate-900 dark:text-white text-xl font-bold leading-tight tracking-tight">Veículos Associados</h2>
+            <a href="@Url.Action("Cadastrar", "Veiculos", new { id_cliente = Model.IdCliente })" class="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/95 transition-colors flex items-center gap-2">
+                <span class="material-icons-outlined text-sm">add</span> Adicionar
+            </a>
+        </div>
         <div class="mt-4 flex flex-col gap-4">
             @if (veiculos.Count == 0)
             {
                 <div class="flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
                     <span class="material-symbols-outlined text-slate-400 text-5xl mb-3">directions_car</span>
                     <p class="text-slate-500 dark:text-slate-400 font-medium">Nenhum veículo associado a este cliente.</p>
-                    <a href="/Veiculos/Cadastrar" class="mt-4 px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/95 transition-colors">Cadastrar Veículo</a>
                 </div>
             }
             else
@@ -85,6 +90,55 @@
                         </div>
                         <a href="/Veiculos" class="flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/10">
                             <span>Ver Frotas</span>
+                            <span class="material-symbols-outlined text-base">arrow_forward</span>
+                        </a>
+                    </div>
+                }
+            }
+        </div>
+    <!-- Services Section -->
+    <div class="mt-10 mb-10">
+        <h2 class="text-slate-900 dark:text-white text-xl font-bold leading-tight tracking-tight">Serviços</h2>
+        <div class="mt-4 flex flex-col gap-4">
+            @if (servicos.Count == 0)
+            {
+                <div class="flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
+                    <span class="material-symbols-outlined text-slate-400 text-5xl mb-3">build</span>
+                    <p class="text-slate-500 dark:text-slate-400 font-medium">Nenhum serviço associado a este cliente.</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var servico in servicos)
+                {
+                    bool isAtivo = servico.Status == TorqueOS_Domain.Entities.StatusServico.NaFila || servico.Status == TorqueOS_Domain.Entities.StatusServico.EmAndamento;
+                    string statusColor = isAtivo ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800" 
+                                                 : "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800";
+                    if (servico.Status == TorqueOS_Domain.Entities.StatusServico.Cancelado)
+                    {
+                        statusColor = "bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-400 border-rose-200 dark:border-rose-800";
+                    }
+
+                    <div class="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:flex-row sm:items-center shadow-sm">
+                        <div class="flex items-center gap-4">
+                            <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                <span class="material-symbols-outlined" style="font-size: 20px;">receipt_long</span>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-slate-900 dark:text-white">Pedido #@servico.Cod_Pedido</span>
+                                    <span class="px-2 py-0.5 rounded text-xs font-semibold border @statusColor">
+                                        @servico.Status.ToString()
+                                    </span>
+                                </div>
+                                <p class="text-sm text-slate-500 dark:text-slate-400">
+                                    Entrada: @servico.Dt_Entrada.ToString("dd/MM/yyyy")
+                                    @(servico.Dt_Saida.HasValue ? $" | Saída: {servico.Dt_Saida.Value.ToString("dd/MM/yyyy")}" : "")
+                                </p>
+                            </div>
+                        </div>
+                        <a href="@Url.Action("Visualizar", "Servicos", new { id = servico.ID_Servico })" class="flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-600 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">
+                            <span>Detalhes</span>
                             <span class="material-symbols-outlined text-base">arrow_forward</span>
                         </a>
                     </div>

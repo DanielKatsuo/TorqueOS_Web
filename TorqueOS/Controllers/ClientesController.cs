@@ -36,7 +36,13 @@ namespace TorqueOS.Controllers
                     .Where(v => v.ID_Cliente != null && v.ID_Cliente.ID_Cliente == id)
                     .ToListAsync();
 
+                var servicos = await _context.Servico
+                    .Where(s => s.ID_Cliente != null && s.ID_Cliente.ID_Cliente == id)
+                    .OrderByDescending(s => s.Dt_Entrada)
+                    .ToListAsync();
+
                 ViewBag.Veiculos = veiculos;
+                ViewBag.Servicos = servicos;
                 return View("../Clientes/Visualizar", cliente);
             }
             catch (Exception ex)
@@ -149,6 +155,34 @@ namespace TorqueOS.Controllers
             {
                 System.Diagnostics.Debug.WriteLine(ex.Message);
                 return StatusCode(500, ex.Message);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ObterDadosParaExclusao(int id)
+        {
+            try
+            {
+                var (veiculosCount, servicosCount) = await _service.ObterContagemParaExclusao(id);
+                return Ok(new { veiculosCount, servicosCount });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ExcluirCliente(int id)
+        {
+            try
+            {
+                await _service.ExcluirCliente(id);
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
             }
         }
     }

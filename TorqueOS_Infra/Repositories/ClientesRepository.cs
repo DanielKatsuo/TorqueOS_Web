@@ -80,5 +80,57 @@ namespace TorqueOS_Infra.Repositories
                 throw new Exception($"Erro ao atualizar clientes: {ex.Message}", ex);
             }
         }
+        public async Task<bool> ClienteExiste(string nome, string contato)
+        {
+            try
+            {
+                var termNome = nome?.ToLower().Trim();
+                var termContato = contato?.ToLower().Trim();
+                var existe = await _context.Cliente.AnyAsync(c => c.Nome.ToLower() == termNome && c.Contato.ToLower() == termContato);
+                return existe;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Erro ao verificar existência do cliente: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<(int veiculosCount, int servicosCount)> ObterContagemParaExclusao(int id)
+        {
+            try
+            {
+                var veiculosCount = await _context.Veiculo.CountAsync(v => v.ID_Cliente != null && v.ID_Cliente.ID_Cliente == id);
+                var servicosCount = await _context.Servico.CountAsync(s => s.ID_Cliente != null && s.ID_Cliente.ID_Cliente == id);
+                return (veiculosCount, servicosCount);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Erro ao obter contagens para exclusão: {ex.Message}", ex);
+            }
+        }
+
+        public async Task ExcluirCliente(int id)
+        {
+            try
+            {
+                var cliente = await _context.Cliente.FindAsync(id);
+                if (cliente != null)
+                {
+                    // Exclusão em cascata manual (se o banco não possuir)
+                    var servicos = await _context.Servico.Where(s => s.ID_Cliente != null && s.ID_Cliente.ID_Cliente == id).ToListAsync();
+                    _context.Servico.RemoveRange(servicos);
+
+                    var veiculos = await _context.Veiculo.Where(v => v.ID_Cliente != null && v.ID_Cliente.ID_Cliente == id).ToListAsync();
+                    _context.Veiculo.RemoveRange(veiculos);
+
+                    _context.Cliente.Remove(cliente);
+                    await _context.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Erro ao excluir cliente: {ex.Message}", ex);
+            }
+        }
     }
 }

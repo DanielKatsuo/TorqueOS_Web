@@ -57,13 +57,19 @@ namespace TorqueOS.Controllers
         }
 
         [HttpGet]
-        public IActionResult Cadastrar()
+        public IActionResult Cadastrar(int? id_cliente = null)
         {
             ViewData["Title"] = "Veículos";
             ViewData["Subtitle"] = "Cadastrar Veículo";
             ViewData["ActionDestino"] = "/Veiculos/Cadastrar";
             
-            return View(new VeiculoInsertViewModel());
+            var model = new VeiculoInsertViewModel();
+            if (id_cliente.HasValue)
+            {
+                model.ID_Cliente = id_cliente.Value;
+            }
+
+            return View(model);
         }
 
         [HttpPost]

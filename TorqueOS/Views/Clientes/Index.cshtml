@@ -28,6 +28,12 @@
             carregarGrid();
         });
 
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                carregarGrid();
+            }
+        });
+
         function UrlCad(){
             window.location.href = "../Clientes/Cadastrar";
         }

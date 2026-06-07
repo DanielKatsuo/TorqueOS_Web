@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -21,6 +21,13 @@ namespace TorqueOS_Services.Services
             {
                 dados.NomeCliente = dados.NomeCliente?.Trim();
                 if (dados.Telefone is not null) dados.Telefone = StringHelpers.SomenteNumeros(dados.Telefone);
+
+                var existe = await _repo.ClienteExiste(dados.NomeCliente, dados.Telefone);
+                if (existe)
+                {
+                    throw new Exception("Já existe um cliente cadastrado com este Nome e Contato.");
+                }
+
                 var request = _mapper.Map<Clientes>(dados);
                 request.DT_Cadastro = DateTime.Now;
                 await _repo.Add(request);
@@ -84,6 +91,30 @@ namespace TorqueOS_Services.Services
             catch (Exception ex)
             {
                 throw new Exception($"Erro ao atualizar cliente: {ex.Message}");
+            }
+        }
+
+        public async Task<(int veiculosCount, int servicosCount)> ObterContagemParaExclusao(int id)
+        {
+            try
+            {
+                return await _repo.ObterContagemParaExclusao(id);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Erro ao obter contagem: {ex.Message}");
+            }
+        }
+
+        public async Task ExcluirCliente(int id)
+        {
+            try
+            {
+                await _repo.ExcluirCliente(id);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Erro ao excluir cliente: {ex.Message}");
             }
         }
     }
