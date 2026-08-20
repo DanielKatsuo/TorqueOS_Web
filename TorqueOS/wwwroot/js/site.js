@@ -1,4 +1,4 @@
-﻿function notificacao(titulo, mensagem, tipo = 'success') {
+function notificacao(titulo, mensagem, tipo = 'success') {
     let container = document.getElementById('notification-container');
     if (!container) {
         container = document.createElement('div');
@@ -105,3 +105,62 @@ function initPhoneMask(selector) {
         });
     });
 }
+
+// ==========================================
+// 🌓 Gerenciamento de Tema (Modo Claro / Escuro)
+// ==========================================
+function initTheme() {
+    const savedTheme = localStorage.getItem('torqueos-theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = savedTheme === 'dark' || (!savedTheme && prefersDark) || (!savedTheme && !prefersDark); // padrão dark
+
+    if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+        updateThemeToggleUI(false);
+    } else {
+        document.documentElement.classList.add('dark');
+        updateThemeToggleUI(true);
+    }
+}
+
+function toggleTheme() {
+    const isCurrentlyDark = document.documentElement.classList.contains('dark');
+    const newIsDark = !isCurrentlyDark;
+
+    if (newIsDark) {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('torqueos-theme', 'dark');
+    } else {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('torqueos-theme', 'light');
+    }
+
+    updateThemeToggleUI(newIsDark);
+}
+
+function updateThemeToggleUI(isDark) {
+    const darkIcon = document.getElementById('theme-toggle-dark-icon');
+    const lightIcon = document.getElementById('theme-toggle-light-icon');
+    const btn = document.getElementById('theme-toggle-btn');
+
+    if (btn) {
+        if (isDark) {
+            darkIcon?.classList.add('hidden');
+            lightIcon?.classList.remove('hidden');
+            btn.setAttribute('title', 'Mudar para Modo Claro');
+            btn.setAttribute('aria-label', 'Mudar para Modo Claro');
+        } else {
+            darkIcon?.classList.remove('hidden');
+            lightIcon?.classList.add('hidden');
+            btn.setAttribute('title', 'Mudar para Modo Escuro');
+            btn.setAttribute('aria-label', 'Mudar para Modo Escuro');
+        }
+    }
+}
+
+// Inicializar tema na carga da página
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTheme);
+} else {
+    initTheme();
+}

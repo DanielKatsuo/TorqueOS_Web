@@ -179,10 +179,7 @@
                 type: 'POST',
                 data: formData,
                 success: function(response) {
-                    abrirModalSucesso("Sucesso!", "Dados do veículo salvos com sucesso!");
-                    setTimeout(() => {
-                        window.location.href = '/Veiculos';
-                    }, 1000);
+                    abrirModalSucesso("Sucesso!", "Dados do veículo salvos com sucesso!", "back");
                 },
                 error: function(xhr) {
                     let msg = "Erro ao salvar.";

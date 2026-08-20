@@ -1,4 +1,5 @@
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TorqueOS.Models.Clientes;
@@ -9,6 +10,7 @@ using TorqueOS_Domain.Interfaces.Services;
 
 namespace TorqueOS.Controllers
 {
+    [Authorize]
     [Controller]
     public class ClientesController(IMapper map, IClientesService service, TorqueOS_Infra.Data.DataContext context) : Controller
     {

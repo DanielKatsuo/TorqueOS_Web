@@ -1,111 +1,137 @@
+@model TorqueOS.Models.Seguranca.CadastrarUsuarioViewModel
 @{
     Layout = null;
 }
 <!DOCTYPE html>
-<html class="dark" lang="pt-BR"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>TorqueOS Cadastro</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
-<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
-<script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            primary: "#0EA5E9",
-            "background-dark": "#0B1120",
+<html class="dark" lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>TorqueOS - Cadastro de Usuário</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                primary: "#0EA5E9",
+                "background-dark": "#0B1120",
+              },
+              fontFamily: {
+                display: ["Sora", "sans-serif"],
+              },
+              borderRadius: {
+                DEFAULT: "0.75rem",
+              },
+            },
           },
-          fontFamily: {
-            display: ["Sora", "sans-serif"],
-          },
-          borderRadius: {
-            DEFAULT: "0.75rem",
-          },
-        },
-      },
-    };
-  </script>
-<style>
-    .material-icons-outlined {
-      font-feature-settings: 'liga';
-    }
-    .pattern-bg {
-        background-color: #0B1120;
-        background-image:
-            radial-gradient(circle at top left, rgba(14, 165, 233, 0.1), transparent 40%),
-            radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.1), transparent 40%),
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='72' viewBox='0 0 36 72'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%231e293b' fill-opacity='0.1'%3E%3Cpath d='M2 6h12L8 18 2 6zm18 36h12l-6 12-6-12z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-    }
-  </style>
+        };
+    </script>
+    <style>
+        .material-icons-outlined {
+          font-feature-settings: 'liga';
+        }
+        .pattern-bg {
+            background-color: #0B1120;
+            background-image:
+                radial-gradient(circle at top left, rgba(14, 165, 233, 0.1), transparent 40%),
+                radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.1), transparent 40%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='72' viewBox='0 0 36 72'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%231e293b' fill-opacity='0.1'%3E%3Cpath d='M2 6h12L8 18 2 6zm18 36h12l-6 12-6-12z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
 </head>
 <body class="font-display bg-background-dark text-slate-200">
-<div class="flex items-center justify-center min-h-screen pattern-bg p-4">
-<div class="w-full max-w-md">
-<div class="bg-slate-900/50 backdrop-blur-lg border border-slate-700/50 rounded-2xl shadow-2xl shadow-primary/10 p-8">
-<div class="flex flex-col items-center mb-6">
-<div class="w-16 h-16 bg-gradient-to-br from-primary to-sky-400 rounded-2xl flex items-center justify-center mb-4">
-<span class="material-icons-outlined text-white text-4xl">directions_car</span>
-</div>
-<h1 class="text-3xl font-bold text-white">Cadastre-se</h1>
-<p class="text-slate-400 mt-2 text-center">Crie sua conta no TorqueOS.</p>
-</div>
-<form class="space-y-4" onsubmit="event.preventDefault(); window.location.href='/Seguranca/Login';">
-<div>
-<label class="text-sm font-semibold text-slate-300 mb-2 block" for="name">Nome</label>
-<div class="relative">
-<span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                person_outline
-              </span>
-<input class="w-full bg-slate-800/60 border border-slate-700 rounded-lg py-3 pl-10 pr-4 text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition" id="name" name="name" placeholder="Seu nome completo" type="text" required/>
-</div>
-</div>
-<div>
-<label class="text-sm font-semibold text-slate-300 mb-2 block" for="email">E-mail</label>
-<div class="relative">
-<span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                alternate_email
-              </span>
-<input class="w-full bg-slate-800/60 border border-slate-700 rounded-lg py-3 pl-10 pr-4 text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition" id="email" name="email" placeholder="seuemail@exemplo.com" type="email" required/>
-</div>
-</div>
-<div>
-<label class="text-sm font-semibold text-slate-300 mb-2 block" for="password">Senha</label>
-<div class="relative">
-<span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                  lock_outline
-                </span>
-<input class="w-full bg-slate-800/60 border border-slate-700 rounded-lg py-3 pl-10 pr-4 text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition" id="password" name="password" placeholder="••••••••••" type="password" required/>
-</div>
-</div>
-<div>
-<label class="text-sm font-semibold text-slate-300 mb-2 block" for="confirm-password">Confirme a Senha</label>
-<div class="relative">
-<span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                  lock
-                </span>
-<input class="w-full bg-slate-800/60 border border-slate-700 rounded-lg py-3 pl-10 pr-4 text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition" id="confirm-password" name="confirm-password" placeholder="••••••••••" type="password" required/>
-</div>
-</div>
-<button class="w-full bg-gradient-to-r from-primary to-sky-500 hover:to-sky-600 text-white font-bold py-3 px-4 rounded-lg text-lg transition-all duration-300 transform hover:scale-105 shadow-lg shadow-primary/20 mt-6" type="submit">
-            Criar Conta
-          </button>
-</form>
-<div class="text-center mt-6">
-<a class="text-sm text-slate-400 hover:text-primary transition-colors" href="/Seguranca/Login">
-            Já tem conta? <span class="font-semibold">Entrar</span>
-</a>
-</div>
-</div>
-<div class="text-center mt-6">
-<p class="text-xs text-slate-500">Ao criar sua conta, você concorda com nossos Termos e Política de Privacidade.</p>
-</div>
-</div>
-</div>
+    <div class="flex items-center justify-center min-h-screen pattern-bg p-4">
+        <div class="w-full max-w-md">
+            <div class="bg-slate-900/60 backdrop-blur-lg border border-slate-700/50 rounded-2xl shadow-2xl shadow-primary/10 p-8">
+                <div class="flex flex-col items-center mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-br from-primary to-sky-400 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-primary/20">
+                        <span class="material-icons-outlined text-white text-4xl">person_add</span>
+                    </div>
+                    <h1 class="text-3xl font-bold text-white tracking-tight">Criar Conta</h1>
+                    <p class="text-slate-400 mt-2 text-center text-sm">Cadastre-se para acessar o TorqueOS.</p>
+                </div>
 
-</body></html>
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="mb-5 p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl text-xs flex items-start gap-2.5">
+                        <span class="material-icons-outlined text-rose-400 text-lg mt-0.5">error_outline</span>
+                        <div class="flex-1">
+                            <div asp-validation-summary="All" class="space-y-1"></div>
+                        </div>
+                    </div>
+                }
+
+                <form method="post" asp-action="Cadastrar" asp-controller="Seguranca" class="space-y-4">
+                    @Html.AntiForgeryToken()
+
+                    <div>
+                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="Nome">Nome Completo</label>
+                        <div class="relative">
+                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                                person_outline
+                            </span>
+                            <input asp-for="Nome" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="Seu nome completo" type="text" required />
+                        </div>
+                        <span asp-validation-for="Nome" class="text-rose-400 text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="Email">E-mail Corporativo</label>
+                        <div class="relative">
+                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                                alternate_email
+                            </span>
+                            <input asp-for="Email" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="seuemail@exemplo.com" type="email" required />
+                        </div>
+                        <span asp-validation-for="Email" class="text-rose-400 text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="Senha">Senha</label>
+                        <div class="relative">
+                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                                lock_outline
+                            </span>
+                            <input asp-for="Senha" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="••••••••••" type="password" required />
+                        </div>
+                        <span asp-validation-for="Senha" class="text-rose-400 text-xs mt-1 block"></span>
+                        <p class="text-[11px] text-slate-400 mt-1">Mín. 8 caracteres com maiúscula, minúscula, número e símbolo.</p>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="ConfirmarSenha">Confirmar Senha</label>
+                        <div class="relative">
+                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                                lock
+                            </span>
+                            <input asp-for="ConfirmarSenha" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="••••••••••" type="password" required />
+                        </div>
+                        <span asp-validation-for="ConfirmarSenha" class="text-rose-400 text-xs mt-1 block"></span>
+                    </div>
+
+                    <button class="w-full bg-gradient-to-r from-primary to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-semibold py-3 px-4 rounded-xl text-base transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-primary/25 cursor-pointer mt-4" type="submit">
+                        Concluir Cadastro
+                    </button>
+                </form>
+
+                <div class="text-center mt-6 pt-5 border-t border-slate-800">
+                    <a class="text-xs text-slate-400 hover:text-primary transition-colors" asp-action="Login" asp-controller="Seguranca">
+                        Já possui uma conta? <span class="font-semibold text-primary underline decoration-primary/30 underline-offset-4">Fazer Login</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="text-center mt-6">
+                <p class="text-xs text-slate-500">Ao cadastrar-se, você concorda com as políticas de segurança corporativas.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

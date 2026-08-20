@@ -17,16 +17,16 @@ namespace TorqueOS_Infra.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.3");
 
-            modelBuilder.Entity("TorqueOS_Domain.Models.Acessos", b =>
+            modelBuilder.Entity("TorqueOS_Domain.Entities.Acessos", b =>
                 {
                     b.Property<int>("ID_Acesso")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateOnly>("Dt_Acesso")
+                    b.Property<DateTime>("DataHoraAcesso")
                         .HasColumnType("TEXT");
 
-                    b.Property<TimeOnly>("Hr_Acesso")
+                    b.Property<string>("EmailTentativa")
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("ID_Usuario1")
@@ -35,26 +35,37 @@ namespace TorqueOS_Infra.Migrations
                     b.Property<string>("IP_Address")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("MotivoFalha")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Sucesso")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserAgent")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("ID_Acesso");
 
                     b.HasIndex("ID_Usuario1");
 
-                    b.ToTable("Acesso");
+                    b.ToTable("Acesso", (string)null);
                 });
 
-            modelBuilder.Entity("TorqueOS_Domain.Models.Clientes", b =>
+            modelBuilder.Entity("TorqueOS_Domain.Entities.Clientes", b =>
                 {
                     b.Property<int>("ID_Cliente")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Contato")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("DT_Cadastro")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Nome")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Usuario")
@@ -62,10 +73,10 @@ namespace TorqueOS_Infra.Migrations
 
                     b.HasKey("ID_Cliente");
 
-                    b.ToTable("Cliente");
+                    b.ToTable("Cliente", (string)null);
                 });
 
-            modelBuilder.Entity("TorqueOS_Domain.Models.ItensServico", b =>
+            modelBuilder.Entity("TorqueOS_Domain.Entities.ItensServico", b =>
                 {
                     b.Property<int>("ID_ItemServico")
                         .ValueGeneratedOnAdd()
@@ -99,7 +110,7 @@ namespace TorqueOS_Infra.Migrations
                     b.ToTable("ItemServico");
                 });
 
-            modelBuilder.Entity("TorqueOS_Domain.Models.Servicos", b =>
+            modelBuilder.Entity("TorqueOS_Domain.Entities.Servicos", b =>
                 {
                     b.Property<int>("ID_Servico")
                         .ValueGeneratedOnAdd()
@@ -135,33 +146,63 @@ namespace TorqueOS_Infra.Migrations
                     b.ToTable("Servico");
                 });
 
-            modelBuilder.Entity("TorqueOS_Domain.Models.Usuarios", b =>
+            modelBuilder.Entity("TorqueOS_Domain.Entities.Usuarios", b =>
                 {
                     b.Property<int>("ID_Usuario")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool?>("Ativo")
+                    b.Property<bool>("Ativo")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("BloqueioAte")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("DataAtualizacao")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DataCadastro")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Senha")
+                    b.Property<string>("Perfil")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<DateOnly>("Ultimo_Login")
+                    b.Property<string>("SenhaHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TentativasFalhas")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TokenRecuperacao")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("TokenRecuperacaoExpiracao")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("Ultimo_Login")
                         .HasColumnType("TEXT");
 
                     b.HasKey("ID_Usuario");
 
-                    b.ToTable("Usuario");
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Usuario", (string)null);
                 });
 
-            modelBuilder.Entity("TorqueOS_Domain.Models.Veiculos", b =>
+            modelBuilder.Entity("TorqueOS_Domain.Entities.Veiculos", b =>
                 {
                     b.Property<int>("ID_Veiculo")
                         .ValueGeneratedOnAdd()
@@ -192,31 +233,32 @@ namespace TorqueOS_Infra.Migrations
                     b.ToTable("Veiculo");
                 });
 
-            modelBuilder.Entity("TorqueOS_Domain.Models.Acessos", b =>
+            modelBuilder.Entity("TorqueOS_Domain.Entities.Acessos", b =>
                 {
-                    b.HasOne("TorqueOS_Domain.Models.Usuarios", "ID_Usuario")
+                    b.HasOne("TorqueOS_Domain.Entities.Usuarios", "ID_Usuario")
                         .WithMany()
-                        .HasForeignKey("ID_Usuario1");
+                        .HasForeignKey("ID_Usuario1")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("ID_Usuario");
                 });
 
-            modelBuilder.Entity("TorqueOS_Domain.Models.ItensServico", b =>
+            modelBuilder.Entity("TorqueOS_Domain.Entities.ItensServico", b =>
                 {
-                    b.HasOne("TorqueOS_Domain.Models.Servicos", "ID_Servico")
+                    b.HasOne("TorqueOS_Domain.Entities.Servicos", "ID_Servico")
                         .WithMany()
                         .HasForeignKey("ID_Servico1");
 
                     b.Navigation("ID_Servico");
                 });
 
-            modelBuilder.Entity("TorqueOS_Domain.Models.Servicos", b =>
+            modelBuilder.Entity("TorqueOS_Domain.Entities.Servicos", b =>
                 {
-                    b.HasOne("TorqueOS_Domain.Models.Clientes", "ID_Cliente")
+                    b.HasOne("TorqueOS_Domain.Entities.Clientes", "ID_Cliente")
                         .WithMany()
                         .HasForeignKey("ID_Cliente1");
 
-                    b.HasOne("TorqueOS_Domain.Models.Veiculos", "ID_Veiculo")
+                    b.HasOne("TorqueOS_Domain.Entities.Veiculos", "ID_Veiculo")
                         .WithMany()
                         .HasForeignKey("ID_Veiculo1");
 
@@ -225,9 +267,9 @@ namespace TorqueOS_Infra.Migrations
                     b.Navigation("ID_Veiculo");
                 });
 
-            modelBuilder.Entity("TorqueOS_Domain.Models.Veiculos", b =>
+            modelBuilder.Entity("TorqueOS_Domain.Entities.Veiculos", b =>
                 {
-                    b.HasOne("TorqueOS_Domain.Models.Clientes", "ID_Cliente")
+                    b.HasOne("TorqueOS_Domain.Entities.Clientes", "ID_Cliente")
                         .WithMany()
                         .HasForeignKey("ID_Cliente1");
 

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -11,6 +12,8 @@ using TorqueOS_Infra.Data;
 
 namespace TorqueOS.Controllers
 {
+    [Authorize]
+    [Controller]
     public class ServicosController(DataContext context) : Controller
     {
         private readonly DataContext _context = context;
@@ -35,7 +38,8 @@ namespace TorqueOS.Controllers
                 }
 
                 var totalServicos = await query.CountAsync();
-                var itens = await query.OrderByDescending(s => s.ID_Servico)
+                var itens = await query.OrderBy(s => s.Status == StatusServico.NaFila ? 0 : 1)
+                                      .ThenByDescending(s => s.ID_Servico)
                                       .Skip((pagina - 1) * tamanhoPagina)
                                       .Take(tamanhoPagina)
                                       .ToListAsync();
@@ -197,6 +201,155 @@ namespace TorqueOS.Controllers
                 await _context.SaveChangesAsync();
 
                 return Ok();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AtualizarStatus(int id, int status)
+        {
+            try
+            {
+                var servico = await _context.Servico.FindAsync(id);
+                if (servico == null) return NotFound("Serviço não encontrado");
+
+                servico.Status = (StatusServico)status;
+                
+                // Se mudou para Concluído, preenche a data de saída se estiver vazia
+                if (servico.Status == StatusServico.Concluido && !servico.Dt_Saida.HasValue)
+                {
+                    servico.Dt_Saida = DateOnly.FromDateTime(DateTime.Now);
+                }
+
+                _context.Servico.Update(servico);
+                await _context.SaveChangesAsync();
+
+                return Ok(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditarServico(int id)
+        {
+            try
+            {
+                var servico = await _context.Servico
+                    .Include(s => s.ID_Cliente)
+                    .Include(s => s.ID_Veiculo)
+                    .FirstOrDefaultAsync(s => s.ID_Servico == id);
+
+                if (servico == null) return NotFound();
+
+                ViewBag.Clientes = await _context.Cliente.OrderBy(c => c.Nome).ToListAsync();
+                ViewBag.Veiculos = await _context.Veiculo.Include(v => v.ID_Cliente).OrderBy(v => v.Modelo).ToListAsync();
+                
+                var itens = await _context.ItemServico
+                    .Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id)
+                    .ToListAsync();
+                
+                ViewBag.ItensJson = JsonSerializer.Serialize(itens.Select(i => new ServicoItemCadastroModel
+                {
+                    Tipo = i.Tipo,
+                    Descricao = i.Descricao,
+                    Quantidade = i.Quantidade ?? 1,
+                    ValorUnitario = i.Valor_Unitario ?? 0
+                }));
+
+                var model = new ServicoCadastroViewModel
+                {
+                    ID_Cliente = servico.ID_Cliente?.ID_Cliente ?? 0,
+                    ID_Veiculo = servico.ID_Veiculo?.ID_Veiculo ?? 0,
+                    Status = (int)servico.Status,
+                    Dt_Entrada = servico.Dt_Entrada.ToDateTime(TimeOnly.MinValue),
+                    Dt_Saida = servico.Dt_Saida?.ToDateTime(TimeOnly.MinValue),
+                    ItensJson = ViewBag.ItensJson
+                };
+
+                ViewData["ID_Servico"] = servico.ID_Servico;
+                return View("../Servicos/Editar", model);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SalvarAlteracaoServico(int id, ServicoCadastroViewModel model)
+        {
+            try
+            {
+                var servico = await _context.Servico.FirstOrDefaultAsync(s => s.ID_Servico == id);
+                if (servico == null) return NotFound("Serviço não encontrado");
+
+                // Atualizar dados permitidos
+                servico.Dt_Saida = model.Dt_Saida.HasValue ? DateOnly.FromDateTime(model.Dt_Saida.Value) : null;
+                // Status, Dt_Entrada, ID_Cliente, ID_Veiculo são bloqueados de alteração, então não os atualizamos aqui.
+
+                // Atualizar Itens
+                var itensAntigos = await _context.ItemServico.Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id).ToListAsync();
+                _context.ItemServico.RemoveRange(itensAntigos);
+
+                if (!string.IsNullOrEmpty(model.ItensJson))
+                {
+                    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                    var itens = JsonSerializer.Deserialize<List<ServicoItemCadastroModel>>(model.ItensJson, options);
+                    
+                    if (itens != null)
+                    {
+                        foreach (var item in itens)
+                        {
+                            var itemEntity = new ItensServico
+                            {
+                                ID_Servico = servico,
+                                Tipo = item.Tipo?.Trim(),
+                                Descricao = item.Descricao?.Trim(),
+                                Quantidade = item.Quantidade,
+                                Valor_Unitario = item.ValorUnitario,
+                                Valor_Total = item.Quantidade * item.ValorUnitario,
+                                DT_Item = servico.Dt_Entrada
+                            };
+                            _context.ItemServico.Add(itemEntity);
+                        }
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GerarPdf(int id)
+        {
+            try
+            {
+                var servico = await _context.Servico
+                    .Include(s => s.ID_Cliente)
+                    .Include(s => s.ID_Veiculo)
+                    .FirstOrDefaultAsync(s => s.ID_Servico == id);
+
+                if (servico == null) return NotFound();
+
+                var itens = await _context.ItemServico
+                    .Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id)
+                    .ToListAsync();
+
+                ViewBag.Itens = itens;
+                ViewBag.ValorTotal = itens.Sum(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
+
+                return View("../Servicos/GerarPdf", servico);
             }
             catch (Exception ex)
             {

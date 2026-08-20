@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TorqueOS_Domain.Interfaces.Infra;
@@ -19,6 +19,7 @@ namespace TorqueOS_Infra.Extensions
             services.AddScoped<DataContext>();
             services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
             services.AddScoped<IClientesRepository, ClientesRepository>();
+            services.AddScoped<IUsuariosRepository, UsuariosRepository>();
             return services;
         }
     }

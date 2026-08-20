@@ -13,16 +13,49 @@
 </div>
 
 <script>
-    function abrirModalSucesso(titulo, mensagem) {
+    let _modalSucessoRedirectUrl = null;
+
+    function abrirModalSucesso(titulo, mensagem, redirectUrl) {
         if (titulo) document.getElementById('modalSucessoTitulo').innerText = titulo;
         if (mensagem) document.getElementById('modalSucessoMensagem').innerText = mensagem;
         
+        _modalSucessoRedirectUrl = redirectUrl;
+
         const modal = document.getElementById('modalSucessoGenerico');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+
+        if (redirectUrl) {
+            setTimeout(() => {
+                if (_modalSucessoRedirectUrl) {
+                    if (_modalSucessoRedirectUrl === 'back') {
+                        if (document.referrer && document.referrer !== window.location.href) {
+                            window.location.href = document.referrer;
+                        } else {
+                            window.history.back();
+                        }
+                    } else {
+                        window.location.href = _modalSucessoRedirectUrl;
+                    }
+                }
+            }, 1500);
+        }
     }
 
     function fecharModalSucesso() {
+        if (_modalSucessoRedirectUrl) {
+            if (_modalSucessoRedirectUrl === 'back') {
+                if (document.referrer && document.referrer !== window.location.href) {
+                    window.location.href = document.referrer;
+                } else {
+                    window.history.back();
+                }
+            } else {
+                window.location.href = _modalSucessoRedirectUrl;
+            }
+            return;
+        }
+
         const modal = document.getElementById('modalSucessoGenerico');
         modal.classList.add('hidden');
         modal.classList.remove('flex');

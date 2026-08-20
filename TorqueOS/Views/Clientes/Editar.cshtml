@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Clientes";
     ViewData["Subtitle"] = "Editar Cliente";
     ViewData["ActionDestino"] = "SalvarAlteracaoCliente";
@@ -42,7 +42,7 @@
                     type: "POST",
                     data: $form.serialize(),
                     success: function (response) {
-                        notifcacaoSucesso("Dados salvos com sucesso!");
+                        abrirModalSucesso("Sucesso!", "Dados salvos com sucesso!", "back");
                     },
                     error: function (xhr) {
                         var msg = "Erro ao salvar.";

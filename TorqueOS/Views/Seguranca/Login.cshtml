@@ -1,12 +1,13 @@
+@model TorqueOS.Models.Seguranca.LoginViewModel
 @{
     Layout = null;
 }
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>TorqueOS Login</title>
+    <title>TorqueOS - Login</title>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet" />
@@ -46,48 +47,89 @@
 <body class="font-display bg-background-dark text-slate-200">
     <div class="flex items-center justify-center min-h-screen pattern-bg p-4">
         <div class="w-full max-w-md">
-            <div class="bg-slate-900/50 backdrop-blur-lg border border-slate-700/50 rounded-2xl shadow-2xl shadow-primary/10 p-8">
+            <div class="bg-slate-900/60 backdrop-blur-lg border border-slate-700/50 rounded-2xl shadow-2xl shadow-primary/10 p-8">
                 <div class="flex flex-col items-center mb-6">
-                    <div class="w-16 h-16 bg-gradient-to-br from-primary to-sky-400 rounded-2xl flex items-center justify-center mb-4">
+                    <div class="w-16 h-16 bg-gradient-to-br from-primary to-sky-400 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-primary/20">
                         <span class="material-icons-outlined text-white text-4xl">directions_car</span>
                     </div>
-                    <h1 class="text-3xl font-bold text-white">TorqueOS</h1>
-                    <p class="text-slate-400 mt-2 text-center">Gerencie sua frota com potência e precisão.</p>
+                    <h1 class="text-3xl font-bold text-white tracking-tight">TorqueOS</h1>
+                    <p class="text-slate-400 mt-2 text-center text-sm">Gerencie sua oficina e frota com potência e segurança.</p>
                 </div>
-                 <form class="space-y-6" onsubmit="event.preventDefault(); window.location.href='/Home';">
+
+                @if (TempData["Sucesso"] != null)
+                {
+                    <div class="mb-5 p-3.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs flex items-center gap-2.5">
+                        <span class="material-icons-outlined text-emerald-400 text-lg">check_circle</span>
+                        <span>@TempData["Sucesso"]</span>
+                    </div>
+                }
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="mb-5 p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl text-xs flex items-start gap-2.5">
+                        <span class="material-icons-outlined text-rose-400 text-lg mt-0.5">error_outline</span>
+                        <div class="flex-1">
+                            <div asp-validation-summary="All" class="space-y-1"></div>
+                        </div>
+                    </div>
+                }
+
+                <form method="post" asp-action="Login" asp-controller="Seguranca" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="space-y-5">
+                    @Html.AntiForgeryToken()
+                    
                     <div>
-                        <label class="text-sm font-semibold text-slate-300 mb-2 block" for="email">E-mail</label>
+                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="Email">E-mail</label>
                         <div class="relative">
-                            <span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
                                 alternate_email
                             </span>
-                            <input class="w-full bg-slate-800/60 border border-slate-700 rounded-lg py-3 pl-10 pr-4 text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition" id="email" name="email" placeholder="seuemail@exemplo.com" type="email" />
+                            <input asp-for="Email" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="seuemail@exemplo.com" type="email" required autocomplete="username" />
                         </div>
+                        <span asp-validation-for="Email" class="text-rose-400 text-xs mt-1 block"></span>
                     </div>
+
                     <div>
-                        <label class="text-sm font-semibold text-slate-300 mb-2 block" for="password">Senha</label>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="text-xs font-semibold uppercase tracking-wider text-slate-300" asp-for="Senha">Senha</label>
+                            <a class="text-xs text-primary hover:text-sky-300 transition-colors" asp-action="EsqueciSenha" asp-controller="Seguranca">
+                                Esqueceu a senha?
+                            </a>
+                        </div>
                         <div class="relative">
-                            <span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
                                 lock
                             </span>
-                            <input class="w-full bg-slate-800/60 border border-slate-700 rounded-lg py-3 pl-10 pr-4 text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition" id="password" name="password" placeholder="••••••••••" type="password" />
+                            <input asp-for="Senha" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="••••••••••" type="password" required autocomplete="current-password" />
                         </div>
+                        <span asp-validation-for="Senha" class="text-rose-400 text-xs mt-1 block"></span>
                     </div>
-                    <button class="w-full bg-gradient-to-r from-primary to-sky-500 hover:to-sky-600 text-white font-bold py-3 px-4 rounded-lg text-lg transition-all duration-300 transform hover:scale-105 shadow-lg shadow-primary/20" type="submit">
-                        Entrar
+
+                    <div class="flex items-center">
+                        <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-300 select-none">
+                            <input asp-for="LembrarMe" type="checkbox" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-primary focus:ring-primary focus:ring-offset-slate-900" />
+                            <span>Lembrar meu acesso por 14 dias</span>
+                        </label>
+                    </div>
+
+                    <button class="w-full bg-gradient-to-r from-primary to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-semibold py-3 px-4 rounded-xl text-base transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-primary/25 cursor-pointer" type="submit">
+                        Acessar Sistema
                     </button>
                 </form>
-                <div class="text-center mt-6">
-                    <a class="text-sm text-slate-400 hover:text-primary transition-colors" href="/Seguranca/Cadastrar">
-                        Não tem conta? <span class="font-semibold">Criar agora</span>
+
+                <div class="text-center mt-6 pt-5 border-t border-slate-800">
+                    <a class="text-xs text-slate-400 hover:text-primary transition-colors" asp-action="Cadastrar" asp-controller="Seguranca">
+                        Não tem uma conta? <span class="font-semibold text-primary underline decoration-primary/30 underline-offset-4">Criar conta agora</span>
                     </a>
                 </div>
             </div>
+            
             <div class="text-center mt-6">
-                <p class="text-xs text-slate-500">Seus dados são protegidos por autenticação segura.</p>
+                <p class="text-xs text-slate-500 flex items-center justify-center gap-1.5">
+                    <span class="material-icons-outlined text-sm text-emerald-500">verified_user</span>
+                    Autenticação com proteção criptográfica ponta a ponta.
+                </p>
             </div>
         </div>
     </div>
-
 </body>
 </html>

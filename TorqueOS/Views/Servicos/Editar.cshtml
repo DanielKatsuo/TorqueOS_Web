@@ -1,0 +1,384 @@
+@using TorqueOS_Domain.Entities
+@{
+    ViewData["Title"] = "Serviços";
+    ViewData["Subtitle"] = "Editar Ordem de Serviço";
+    
+    var clientes = ViewBag.Clientes as IEnumerable<TorqueOS_Domain.Entities.Clientes>;
+    var veiculos = ViewBag.Veiculos as IEnumerable<TorqueOS_Domain.Entities.Veiculos>;
+    var itensJson = ViewBag.ItensJson as string;
+    var idServico = ViewData["ID_Servico"];
+
+    var clienteAtual = clientes?.FirstOrDefault(c => c.ID_Cliente == Model.ID_Cliente);
+    var veiculoAtual = veiculos?.FirstOrDefault(v => v.ID_Veiculo == Model.ID_Veiculo);
+}
+
+<form id="formServico" method="post" action="/Servicos/SalvarAlteracaoServico/@idServico" class="space-y-8">
+    <input type="hidden" id="ItensJson" name="ItensJson" />
+
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
+        <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Dados do Serviço</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+            <!-- Cliente -->
+            <div>
+                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="select-cliente">Cliente</label>
+                <div class="relative">
+                    <input type="text" id="select-cliente" value="@(clienteAtual?.Nome)" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200 opacity-70 cursor-not-allowed" placeholder="Buscar cliente..." autocomplete="off" disabled required />
+                    <input type="hidden" id="ID_Cliente" name="ID_Cliente" value="@Model.ID_Cliente" required />
+                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">person</span>
+                    <ul id="options-cliente" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
+                </div>
+            </div>
+
+            <!-- Veículo -->
+            <div>
+                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="select-veiculo">Veículo</label>
+                <div class="relative">
+                    <input type="text" id="select-veiculo" value="@(veiculoAtual != null ? $"{veiculoAtual.Marca} {veiculoAtual.Modelo} - {veiculoAtual.Placa}" : "")" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200 opacity-70 cursor-not-allowed" placeholder="Buscar veículo do cliente..." autocomplete="off" disabled required />
+                    <input type="hidden" id="ID_Veiculo" name="ID_Veiculo" value="@Model.ID_Veiculo" required />
+                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">directions_car</span>
+                    <ul id="options-veiculo" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
+                </div>
+            </div>
+
+            <!-- Status -->
+            <div>
+                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="Status">Status</label>
+                <div class="relative">
+                    <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200 outline-none opacity-70 cursor-not-allowed" id="Status" name="Status" disabled required>
+                        <option value="0" selected="@(Model.Status == 0 ? "selected" : null)">Na Fila</option>
+                        <option value="1" selected="@(Model.Status == 1 ? "selected" : null)">Em Manutenção</option>
+                        <option value="2" selected="@(Model.Status == 2 ? "selected" : null)">Finalizado</option>
+                        <option value="3" selected="@(Model.Status == 3 ? "selected" : null)">Cancelado</option>
+                    </select>
+                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">info</span>
+                </div>
+            </div>
+
+            <!-- Data de Entrada -->
+            <div>
+                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="Dt_Entrada">Data de Entrada</label>
+                <div class="relative">
+                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200 opacity-70 cursor-not-allowed" id="Dt_Entrada" name="Dt_Entrada" type="date" value="@Model.Dt_Entrada.ToString("yyyy-MM-dd")" disabled required />
+                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">calendar_today</span>
+                </div>
+            </div>
+
+            <!-- Data de Saída -->
+            <div>
+                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="Dt_Saida">Data de Saída</label>
+                <div class="relative">
+                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200" id="Dt_Saida" name="Dt_Saida" type="date" value="@(Model.Dt_Saida?.ToString("yyyy-MM-dd"))" />
+                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">event_available</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Itens do Serviço Subform -->
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
+        <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Itens do Serviço</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end mb-8">
+            <div class="lg:col-span-1">
+                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="item_tipo">Tipo</label>
+                <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg h-11 text-slate-800 dark:text-slate-200 outline-none" id="item_tipo">
+                    <option value="Peça">Peça</option>
+                    <option value="Mão de Obra">Mão de Obra</option>
+                </select>
+            </div>
+            <div class="lg:col-span-1">
+                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="item_desc">Descrição</label>
+                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg h-11 px-4 text-slate-800 dark:text-slate-200" id="item_desc" placeholder="Ex: Filtro de óleo" type="text" />
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="item_qtd">Quantidade</label>
+                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg h-11 px-4 text-slate-800 dark:text-slate-200" id="item_qtd" placeholder="0" type="number" step="1" min="1" value="1" />
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="item_valor">Valor Unitário</label>
+                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg h-11 px-4 text-slate-800 dark:text-slate-200" id="item_valor" placeholder="R$ 0,00" type="text" />
+            </div>
+            <div class="flex">
+                <button id="btnAddItem" class="w-full h-11 flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold rounded-lg border border-slate-200 dark:border-slate-700 transition-colors" type="button">
+                    <span class="material-symbols-outlined text-sm">add</span>
+                    Adicionar Item
+                </button>
+            </div>
+        </div>
+
+        <!-- Itens Table -->
+        <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left border-collapse" id="itensTable">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800/50">
+                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Tipo</th>
+                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Descrição</th>
+                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Qtd</th>
+                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">V. Unitário</th>
+                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Total</th>
+                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400 text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    <tr id="emptyRow">
+                        <td class="p-8 text-center text-slate-500 dark:text-slate-400 italic" colspan="6">
+                            Nenhum item adicionado ao serviço ainda.
+                        </td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr class="bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-200 dark:border-slate-800 font-semibold">
+                        <td class="p-4 text-right" colspan="4">Valor Total:</td>
+                        <td class="p-4 text-primary" id="totalServicoVal">R$ 0,00</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-end gap-4 mt-8 pt-6">
+        <button onclick="history.back()" class="px-6 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors" type="button">Cancelar</button>
+        <button id="btnSubmit" class="px-8 py-2.5 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-primary to-sky-400 hover:opacity-90 transition-opacity flex items-center gap-2" type="submit">
+            <svg id="spinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span id="btnText">Salvar Alterações</span>
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        let servicoItens = @Html.Raw(itensJson ?? "[]");
+        
+        // Render initial items
+        document.addEventListener("DOMContentLoaded", () => {
+            if(servicoItens.length > 0) {
+                renderItens();
+            }
+        });
+
+        // --- MÁSCARA DE MOEDA ---
+        const itemValorInput = document.getElementById('item_valor');
+        itemValorInput.addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value === '') {
+                e.target.value = '';
+                return;
+            }
+            value = (parseInt(value, 10) / 100).toFixed(2);
+            e.target.value = value.replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
+        });
+
+        // --- SELECT CUSTOMIZADOS ---
+        function setupCustomSelect(inputId, hiddenId, listId, urlSearch, onSelectCallback = null) {
+            const input = document.getElementById(inputId);
+            const hidden = document.getElementById(hiddenId);
+            const list = document.getElementById(listId);
+            let debounceTimer;
+
+            input.addEventListener('input', function() {
+                const term = this.value;
+                if(term.length < 2) {
+                    list.classList.add('hidden');
+                    return;
+                }
+
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    let fetchUrl = urlSearch;
+                    if (typeof urlSearch === 'function') {
+                        fetchUrl = urlSearch(term);
+                        if (!fetchUrl) return;
+                    } else {
+                        fetchUrl = urlSearch + "?q=" + encodeURIComponent(term);
+                    }
+
+                    fetch(fetchUrl)
+                        .then(res => res.json())
+                        .then(data => {
+                            list.innerHTML = '';
+                            if(data.length === 0) {
+                                list.innerHTML = '<li class="p-3 text-sm text-slate-500">Nenhum resultado encontrado</li>';
+                            } else {
+                                data.forEach(item => {
+                                    const li = document.createElement('li');
+                                    li.className = 'p-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer transition-colors';
+                                    li.textContent = item.descricao || item.nome;
+                                    li.onclick = () => {
+                                        input.value = li.textContent;
+                                        hidden.value = item.id || item.iD_Cliente;
+                                        list.classList.add('hidden');
+                                        if(onSelectCallback) onSelectCallback(item);
+                                    };
+                                    list.appendChild(li);
+                                });
+                            }
+                            list.classList.remove('hidden');
+                        })
+                        .catch(err => console.error(err));
+                }, 300);
+            });
+
+            document.addEventListener('click', function(e) {
+                if(!input.contains(e.target) && !list.contains(e.target)) {
+                    list.classList.add('hidden');
+                }
+            });
+        }
+
+        // Setup Cliente Select
+        setupCustomSelect('select-cliente', 'ID_Cliente', 'options-cliente', '/Clientes/BuscarClientesParaSelect', (cliente) => {
+            // Quando selecionar cliente, reseta o veículo
+            const veiculoInput = document.getElementById('select-veiculo');
+            const veiculoHidden = document.getElementById('ID_Veiculo');
+            veiculoInput.value = '';
+            veiculoHidden.value = '';
+            veiculoInput.disabled = false;
+        });
+
+        // Setup Veiculo Select
+        setupCustomSelect('select-veiculo', 'ID_Veiculo', 'options-veiculo', (term) => {
+            const clienteId = document.getElementById('ID_Cliente').value;
+            if (!clienteId) return null;
+            // Busca apenas os veículos do cliente logado. O endpoint do VeiculosController filtra os veículos do cliente.
+            // Para não quebrar o padrão, criamos um endpoint que lista os veículos de um cliente.
+            return `/Veiculos/BuscarVeiculosPorCliente?clienteId=${clienteId}`;
+        });
+        
+        // --- GERENCIAMENTO DE ITENS ---
+        document.getElementById('btnAddItem').addEventListener('click', () => {
+            const tipo = document.getElementById('item_tipo').value;
+            const desc = document.getElementById('item_desc').value.trim();
+            const qtd = parseInt(document.getElementById('item_qtd').value);
+            
+            let valorStr = document.getElementById('item_valor').value;
+            valorStr = valorStr.replace(/\./g, '').replace(',', '.');
+            const valor = parseFloat(valorStr);
+
+            if (!desc) {
+                notificaoAviso("Informe a descrição do item!");
+                document.getElementById('item_desc').focus();
+                return;
+            }
+            if (isNaN(qtd) || qtd <= 0) {
+                notificaoAviso("Informe uma quantidade válida!");
+                document.getElementById('item_qtd').focus();
+                return;
+            }
+            if (isNaN(valor) || valor < 0) {
+                notificaoAviso("Informe um valor unitário válido!");
+                document.getElementById('item_valor').focus();
+                return;
+            }
+
+            const item = {
+                tipo: tipo,
+                descricao: desc,
+                quantidade: qtd,
+                valorUnitario: valor
+            };
+
+            servicoItens.push(item);
+            
+            // Clean inputs
+            document.getElementById('item_desc').value = '';
+            document.getElementById('item_qtd').value = '1';
+            document.getElementById('item_valor').value = '';
+
+            renderItens();
+        });
+
+        function renderItens() {
+            const tbody = document.querySelector('#itensTable tbody');
+            const emptyRow = document.getElementById('emptyRow');
+            
+            // Remove existing item rows
+            const rows = tbody.querySelectorAll('tr:not(#emptyRow)');
+            rows.forEach(r => r.remove());
+
+            if (servicoItens.length === 0) {
+                emptyRow.classList.remove('hidden');
+                document.getElementById('totalServicoVal').textContent = 'R$ 0,00';
+                return;
+            }
+
+            emptyRow.classList.add('hidden');
+            let total = 0;
+
+            servicoItens.forEach((item, index) => {
+                const itemTotal = item.quantidade * item.valorUnitario;
+                total += itemTotal;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors';
+                tr.innerHTML = `
+                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300">${item.tipo}</td>
+                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300 font-medium">${item.descricao}</td>
+                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300">${item.quantidade}</td>
+                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300">${item.valorUnitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td class="p-4 text-sm font-semibold text-slate-900 dark:text-white">${itemTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td class="p-4 text-center">
+                        <button type="button" onclick="removeItem(${index})" class="p-1 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/30 rounded transition-colors">
+                            <span class="material-symbols-outlined text-base">delete</span>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('totalServicoVal').textContent = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function removeItem(index) {
+            servicoItens.splice(index, 1);
+            renderItens();
+        }
+
+        // AJAX submit
+        const formServico = document.getElementById('formServico');
+        formServico.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if(!document.getElementById('ID_Cliente').value) {
+                notificaoAviso("Selecione um cliente válido!");
+                return;
+            }
+
+            if(!document.getElementById('ID_Veiculo').value) {
+                notificaoAviso("Selecione um veículo válido!");
+                return;
+            }
+
+            // Set JSON input
+            document.getElementById('ItensJson').value = JSON.stringify(servicoItens);
+
+            const btn = document.getElementById('btnSubmit');
+            const spinner = document.getElementById('spinner');
+            const btnText = document.getElementById('btnText');
+            const originalText = btnText.textContent;
+
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+            btnText.textContent = "Gravando...";
+
+            $.ajax({
+                url: formServico.getAttribute('action'),
+                type: 'POST',
+                data: $(formServico).serialize(),
+                success: function(resp) {
+                    abrirModalSucesso("Sucesso!", "Ordem de serviço cadastrada com sucesso!", "back");
+                },
+                error: function(xhr) {
+                    const msg = xhr.responseText || "Erro ao cadastrar serviço.";
+                    notificacaoErro(msg);
+                    btn.disabled = false;
+                    spinner.classList.add('hidden');
+                    btnText.textContent = originalText;
+                }
+            });
+        });
+    </script>
+}

@@ -58,5 +58,34 @@
                 }
             );
         }
+
+        function atualizarStatusServico(selectElement, id) {
+            const status = $(selectElement).val();
+            const $container = $(selectElement).closest('.relative');
+            const $icon = $container.find('.status-icon');
+            const $spinner = $container.find('.status-spinner');
+            
+            $(selectElement).prop('disabled', true);
+            $icon.addClass('hidden');
+            $spinner.removeClass('hidden');
+
+            $.ajax({
+                url: '/Servicos/AtualizarStatus',
+                type: 'POST',
+                data: { id: id, status: status },
+                success: function(resp) {
+                    if(resp.success) {
+                        notifcacaoSucesso("Status atualizado com sucesso!");
+                        carregarGrid(); // Para atualizar a cor do badge e data se finalizado
+                    }
+                },
+                error: function(err) {
+                    notificacaoErro("Erro ao atualizar status.");
+                    $(selectElement).prop('disabled', false);
+                    $spinner.addClass('hidden');
+                    $icon.removeClass('hidden');
+                }
+            });
+        }
     </script>
 }

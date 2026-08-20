@@ -1,0 +1,151 @@
+@model TorqueOS_Domain.Entities.Servicos
+
+@{
+    Layout = null;
+    var itens = ViewBag.Itens as List<TorqueOS_Domain.Entities.ItensServico>;
+    var valorTotal = ViewBag.ValorTotal as decimal? ?? 0;
+}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ordem de Serviço #@Model.ID_Servico - TorqueOS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .page-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            min-height: 100vh;
+        }
+        @@media print {
+            body { background: white; }
+            .page-container {
+                box-shadow: none;
+                margin: 0;
+                padding: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+            .no-print { display: none !important; }
+        }
+        .border-dashed-custom {
+            border-bottom: 2px dashed #cbd5e1;
+        }
+    </style>
+</head>
+<body onload="window.print()">
+    <div class="page-container">
+        
+        <!-- Action Buttons (No Print) -->
+        <div class="no-print flex justify-end gap-4 mb-8">
+            <button onclick="window.close()" class="px-4 py-2 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 transition-colors">Fechar</button>
+            <button onclick="window.print()" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">Imprimir / Salvar PDF</button>
+        </div>
+
+        <!-- Header -->
+        <div class="flex justify-between items-start mb-10 border-b pb-6 border-slate-200">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-800 mb-2">Ordem de Serviço</h1>
+                <p class="text-slate-500 font-medium">TorqueOS - Gestão Automotiva</p>
+            </div>
+            <div class="text-right">
+                <p class="text-xl font-bold text-slate-800">Nº @Model.ID_Servico.ToString("D5")</p>
+                <p class="text-slate-500 mt-1">Data: @DateTime.Now.ToString("dd/MM/yyyy")</p>
+                <p class="text-slate-500">Status: <span class="uppercase font-semibold text-slate-700">@Model.Status</span></p>
+            </div>
+        </div>
+
+        <!-- Info Grid -->
+        <div class="grid grid-cols-2 gap-8 mb-10">
+            <!-- Cliente -->
+            <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                <h2 class="text-xs uppercase font-bold text-slate-400 mb-3 tracking-wider">Dados do Cliente</h2>
+                <p class="font-bold text-lg text-slate-800 mb-1">@Model.ID_Cliente?.Nome</p>
+                <p class="text-slate-600">Telefone: @Model.ID_Cliente?.Contato</p>
+            </div>
+
+            <!-- Veículo -->
+            <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                <h2 class="text-xs uppercase font-bold text-slate-400 mb-3 tracking-wider">Dados do Veículo</h2>
+                <p class="font-bold text-lg text-slate-800 mb-1">@Model.ID_Veiculo?.Marca @Model.ID_Veiculo?.Modelo</p>
+                <p class="text-slate-600">Placa: <span class="font-mono bg-white px-2 py-0.5 border rounded">@Model.ID_Veiculo?.Placa</span></p>
+                <p class="text-slate-600 mt-1">Ano: @Model.ID_Veiculo?.Ano</p>
+            </div>
+        </div>
+
+        <div class="mb-10 flex justify-between text-slate-700 bg-blue-50/50 p-4 rounded border border-blue-100">
+            <div><span class="font-semibold text-slate-900">Entrada:</span> @Model.Dt_Entrada.ToString("dd/MM/yyyy")</div>
+            <div><span class="font-semibold text-slate-900">Previsão/Saída:</span> @(Model.Dt_Saida.HasValue ? Model.Dt_Saida.Value.ToString("dd/MM/yyyy") : "Em aberto")</div>
+        </div>
+
+        <!-- Itens Table -->
+        <h2 class="text-lg font-bold text-slate-800 mb-4">Itens e Serviços Realizados</h2>
+        <table class="w-full text-left mb-8 border-collapse">
+            <thead>
+                <tr class="border-b-2 border-slate-800 text-slate-800">
+                    <th class="py-3 font-bold w-20">Tipo</th>
+                    <th class="py-3 font-bold">Descrição</th>
+                    <th class="py-3 font-bold text-center w-16">Qtd</th>
+                    <th class="py-3 font-bold text-right w-32">V. Unitário</th>
+                    <th class="py-3 font-bold text-right w-32">Total</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+                @if (itens != null && itens.Any())
+                {
+                    foreach (var item in itens)
+                    {
+                        <tr>
+                            <td class="py-4 text-slate-600">@item.Tipo</td>
+                            <td class="py-4 font-medium text-slate-800">@item.Descricao</td>
+                            <td class="py-4 text-center text-slate-600">@item.Quantidade</td>
+                            <td class="py-4 text-right text-slate-600">@item.Valor_Unitario?.ToString("C2")</td>
+                            <td class="py-4 text-right font-semibold text-slate-800">@item.Valor_Total?.ToString("C2")</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-slate-500 italic">Nenhum item registrado.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Total -->
+        <div class="flex justify-end mb-16">
+            <div class="w-72 bg-slate-50 p-4 rounded border border-slate-200">
+                <div class="flex justify-between items-center text-xl">
+                    <span class="font-bold text-slate-600">TOTAL:</span>
+                    <span class="font-bold text-blue-600">@valorTotal.ToString("C2")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assinaturas -->
+        <div class="flex justify-between mt-24 pt-8 px-8">
+            <div class="text-center w-64">
+                <div class="border-dashed-custom w-full mb-2"></div>
+                <p class="text-sm font-semibold text-slate-700">Responsável / Oficina</p>
+            </div>
+            <div class="text-center w-64">
+                <div class="border-dashed-custom w-full mb-2"></div>
+                <p class="text-sm font-semibold text-slate-700">@Model.ID_Cliente?.Nome</p>
+                <p class="text-xs text-slate-500">Cliente</p>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

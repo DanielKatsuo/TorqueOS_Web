@@ -5,6 +5,16 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>@ViewData["Title"] - TorqueOS</title>
+    <script>
+        (function() {
+            var theme = localStorage.getItem('torqueos-theme');
+            if (theme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet" />
@@ -86,21 +96,26 @@
                     <span class="material-icons-outlined">miscellaneous_services</span>
                     <span>Serviços</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Seguranca")" asp-controller="Seguranca" asp-action="Index">
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Seguranca")" asp-controller="Seguranca" asp-action="AlterarSenha">
                     <span class="material-icons-outlined">shield</span>
                     <span>Segurança</span>
                 </a>
             </nav>
             <div class="mt-auto">
-                <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-100 dark:bg-slate-800/50">
-                    <img alt="Admin user avatar" class="w-10 h-10 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxNU0MJb3hTDTFqqC2dTCglxl-sj-QkFNFxrd55Bp-qcVimUKn16mOoReDtVz5sBPja1IDPRiBwmSWN5xkx5fl2Rn1Y-_7WpbAUhKo1toaSpRXv1xGl_rQ-givN4-qpex8J2a51Qw7wx7Z4jAegxXT5Nw_P_kdig4W8JcEkx8APYhTr8OByHbRqHi2w0IuXL2FgLOJfFTjseGfbGWjkBs9SM1esxT0Kb2PyWMclBTxi3GT6G9UHa6u3O1CzhEgOirponcwfNRhjkk" />
-                    <div>
-                        <p class="font-semibold text-sm text-slate-800 dark:text-slate-100">Admin User</p>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">admin@torqueos.com</p>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-sky-500 flex items-center justify-center text-white font-bold text-sm shadow-md">
+                        @((User.Identity?.Name?.Length > 0 ? User.Identity.Name.Substring(0, 1).ToUpper() : "U"))
                     </div>
-                    <button class="ml-auto text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
-                        <span class="material-icons-outlined">logout</span>
-                    </button>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-semibold text-sm text-slate-800 dark:text-slate-100 truncate">@(User.Identity?.Name ?? "Usuário")</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">@(User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "usuario@torqueos.com")</p>
+                    </div>
+                    <form method="post" asp-controller="Seguranca" asp-action="Logout" class="inline m-0 p-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" title="Encerrar Sessão" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer flex items-center justify-center">
+                            <span class="material-icons-outlined text-xl">logout</span>
+                        </button>
+                    </form>
                 </div>
             </div>
         </aside>
@@ -110,13 +125,19 @@
                     <h2 class="text-3xl font-bold text-slate-900 dark:text-white">@ViewData["Title"]</h2>
                     <p class="text-slate-500 dark:text-slate-400 mt-1">@ViewData["Subtitle"]</p>
                 </div>
-                <div class="flex items-center gap-4">
-                    <button class="relative p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors">
-                        <span class="material-icons-outlined">notifications</span>
-                        <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-background-light dark:border-background-dark"></span>
+                <div class="flex items-center gap-3">
+                    <!-- Botão Alternador de Tema (Modo Claro / Escuro) -->
+                    <button id="theme-toggle-btn" onclick="toggleTheme()" type="button" class="relative p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40 flex items-center justify-center shadow-sm" title="Alternar Modo Claro/Escuro" aria-label="Alternar Modo Claro/Escuro">
+                        <span id="theme-toggle-light-icon" class="material-icons-outlined text-amber-400 transform transition-transform duration-300 hover:rotate-45 text-xl">light_mode</span>
+                        <span id="theme-toggle-dark-icon" class="material-icons-outlined text-slate-600 hidden transform transition-transform duration-300 hover:-rotate-12 text-xl">dark_mode</span>
                     </button>
-                    <button class="p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors">
-                        <span class="material-icons-outlined">settings</span>
+
+                    <button class="relative p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors">
+                        <span class="material-icons-outlined text-xl">notifications</span>
+                        <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-background-light dark:border-background-dark"></span>
+                    </button>
+                    <button class="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors">
+                        <span class="material-icons-outlined text-xl">settings</span>
                     </button>
                 </div>
             </header>

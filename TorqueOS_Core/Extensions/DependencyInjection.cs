@@ -15,6 +15,8 @@ namespace TorqueOS_Services.Extensions
         {
             services.AddAutoMapper(cfg => { }, typeof(MappingProfile));
             services.AddTransient<IClientesService, ClientesService>();
+            services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
+            services.AddScoped<ISegurancaService, SegurancaService>();
 
             return services;
         }

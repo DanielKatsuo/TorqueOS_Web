@@ -1,0 +1,118 @@
+@model TorqueOS.Models.Seguranca.EsqueciSenhaViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>TorqueOS - Recuperar Senha</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                primary: "#0EA5E9",
+                "background-dark": "#0B1120",
+              },
+              fontFamily: {
+                display: ["Sora", "sans-serif"],
+              },
+              borderRadius: {
+                DEFAULT: "0.75rem",
+              },
+            },
+          },
+        };
+    </script>
+    <style>
+        .material-icons-outlined {
+          font-feature-settings: 'liga';
+        }
+        .pattern-bg {
+            background-color: #0B1120;
+            background-image:
+                radial-gradient(circle at top left, rgba(14, 165, 233, 0.1), transparent 40%),
+                radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.1), transparent 40%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='72' viewBox='0 0 36 72'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%231e293b' fill-opacity='0.1'%3E%3Cpath d='M2 6h12L8 18 2 6zm18 36h12l-6 12-6-12z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="font-display bg-background-dark text-slate-200">
+    <div class="flex items-center justify-center min-h-screen pattern-bg p-4">
+        <div class="w-full max-w-md">
+            <div class="bg-slate-900/60 backdrop-blur-lg border border-slate-700/50 rounded-2xl shadow-2xl shadow-primary/10 p-8">
+                <div class="flex flex-col items-center mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-br from-primary to-sky-400 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-primary/20">
+                        <span class="material-icons-outlined text-white text-4xl">lock_reset</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-white tracking-tight">Recuperar Senha</h1>
+                    <p class="text-slate-400 mt-2 text-center text-xs">Informe seu e-mail cadastrado para redefinir o acesso.</p>
+                </div>
+
+                @if (ViewBag.MensagemInfo != null)
+                {
+                    <div class="mb-5 p-3.5 bg-blue-500/10 border border-blue-500/30 text-blue-300 rounded-xl text-xs flex flex-col gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="material-icons-outlined text-blue-400 text-lg">info</span>
+                            <span>@ViewBag.MensagemInfo</span>
+                        </div>
+                        @if (ViewBag.TokenGerado != null)
+                        {
+                            <div class="mt-2 p-2.5 bg-slate-800/90 rounded-lg border border-slate-700">
+                                <p class="text-[11px] text-amber-400 font-semibold mb-1">Ambiente de Desenvolvimento / Link Direto:</p>
+                                <a href="/Seguranca/RedefinirSenha?token=@ViewBag.TokenGerado&email=@ViewBag.EmailSolicitado" class="text-xs text-primary underline break-all font-mono">
+                                    Clique aqui para redefinir a senha agora
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="mb-5 p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl text-xs flex items-start gap-2.5">
+                        <span class="material-icons-outlined text-rose-400 text-lg mt-0.5">error_outline</span>
+                        <div class="flex-1">
+                            <div asp-validation-summary="All" class="space-y-1"></div>
+                        </div>
+                    </div>
+                }
+
+                <form method="post" asp-action="EsqueciSenha" asp-controller="Seguranca" class="space-y-4">
+                    @Html.AntiForgeryToken()
+
+                    <div>
+                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="Email">E-mail Cadastrado</label>
+                        <div class="relative">
+                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                                alternate_email
+                            </span>
+                            <input asp-for="Email" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="seuemail@exemplo.com" type="email" required />
+                        </div>
+                        <span asp-validation-for="Email" class="text-rose-400 text-xs mt-1 block"></span>
+                    </div>
+
+                    <button class="w-full bg-gradient-to-r from-primary to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-semibold py-3 px-4 rounded-xl text-base transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-primary/25 cursor-pointer mt-2" type="submit">
+                        Enviar Link de Redefinição
+                    </button>
+                </form>
+
+                <div class="text-center mt-6 pt-5 border-t border-slate-800">
+                    <a class="text-xs text-slate-400 hover:text-primary transition-colors" asp-action="Login" asp-controller="Seguranca">
+                        Lembrou sua senha? <span class="font-semibold text-primary underline decoration-primary/30 underline-offset-4">Voltar ao Login</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

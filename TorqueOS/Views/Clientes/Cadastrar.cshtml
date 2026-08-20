@@ -1,4 +1,4 @@
-﻿@using TorqueOS.Models.Clientes
+@using TorqueOS.Models.Clientes
 @model IEnumerable<VisualizarClientes>
 
 @{
@@ -33,7 +33,7 @@
                     type: "POST",
                     data: $form.serialize(),
                     success: function (response) {
-                        notifcacaoSucesso("Dados salvos com sucesso!");
+                        abrirModalSucesso("Sucesso!", "Dados salvos com sucesso!", "back");
                     },
                     error: function (xhr) {
                         var msg = "Erro ao salvar.";

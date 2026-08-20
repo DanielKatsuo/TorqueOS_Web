@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
@@ -10,6 +11,7 @@ using System.Collections.Generic;
 
 namespace TorqueOS.Controllers
 {
+    [Authorize]
     [Controller]
     public class HomeController(DataContext context) : Controller
     {

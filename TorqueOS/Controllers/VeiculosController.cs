@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -10,6 +11,8 @@ using TorqueOS_Infra.Data;
 
 namespace TorqueOS.Controllers
 {
+    [Authorize]
+    [Controller]
     public class VeiculosController(DataContext context) : Controller
     {
         private readonly DataContext _context = context;
@@ -220,6 +223,27 @@ namespace TorqueOS.Controllers
                 });
 
                 return Ok(resultado);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> BuscarVeiculosPorCliente(int clienteId)
+        {
+            try
+            {
+                var veiculos = await _context.Veiculo
+                    .Where(v => v.ID_Cliente != null && v.ID_Cliente.ID_Cliente == clienteId)
+                    .Select(v => new {
+                        id = v.ID_Veiculo,
+                        descricao = $"{v.Marca} {v.Modelo} - {v.Placa}"
+                    })
+                    .ToListAsync();
+                
+                return Ok(veiculos);
             }
             catch (Exception ex)
             {
