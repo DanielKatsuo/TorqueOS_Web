@@ -91,9 +91,9 @@ namespace TorqueOS.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        [HttpGet]
         [HttpPost]
         [Authorize]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

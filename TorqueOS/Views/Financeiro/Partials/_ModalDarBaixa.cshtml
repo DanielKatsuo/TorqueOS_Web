@@ -1,0 +1,61 @@
+<div id="modalDarBaixa" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <!-- Cabeçalho Modal -->
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-emerald-500/5 dark:bg-emerald-500/10">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-500 flex items-center justify-center">
+                    <span class="material-icons-outlined text-lg">check_circle</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900 dark:text-white text-base">Liquidar / Dar Baixa</h3>
+                    <p class="text-[11px] text-slate-400" id="baixaDescricaoLabel">Confirme o recebimento ou pagamento</p>
+                </div>
+            </div>
+            <button onclick="fecharModalBaixa()" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+                <span class="material-icons-outlined">close</span>
+            </button>
+        </div>
+
+        <!-- Formulário -->
+        <form id="formDarBaixa" onsubmit="confirmarBaixa(event)" class="p-6 space-y-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ID_Lancamento" id="baixaIdLancamento" />
+
+            <!-- Card Resumo do Título -->
+            <div class="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700/60 flex justify-between items-center">
+                <div>
+                    <span class="text-xs text-slate-400 block" id="baixaTipoBadge">Valor do Título</span>
+                    <strong class="text-xl font-display font-bold text-slate-900 dark:text-white" id="baixaValorDisplay">R$ 0,00</strong>
+                </div>
+                <span class="text-xs text-slate-500 font-mono" id="baixaVencimentoDisplay">Venc: --/--/----</span>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Data do Pagamento / Recebimento *</label>
+                <input type="date" name="DataPagamento" id="baixaDataPagamento" value="@DateTime.Today.ToString("yyyy-MM-dd")" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Forma de Pagamento Utilizada *</label>
+                <select name="FormaPagamento" id="baixaFormaPagamento" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    <option value="2">PIX</option>
+                    <option value="1">Dinheiro</option>
+                    <option value="3">Cartão de Crédito</option>
+                    <option value="4">Cartão de Débito</option>
+                    <option value="5">Boleto Bancário</option>
+                    <option value="6">Transferência</option>
+                    <option value="7">Outro</option>
+                </select>
+            </div>
+
+            <!-- Rodapé Botões -->
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-3">
+                <button type="button" onclick="fecharModalBaixa()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancelar</button>
+                <button type="submit" id="btnConfirmarBaixa" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition flex items-center gap-1.5">
+                    <span class="material-icons-outlined text-base">done_all</span>
+                    <span>Confirmar Baixa</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

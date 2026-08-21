@@ -428,7 +428,9 @@
                 btnText.innerText = 'Copiado!';
                 setTimeout(() => { btnText.innerText = original; }, 2000);
             }).catch(err => {
-                alert('Erro ao copiar dados: ' + err);
+                const btnText = document.getElementById('btn-copiar-text');
+                btnText.innerText = 'Erro ao copiar';
+                setTimeout(() => { btnText.innerText = 'Copiar Resumo'; }, 2000);
             });
         }
     </script>

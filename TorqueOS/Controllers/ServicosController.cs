@@ -8,15 +8,17 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using TorqueOS.Models.Utils;
 using TorqueOS_Domain.Entities;
+using TorqueOS_Domain.Interfaces.Services;
 using TorqueOS_Infra.Data;
 
 namespace TorqueOS.Controllers
 {
     [Authorize]
     [Controller]
-    public class ServicosController(DataContext context) : Controller
+    public class ServicosController(DataContext context, IFinanceiroService financeiroService) : Controller
     {
         private readonly DataContext _context = context;
+        private readonly IFinanceiroService _financeiroService = financeiroService;
 
         public IActionResult Index()
         {
@@ -112,12 +114,13 @@ namespace TorqueOS.Controllers
                     Status = (StatusServico)model.Status,
                     Dt_Entrada = DateOnly.FromDateTime(model.Dt_Entrada),
                     Dt_Saida = model.Dt_Saida.HasValue ? DateOnly.FromDateTime(model.Dt_Saida.Value) : null,
-                    Cod_Pedido = new Random().Next(1000, 9999) // Gera código aleatório
+                    Cod_Pedido = new Random().Next(1000, 9999)
                 };
 
                 _context.Servico.Add(servico);
                 await _context.SaveChangesAsync();
 
+                decimal valorTotal = 0;
                 // Salvar Itens se houver
                 if (!string.IsNullOrEmpty(model.ItensJson))
                 {
@@ -128,6 +131,9 @@ namespace TorqueOS.Controllers
                     {
                         foreach (var item in itens)
                         {
+                            var totalItem = item.Quantidade * item.ValorUnitario;
+                            valorTotal += totalItem;
+
                             var itemEntity = new ItensServico
                             {
                                 ID_Servico = servico,
@@ -135,13 +141,25 @@ namespace TorqueOS.Controllers
                                 Descricao = item.Descricao?.Trim(),
                                 Quantidade = item.Quantidade,
                                 Valor_Unitario = item.ValorUnitario,
-                                Valor_Total = item.Quantidade * item.ValorUnitario,
+                                Valor_Total = totalItem,
                                 DT_Item = servico.Dt_Entrada
                             };
                             _context.ItemServico.Add(itemEntity);
                         }
                         await _context.SaveChangesAsync();
                     }
+                }
+
+                // Sincroniza com o Financeiro se já cadastrado como Concluído
+                if (servico.Status == StatusServico.Concluido && valorTotal > 0)
+                {
+                    await _financeiroService.SincronizarStatusServicoFinanceiro(
+                        servico.ID_Servico,
+                        StatusServico.Concluido,
+                        valorTotal,
+                        servico.Dt_Saida,
+                        cliente.ID_Cliente
+                    );
                 }
 
                 return Ok();
@@ -193,6 +211,9 @@ namespace TorqueOS.Controllers
                     return NotFound();
                 }
 
+                // Remove vínculo financeiro
+                await _financeiroService.RemoverLancamentoPorServico(id);
+
                 // Remove os itens associados primeiro
                 var itens = await _context.ItemServico.Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id).ToListAsync();
                 _context.ItemServico.RemoveRange(itens);
@@ -213,19 +234,34 @@ namespace TorqueOS.Controllers
         {
             try
             {
-                var servico = await _context.Servico.FindAsync(id);
+                var servico = await _context.Servico.Include(s => s.ID_Cliente).FirstOrDefaultAsync(s => s.ID_Servico == id);
                 if (servico == null) return NotFound("Serviço não encontrado");
 
-                servico.Status = (StatusServico)status;
+                var novoStatus = (StatusServico)status;
+                servico.Status = novoStatus;
                 
                 // Se mudou para Concluído, preenche a data de saída se estiver vazia
-                if (servico.Status == StatusServico.Concluido && !servico.Dt_Saida.HasValue)
+                if (novoStatus == StatusServico.Concluido && !servico.Dt_Saida.HasValue)
                 {
                     servico.Dt_Saida = DateOnly.FromDateTime(DateTime.Now);
                 }
 
                 _context.Servico.Update(servico);
                 await _context.SaveChangesAsync();
+
+                // Recalcula o valor total dos itens do serviço
+                var valorTotal = await _context.ItemServico
+                    .Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id)
+                    .SumAsync(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
+
+                // Sincronização Bidirecional com o Financeiro
+                await _financeiroService.SincronizarStatusServicoFinanceiro(
+                    id,
+                    novoStatus,
+                    valorTotal,
+                    servico.Dt_Saida,
+                    servico.ID_Cliente?.ID_Cliente
+                );
 
                 return Ok(new { success = true });
             }
@@ -266,7 +302,7 @@ namespace TorqueOS.Controllers
                 {
                     ID_Cliente = servico.ID_Cliente?.ID_Cliente ?? 0,
                     ID_Veiculo = servico.ID_Veiculo?.ID_Veiculo ?? 0,
-                    Status = (int)servico.Status,
+                    Status = (int)(servico.Status ?? StatusServico.NaFila),
                     Dt_Entrada = servico.Dt_Entrada.ToDateTime(TimeOnly.MinValue),
                     Dt_Saida = servico.Dt_Saida?.ToDateTime(TimeOnly.MinValue),
                     ItensJson = ViewBag.ItensJson
@@ -286,17 +322,17 @@ namespace TorqueOS.Controllers
         {
             try
             {
-                var servico = await _context.Servico.FirstOrDefaultAsync(s => s.ID_Servico == id);
+                var servico = await _context.Servico.Include(s => s.ID_Cliente).FirstOrDefaultAsync(s => s.ID_Servico == id);
                 if (servico == null) return NotFound("Serviço não encontrado");
 
                 // Atualizar dados permitidos
                 servico.Dt_Saida = model.Dt_Saida.HasValue ? DateOnly.FromDateTime(model.Dt_Saida.Value) : null;
-                // Status, Dt_Entrada, ID_Cliente, ID_Veiculo são bloqueados de alteração, então não os atualizamos aqui.
 
                 // Atualizar Itens
                 var itensAntigos = await _context.ItemServico.Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id).ToListAsync();
                 _context.ItemServico.RemoveRange(itensAntigos);
 
+                decimal valorTotalNovo = 0;
                 if (!string.IsNullOrEmpty(model.ItensJson))
                 {
                     var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
@@ -306,6 +342,9 @@ namespace TorqueOS.Controllers
                     {
                         foreach (var item in itens)
                         {
+                            var totalItem = item.Quantidade * item.ValorUnitario;
+                            valorTotalNovo += totalItem;
+
                             var itemEntity = new ItensServico
                             {
                                 ID_Servico = servico,
@@ -313,7 +352,7 @@ namespace TorqueOS.Controllers
                                 Descricao = item.Descricao?.Trim(),
                                 Quantidade = item.Quantidade,
                                 Valor_Unitario = item.ValorUnitario,
-                                Valor_Total = item.Quantidade * item.ValorUnitario,
+                                Valor_Total = totalItem,
                                 DT_Item = servico.Dt_Entrada
                             };
                             _context.ItemServico.Add(itemEntity);
@@ -321,7 +360,25 @@ namespace TorqueOS.Controllers
                     }
                 }
 
+                _context.Servico.Update(servico);
                 await _context.SaveChangesAsync();
+
+                // Sincroniza valores atualizados com o Financeiro
+                if (servico.Status == StatusServico.Concluido)
+                {
+                    await _financeiroService.SincronizarStatusServicoFinanceiro(
+                        id,
+                        StatusServico.Concluido,
+                        valorTotalNovo,
+                        servico.Dt_Saida,
+                        servico.ID_Cliente?.ID_Cliente
+                    );
+                }
+                else
+                {
+                    await _financeiroService.SincronizarValorServicoFinanceiro(id, valorTotalNovo);
+                }
+
                 return Ok();
             }
             catch (Exception ex)

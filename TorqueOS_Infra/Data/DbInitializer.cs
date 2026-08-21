@@ -12,6 +12,8 @@ namespace TorqueOS_Infra.Data
         {
             try
             {
+                await context.Database.EnsureCreatedAsync();
+
                 if (!await context.Usuario.AnyAsync())
                 {
                     var admin = new Usuarios

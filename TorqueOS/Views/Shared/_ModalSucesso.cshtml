@@ -13,51 +13,50 @@
 </div>
 
 <script>
-    let _modalSucessoRedirectUrl = null;
+    let _modalSucessoAction = null;
 
-    function abrirModalSucesso(titulo, mensagem, redirectUrl) {
+    function abrirModalSucesso(titulo, mensagem, redirectOrAction) {
         if (titulo) document.getElementById('modalSucessoTitulo').innerText = titulo;
         if (mensagem) document.getElementById('modalSucessoMensagem').innerText = mensagem;
         
-        _modalSucessoRedirectUrl = redirectUrl;
+        _modalSucessoAction = redirectOrAction;
 
         const modal = document.getElementById('modalSucessoGenerico');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
 
-        if (redirectUrl) {
+        if (redirectOrAction) {
             setTimeout(() => {
-                if (_modalSucessoRedirectUrl) {
-                    if (_modalSucessoRedirectUrl === 'back') {
-                        if (document.referrer && document.referrer !== window.location.href) {
-                            window.location.href = document.referrer;
-                        } else {
-                            window.history.back();
-                        }
-                    } else {
-                        window.location.href = _modalSucessoRedirectUrl;
-                    }
-                }
+                executarAcaoSucesso();
             }, 1500);
         }
     }
 
-    function fecharModalSucesso() {
-        if (_modalSucessoRedirectUrl) {
-            if (_modalSucessoRedirectUrl === 'back') {
-                if (document.referrer && document.referrer !== window.location.href) {
-                    window.location.href = document.referrer;
-                } else {
-                    window.history.back();
-                }
-            } else {
-                window.location.href = _modalSucessoRedirectUrl;
-            }
-            return;
-        }
+    function executarAcaoSucesso() {
+        if (!_modalSucessoAction) return;
 
+        if (typeof _modalSucessoAction === 'function') {
+            _modalSucessoAction();
+        } else if (_modalSucessoAction === 'reload' || _modalSucessoAction === 'window.location.reload()' || _modalSucessoAction === 'window.location.reload') {
+            window.location.reload();
+        } else if (_modalSucessoAction === 'back') {
+            if (document.referrer && document.referrer !== window.location.href) {
+                window.location.href = document.referrer;
+            } else {
+                window.history.back();
+            }
+        } else if (typeof _modalSucessoAction === 'string' && _modalSucessoAction.trim().length > 0) {
+            window.location.href = _modalSucessoAction;
+        }
+    }
+
+    function fecharModalSucesso() {
         const modal = document.getElementById('modalSucessoGenerico');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
+
+        if (_modalSucessoAction) {
+            executarAcaoSucesso();
+        }
     }
 </script>

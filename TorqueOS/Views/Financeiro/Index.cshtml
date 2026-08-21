@@ -1,0 +1,380 @@
+@model TorqueOS.Models.Financeiro.FinanceiroDashboardViewModel
+@{
+    ViewData["Title"] = "Gestão Financeira";
+    ViewData["Subtitle"] = "Fluxo de caixa, contas a pagar, a receber e demonstrativo de resultados.";
+
+    var meses = new[] {
+        new { Num = 1, Nome = "Janeiro" },
+        new { Num = 2, Nome = "Fevereiro" },
+        new { Num = 3, Nome = "Março" },
+        new { Num = 4, Nome = "Abril" },
+        new { Num = 5, Nome = "Maio" },
+        new { Num = 6, Nome = "Junho" },
+        new { Num = 7, Nome = "Julho" },
+        new { Num = 8, Nome = "Agosto" },
+        new { Num = 9, Nome = "Setembro" },
+        new { Num = 10, Nome = "Outubro" },
+        new { Num = 11, Nome = "Novembro" },
+        new { Num = 12, Nome = "Dezembro" }
+    };
+}
+
+<!-- Seletor de Período & Ações Rápidas -->
+<div class="mb-8 flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+    <form method="get" asp-controller="Financeiro" asp-action="Index" class="flex flex-wrap items-center gap-3">
+        <input type="hidden" name="aba" value="@Model.AbaAtiva" />
+        <div class="flex items-center gap-2">
+            <span class="material-icons-outlined text-slate-400">calendar_month</span>
+            <select name="mes" onchange="this.form.submit()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm focus:ring-2 focus:ring-primary focus:outline-none">
+                @foreach (var m in meses)
+                {
+                    <option value="@m.Num" selected="@(m.Num == Model.MesAtual)">@m.Nome</option>
+                }
+            </select>
+            <select name="ano" onchange="this.form.submit()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm focus:ring-2 focus:ring-primary focus:outline-none">
+                @for (int y = DateTime.Today.Year - 2; y <= DateTime.Today.Year + 1; y++)
+                {
+                    <option value="@y" selected="@(y == Model.AnoAtual)">@y</option>
+                }
+            </select>
+        </div>
+    </form>
+
+    <!-- Botões de Lançamento -->
+    <div class="flex items-center gap-3">
+        <button onclick="abrirModalNovo(1)" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shadow-sm shadow-emerald-900/20 cursor-pointer">
+            <span class="material-icons-outlined text-base">add</span>
+            <span>Nova Receita</span>
+        </button>
+        <button onclick="abrirModalNovo(2)" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition flex items-center gap-1.5 shadow-sm shadow-rose-900/20 cursor-pointer">
+            <span class="material-icons-outlined text-base">remove</span>
+            <span>Nova Despesa</span>
+        </button>
+    </div>
+</div>
+
+<!-- Cards de KPIs Financeiros -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Saldo em Caixa (Liquidado) -->
+    <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo em Caixa</span>
+            <div class="w-10 h-10 rounded-xl bg-sky-500/10 dark:bg-sky-500/20 text-primary flex items-center justify-center">
+                <span class="material-icons-outlined">account_balance_wallet</span>
+            </div>
+        </div>
+        <div>
+            <span class="font-display text-3xl font-bold tracking-tight @(Model.SaldoEmCaixa >= 0 ? "text-slate-900 dark:text-white" : "text-rose-500")">
+                @Model.SaldoEmCaixa.ToString("C2")
+            </span>
+            <p class="text-xs text-slate-400 mt-1">Liquidado no período</p>
+        </div>
+    </div>
+
+    <!-- Contas a Receber -->
+    <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">A Receber no Mês</span>
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-500 flex items-center justify-center">
+                <span class="material-icons-outlined">trending_up</span>
+            </div>
+        </div>
+        <div>
+            <span class="font-display text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+                @Model.TotalAReceber.ToString("C2")
+            </span>
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <span>Recebido: <strong class="text-emerald-600 dark:text-emerald-400">@Model.RecebidoNoMes.ToString("C2")</strong></span>
+                <span>Pendente: <strong>@Model.PendenteReceber.ToString("C2")</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contas a Pagar -->
+    <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">A Pagar no Mês</span>
+            <div class="w-10 h-10 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center">
+                <span class="material-icons-outlined">trending_down</span>
+            </div>
+        </div>
+        <div>
+            <span class="font-display text-3xl font-bold tracking-tight text-rose-600 dark:text-rose-400">
+                @Model.TotalAPagar.ToString("C2")
+            </span>
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <span>Pago: <strong class="text-rose-600 dark:text-rose-400">@Model.PagoNoMes.ToString("C2")</strong></span>
+                <span>Pendente: <strong>@Model.PendentePagar.ToString("C2")</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inadimplência / Atrasados -->
+    <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Títulos Atrasados</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-500 flex items-center justify-center">
+                <span class="material-icons-outlined">warning</span>
+            </div>
+        </div>
+        <div>
+            <span class="font-display text-3xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
+                @Model.TotalAtrasado.ToString("C2")
+            </span>
+            <p class="text-xs text-slate-400 mt-1">Vencidos e não quitados</p>
+        </div>
+    </div>
+</section>
+
+<!-- Abas de Navegação -->
+<div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 mb-6">
+    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=todos" class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "todos" ? "border-primary text-primary" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
+        <span class="material-icons-outlined text-lg">receipt_long</span>
+        <span>Todos os Lançamentos</span>
+    </a>
+    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=receber" class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "receber" ? "border-emerald-500 text-emerald-600 dark:text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
+        <span class="material-icons-outlined text-lg">arrow_downward</span>
+        <span>Contas a Receber</span>
+    </a>
+    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=pagar" class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "pagar" ? "border-rose-500 text-rose-600 dark:text-rose-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
+        <span class="material-icons-outlined text-lg">arrow_upward</span>
+        <span>Contas a Pagar</span>
+    </a>
+    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=dre" class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "dre" ? "border-purple-500 text-purple-600 dark:text-purple-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
+        <span class="material-icons-outlined text-lg">analytics</span>
+        <span>Demonstrativo DRE</span>
+    </a>
+</div>
+
+<!-- Conteúdo Dinâmico das Partials -->
+@if (Model.AbaAtiva == "dre")
+{
+    <partial name="Partials/_PartialDRE" model="Model" />
+}
+else
+{
+    <partial name="Partials/_PartialTabelaLancamentos" model="Model.Lancamentos" />
+}
+
+<!-- Modais Parciais -->
+<partial name="Partials/_ModalNovoLancamento" model="new TorqueOS.Models.Financeiro.CadastrarLancamentoViewModel()" />
+<partial name="Partials/_ModalDarBaixa" />
+<partial name="Partials/_ModalEditarLancamento" />
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Inicializa máscaras de dinheiro
+            initMoneyMask('#novoValor');
+            initMoneyMask('#editarValor');
+
+            // Inicializa dropdowns customizados
+            initCustomDropdowns();
+
+            // Configura autocomplete de cliente no modal
+            setupCustomSelect('novoClienteSearch', 'novoIdCliente', 'options-novo-cliente', '/Clientes/BuscarClientesParaSelect');
+        });
+
+        // Modal Novo Lançamento
+        function abrirModalNovo(tipo) {
+            setNovoTipo(tipo);
+            document.getElementById('formNovoLancamento').reset();
+            document.getElementById('novoTipoInput').value = tipo;
+            document.getElementById('novoValor').value = '';
+            document.getElementById('novoIdCliente').value = '';
+            document.getElementById('novoClienteSearch').value = '';
+            document.getElementById('novoDataVencimento').value = new Date().toISOString().split('T')[0];
+
+            initCustomDropdowns(document.getElementById('modalNovoLancamento'));
+            document.getElementById('modalNovoLancamento').classList.remove('hidden');
+        }
+
+        function fecharModalNovo() {
+            document.getElementById('modalNovoLancamento').classList.add('hidden');
+        }
+
+        function setNovoTipo(tipo) {
+            document.getElementById('novoTipoInput').value = tipo;
+            const btnReceita = document.getElementById('btnTipoReceita');
+            const btnDespesa = document.getElementById('btnTipoDespesa');
+            const iconBg = document.getElementById('modalNovoIconBg');
+            const icon = document.getElementById('modalNovoIcon');
+            const titulo = document.getElementById('modalNovoTitulo');
+
+            if (tipo === 1) {
+                btnReceita.className = "py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border-2 border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 transition-all";
+                btnDespesa.className = "py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border-2 border-transparent bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all";
+                iconBg.className = "w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center";
+                icon.innerText = "arrow_downward";
+                titulo.innerText = "Nova Receita (Entrada)";
+            } else {
+                btnReceita.className = "py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border-2 border-transparent bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all";
+                btnDespesa.className = "py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border-2 border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-400 transition-all";
+                iconBg.className = "w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center";
+                icon.innerText = "arrow_upward";
+                titulo.innerText = "Nova Despesa (Saída)";
+            }
+        }
+
+        function salvarNovoLancamento(e) {
+            e.preventDefault();
+            const form = document.getElementById('formNovoLancamento');
+            const formData = new FormData(form);
+
+            // Converter valor com máscara para float numérico correto (evita 20 virar 2000)
+            const valorRaw = document.getElementById('novoValor').value;
+            const valorFloat = parseMoedaParaFloat(valorRaw);
+            if (valorFloat <= 0) {
+                notificaoAviso("Informe um valor válido maior que zero!");
+                document.getElementById('novoValor').focus();
+                return;
+            }
+            formData.set('Valor', valorFloat.toString());
+
+            fetch('/Financeiro/Cadastrar', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    fecharModalNovo();
+                    abrirModalSucesso("Lançamento Registrado!", "Movimentação financeira adicionada com sucesso.", "reload");
+                } else {
+                    notificacaoErro(data.message || 'Erro ao salvar lançamento.');
+                }
+            })
+            .catch(err => notificacaoErro('Erro de conexão: ' + err));
+        }
+
+        // Modal Dar Baixa
+        function abrirModalBaixaBtn(btn) {
+            const id = btn.getAttribute('data-id');
+            const descricao = btn.getAttribute('data-descricao');
+            const valor = parseFloat(btn.getAttribute('data-valor'));
+            const vencimento = btn.getAttribute('data-vencimento');
+            const tipo = parseInt(btn.getAttribute('data-tipo'));
+            abrirModalBaixa(id, descricao, valor, vencimento, tipo);
+        }
+
+        function abrirModalBaixa(id, descricao, valor, vencimento, tipo) {
+            document.getElementById('baixaIdLancamento').value = id;
+            document.getElementById('baixaDescricaoLabel').innerText = descricao;
+            document.getElementById('baixaValorDisplay').innerText = (tipo === 1 ? '+ ' : '- ') + formatarMoeda(valor);
+            document.getElementById('baixaVencimentoDisplay').innerText = 'Venc: ' + vencimento;
+            document.getElementById('baixaDataPagamento').value = new Date().toISOString().split('T')[0];
+            initCustomDropdowns(document.getElementById('modalDarBaixa'));
+            document.getElementById('modalDarBaixa').classList.remove('hidden');
+        }
+
+        function fecharModalBaixa() {
+            document.getElementById('modalDarBaixa').classList.add('hidden');
+        }
+
+        function confirmarBaixa(e) {
+            e.preventDefault();
+            const form = document.getElementById('formDarBaixa');
+            const formData = new FormData(form);
+
+            fetch('/Financeiro/DarBaixa', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    fecharModalBaixa();
+                    abrirModalSucesso("Baixa Realizada!", "Status atualizado para Pago/Recebido.", "reload");
+                } else {
+                    notificacaoErro(data.message || 'Erro ao dar baixa.');
+                }
+            })
+            .catch(err => notificacaoErro('Erro de conexão: ' + err));
+        }
+
+        // Modal Editar Lançamento
+        function abrirModalEditar(id) {
+            fetch(`/Financeiro/ObterParaEdicao/${id}`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('editarIdLancamento').value = data.id_Lancamento;
+                    document.getElementById('editarTipoInput').value = data.tipo;
+                    document.getElementById('editarDescricao').value = data.descricao;
+                    document.getElementById('editarValor').value = formatarMoeda(data.valor);
+                    document.getElementById('editarDataVencimento').value = data.dataVencimento;
+                    document.getElementById('editarDataPagamento').value = data.dataPagamento || '';
+                    document.getElementById('editarCategoria').value = data.categoria;
+                    document.getElementById('editarFormaPagamento').value = data.formaPagamento;
+                    document.getElementById('editarObservacoes').value = data.observacoes || '';
+                    initCustomDropdowns(document.getElementById('modalEditarLancamento'));
+                    document.getElementById('modalEditarLancamento').classList.remove('hidden');
+                })
+                .catch(err => notificacaoErro('Erro ao carregar lançamento: ' + err));
+        }
+
+        function fecharModalEditar() {
+            document.getElementById('modalEditarLancamento').classList.add('hidden');
+        }
+
+        function salvarEdicaoLancamento(e) {
+            e.preventDefault();
+            const form = document.getElementById('formEditarLancamento');
+            const id = document.getElementById('editarIdLancamento').value;
+            const formData = new FormData(form);
+
+            // Converter valor com máscara para float numérico correto
+            const valorRaw = document.getElementById('editarValor').value;
+            const valorFloat = parseMoedaParaFloat(valorRaw);
+            if (valorFloat <= 0) {
+                notificaoAviso("Informe um valor válido maior que zero!");
+                document.getElementById('editarValor').focus();
+                return;
+            }
+            formData.set('Valor', valorFloat.toString());
+
+            fetch(`/Financeiro/SalvarEdicao/${id}`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    fecharModalEditar();
+                    abrirModalSucesso("Atualizado!", "Lançamento alterado com sucesso.", "reload");
+                } else {
+                    notificacaoErro(data.message || 'Erro ao salvar alterações.');
+                }
+            })
+            .catch(err => notificacaoErro('Erro de conexão: ' + err));
+        }
+
+        // Excluir Lançamento
+        function excluirLancamento(id) {
+            abrirModalExclusao(
+                "Excluir Lançamento Financeiro",
+                "Tem certeza de que deseja excluir permanentemente este lançamento financeiro? Esta ação não pode ser desfeita.",
+                [],
+                async () => {
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                    const formData = new FormData();
+                    formData.append('__RequestVerificationToken', token);
+
+                    try {
+                        const res = await fetch(`/Financeiro/Excluir/${id}`, {
+                            method: 'POST',
+                            body: formData
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            abrirModalSucesso("Excluído!", "Lançamento removido com sucesso.", "reload");
+                        } else {
+                            notificacaoErro(data.message || 'Erro ao excluir lançamento.');
+                        }
+                    } catch (err) {
+                        notificacaoErro('Erro de conexão: ' + err);
+                    }
+                }
+            );
+        }
+    </script>
+}

@@ -7,6 +7,7 @@ using TorqueOS_Domain.Interfaces.Services;
 using TorqueOS_Services.Services;
 using TorqueOS_Services.Mappings;
 using AutoMapper;
+
 namespace TorqueOS_Services.Extensions
 {
     public static class DependencyInjection
@@ -15,6 +16,7 @@ namespace TorqueOS_Services.Extensions
         {
             services.AddAutoMapper(cfg => { }, typeof(MappingProfile));
             services.AddTransient<IClientesService, ClientesService>();
+            services.AddTransient<IFinanceiroService, FinanceiroService>();
             services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
             services.AddScoped<ISegurancaService, SegurancaService>();
 

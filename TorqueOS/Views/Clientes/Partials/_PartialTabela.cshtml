@@ -49,7 +49,7 @@
     <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/20 border-t border-slate-200 dark:border-slate-800">
         <div class="flex items-center gap-2">
             <span class="text-sm text-slate-500 dark:text-slate-400">Linhas por página:</span>
-            <select class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 text-sm rounded focus:ring-primary focus:border-primary block p-1.5 cursor-pointer outline-none">
+            <select class="bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm rounded-lg focus:ring-2 focus:ring-primary block py-1.5 px-3 cursor-pointer outline-none font-medium">
                 <option selected="">10</option>
                 <option>20</option>
                 <option>50</option>
@@ -75,7 +75,7 @@
             notificacaoErro("ID inválido!");
             return;
         }
-        const url = `../Clientes/Visualizar?id=${encodeURIComponent(id)}`;
+        const url = `/Clientes/Visualizar?id=${encodeURIComponent(id)}`;
         window.location.assign(url);
     }
 
@@ -83,24 +83,27 @@
         if (!id) return;
 
         try {
-            const respDados = await fetch(`../Clientes/ObterDadosParaExclusao?id=${encodeURIComponent(id)}`);
+            const respDados = await fetch(`/Clientes/ObterDadosParaExclusao?id=${encodeURIComponent(id)}`);
             if (respDados.ok) {
                 const dados = await respDados.json();
                 
-                let detalhes = [];
                 if (dados.veiculosCount > 0 || dados.servicosCount > 0) {
-                    detalhes.push({ label: "Veículos associados", value: dados.veiculosCount });
-                    detalhes.push({ label: "Serviços associados", value: dados.servicosCount });
+                    let motivos = [];
+                    if (dados.veiculosCount > 0) motivos.push(`${dados.veiculosCount} veículo(s)`);
+                    if (dados.servicosCount > 0) motivos.push(`${dados.servicosCount} ordem(ns) de serviço`);
+                    
+                    notificaoAviso(`Não é permitida a exclusão deste cliente pois ele possui ${motivos.join(" e ")} associado(s). Remova os vínculos antes de excluir.`);
+                    return;
                 }
 
                 abrirModalExclusao(
                     "Confirmar Exclusão de Cliente",
-                    "Você está prestes a excluir permanentemente este cliente. " + (detalhes.length > 0 ? "Os veículos e serviços associados também serão excluídos da base!" : "") + " Esta ação não pode ser desfeita.",
-                    detalhes,
+                    "Tem certeza que deseja excluir permanentemente este cliente? Esta ação não pode ser desfeita.",
+                    [],
                     async () => {
                         return new Promise(async (resolve, reject) => {
                             try {
-                                const respExcluir = await fetch(`../Clientes/ExcluirCliente?id=${encodeURIComponent(id)}`, { method: 'POST' });
+                                const respExcluir = await fetch(`/Clientes/ExcluirCliente?id=${encodeURIComponent(id)}`, { method: 'POST' });
                                 if (respExcluir.ok) {
                                     carregarGrid();
                                     abrirModalSucesso("Excluído!", "Cliente excluído com sucesso.");
@@ -108,7 +111,7 @@
                                 } else {
                                     const errorMsg = await respExcluir.text();
                                     notificacaoErro("Erro ao excluir: " + errorMsg);
-                                    resolve(); // Resolve to close the exclusion modal anyway
+                                    resolve();
                                 }
                             } catch (err) {
                                 if (typeof notificacaoErro !== 'undefined') notificacaoErro("Erro na requisição.");

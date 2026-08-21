@@ -38,7 +38,7 @@
             <div>
                 <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="Status">Status</label>
                 <div class="relative">
-                    <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200 outline-none" id="Status" name="Status" required>
+                    <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-lg px-4 h-11 text-slate-800 dark:text-slate-200 outline-none font-medium cursor-pointer" id="Status" name="Status" required>
                         <option value="0">Na Fila</option>
                         <option value="1" selected>Em Manutenção</option>
                         <option value="2">Finalizado</option>
@@ -74,7 +74,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end mb-8">
             <div class="lg:col-span-1">
                 <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="item_tipo">Tipo</label>
-                <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg h-11 text-slate-800 dark:text-slate-200 outline-none" id="item_tipo">
+                <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-lg px-4 h-11 text-slate-800 dark:text-slate-200 outline-none font-medium cursor-pointer" id="item_tipo">
                     <option value="Peça">Peça</option>
                     <option value="Mão de Obra">Mão de Obra</option>
                 </select>
@@ -148,16 +148,7 @@
         let servicoItens = [];
 
         // --- MÁSCARA DE MOEDA ---
-        const itemValorInput = document.getElementById('item_valor');
-        itemValorInput.addEventListener('input', function (e) {
-            let value = e.target.value.replace(/\D/g, '');
-            if (value === '') {
-                e.target.value = '';
-                return;
-            }
-            value = (parseInt(value, 10) / 100).toFixed(2);
-            e.target.value = value.replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
-        });
+        aplicarMascaraMoedaInput(document.getElementById('item_valor'));
 
         // --- SELECT CUSTOMIZADOS ---
         function setupCustomSelect(inputId, hiddenId, listId, urlSearch, onSelectCallback = null) {
@@ -240,10 +231,7 @@
             const tipo = document.getElementById('item_tipo').value;
             const desc = document.getElementById('item_desc').value.trim();
             const qtd = parseInt(document.getElementById('item_qtd').value);
-            
-            let valorStr = document.getElementById('item_valor').value;
-            valorStr = valorStr.replace(/\./g, '').replace(',', '.');
-            const valor = parseFloat(valorStr);
+            const valor = parseMoedaParaFloat(document.getElementById('item_valor').value);
 
             if (!desc) {
                 notificaoAviso("Informe a descrição do item!");

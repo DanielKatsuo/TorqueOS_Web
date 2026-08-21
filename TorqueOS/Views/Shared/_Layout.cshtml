@@ -1,6 +1,5 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -17,12 +16,14 @@
     </script>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
-    <script src="~/js/site.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="~/js/site.js"></script>
     <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
     <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
     <script>
@@ -35,7 +36,7 @@
                   DEFAULT: "#0EA5E9",
                   light: "#38BDF8",
                 },
-                "background-light": "#F1F5F9",
+                "background-light": "#F8FAFC",
                 "background-dark": "#0B1120",
               },
               fontFamily: {
@@ -52,8 +53,104 @@
         };
     </script>
     <style>
-        .material-icons-outlined {
+        .material-icons-outlined, .material-symbols-outlined {
             font-feature-settings: 'liga';
+        }
+
+        /* Estilização moderna e consistente para selects padrão */
+        select {
+            font-family: 'Sora', sans-serif !important;
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+            background-position: right 0.75rem center !important;
+            background-repeat: no-repeat !important;
+            background-size: 1.25em 1.25em !important;
+            padding-right: 2.5rem !important;
+        }
+
+        .dark select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+        }
+
+        select option {
+            background-color: #ffffff;
+            color: #0f172a;
+            font-family: 'Sora', sans-serif;
+            padding: 8px 12px;
+        }
+
+        .dark select option {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        /* Select2 Estilizado (Light & Dark Theme) */
+        .select2-container--default .select2-selection--single {
+            background-color: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 0.5rem !important;
+            height: 2.75rem !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+        .dark .select2-container--default .select2-selection--single {
+            background-color: rgba(30, 41, 59, 0.6) !important;
+            border-color: #334155 !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #1e293b !important;
+            font-family: 'Sora', sans-serif !important;
+            font-size: 0.875rem !important;
+            padding-left: 0.875rem !important;
+            line-height: normal !important;
+        }
+        .dark .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #e2e8f0 !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 2.75rem !important;
+            right: 0.75rem !important;
+        }
+        .select2-dropdown {
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 0.5rem !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1) !important;
+            font-family: 'Sora', sans-serif !important;
+            font-size: 0.875rem !important;
+            overflow: hidden !important;
+            z-index: 9999 !important;
+        }
+        .dark .select2-dropdown {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        .select2-search--dropdown .select2-search__field {
+            background-color: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 0.375rem !important;
+            color: #0f172a !important;
+            padding: 0.5rem 0.75rem !important;
+            font-family: 'Sora', sans-serif !important;
+        }
+        .dark .select2-search--dropdown .select2-search__field {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+            background-color: #0ea5e9 !important;
+            color: #ffffff !important;
+        }
+        .select2-container--default .select2-results__option--selected {
+            background-color: rgba(14, 165, 233, 0.15) !important;
+            color: #0ea5e9 !important;
+        }
+        .select2-container--default .select2-results__option {
+            padding: 8px 12px !important;
         }
     </style>
     @functions {
@@ -95,58 +192,64 @@
                     <span class="material-icons-outlined">miscellaneous_services</span>
                     <span>Serviços</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Seguranca")" asp-controller="Seguranca" asp-action="AlterarSenha">
-                    <span class="material-icons-outlined">shield</span>
-                    <span>Segurança</span>
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Financeiro")" asp-controller="Financeiro" asp-action="Index">
+                    <span class="material-icons-outlined">payments</span>
+                    <span>Financeiro</span>
                 </a>
             </nav>
-            <div class="mt-auto">
-                <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-sky-500 flex items-center justify-center text-white font-bold text-sm shadow-md">
-                        @((User.Identity?.Name?.Length > 0 ? User.Identity.Name.Substring(0, 1).ToUpper() : "U"))
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-semibold text-sm text-slate-800 dark:text-slate-100 truncate">@(User.Identity?.Name ?? "Usuário")</p>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">@(User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "usuario@torqueos.com")</p>
-                    </div>
-                    <form method="post" asp-controller="Seguranca" asp-action="Logout" class="inline m-0 p-0">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" title="Encerrar Sessão" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer flex items-center justify-center">
-                            <span class="material-icons-outlined text-xl">logout</span>
-                        </button>
-                    </form>
-                </div>
+            <div class="mt-auto flex flex-col space-y-2 border-t border-slate-200/10 dark:border-slate-800/50 pt-4">
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors" asp-controller="Seguranca" asp-action="AlterarSenha">
+                    <span class="material-icons-outlined">lock</span>
+                    <span>Alterar Senha</span>
+                </a>
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-rose-500/10 text-rose-500 transition-colors" asp-controller="Seguranca" asp-action="Logout">
+                    <span class="material-icons-outlined">logout</span>
+                    <span>Sair</span>
+                </a>
             </div>
         </aside>
-        <main class="flex-1 p-8 overflow-y-auto">
-            <header class="flex items-center justify-between mb-8">
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="h-20 bg-white/5 dark:bg-slate-900/30 backdrop-blur-sm border-b border-slate-200/5 dark:border-slate-800/50 flex items-center justify-between px-8">
                 <div>
-                    <h2 class="text-3xl font-bold text-slate-900 dark:text-white">@ViewData["Title"]</h2>
-                    <p class="text-slate-500 dark:text-slate-400 mt-1">@ViewData["Subtitle"]</p>
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">@ViewData["Title"]</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">@ViewData["Subtitle"]</p>
                 </div>
-                <div class="flex items-center gap-3">
-                    <!-- Botão Alternador de Tema (Modo Claro / Escuro) -->
-                    <button id="theme-toggle-btn" onclick="toggleTheme()" type="button" class="relative p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40 flex items-center justify-center shadow-sm" title="Alternar Modo Claro/Escuro" aria-label="Alternar Modo Claro/Escuro">
-                        <span id="theme-toggle-light-icon" class="material-icons-outlined text-amber-400 transform transition-transform duration-300 hover:rotate-45 text-xl">light_mode</span>
-                        <span id="theme-toggle-dark-icon" class="material-icons-outlined text-slate-600 hidden transform transition-transform duration-300 hover:-rotate-12 text-xl">dark_mode</span>
+                <div class="flex items-center gap-4">
+                    <button class="p-2 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors" id="theme-toggle">
+                        <span class="material-icons-outlined hidden dark:block">light_mode</span>
+                        <span class="material-icons-outlined block dark:hidden">dark_mode</span>
                     </button>
-
-                    <button class="relative p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors">
-                        <span class="material-icons-outlined text-xl">notifications</span>
-                        <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-background-light dark:border-background-dark"></span>
-                    </button>
-                    <button class="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors">
-                        <span class="material-icons-outlined text-xl">settings</span>
-                    </button>
+                    <div class="w-px h-6 bg-slate-200/20 dark:bg-slate-800/50"></div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm">
+                            @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
+                        </div>
+                        <div class="hidden md:block text-left">
+                            <div class="text-sm font-semibold text-slate-800 dark:text-slate-200">@(User.Identity?.Name ?? "Usuário")</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400">Administrador</div>
+                        </div>
+                    </div>
                 </div>
             </header>
-            <div id="notification-container" class="fixed top-5 right-5 flex flex-col gap-3 z-[100] pointer-events-none"></div>
-            @RenderBody()
-            @RenderSection("Scripts", required: false)
-        </main>
+            <main class="flex-1 overflow-y-auto p-8">
+                @RenderBody()
+            </main>
+        </div>
     </div>
-    
+    <script>
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        themeToggleBtn.addEventListener('click', function() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('torqueos-theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('torqueos-theme', 'dark');
+            }
+        });
+    </script>
     <partial name="_ModalExclusao" />
     <partial name="_ModalSucesso" />
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

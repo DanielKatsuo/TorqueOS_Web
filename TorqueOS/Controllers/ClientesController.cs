@@ -179,6 +179,17 @@ namespace TorqueOS.Controllers
         {
             try
             {
+                var (veiculosCount, servicosCount) = await _service.ObterContagemParaExclusao(id);
+                if (veiculosCount > 0 || servicosCount > 0)
+                {
+                    var msg = "Não é permitido excluir este cliente porque existem ";
+                    var motivos = new List<string>();
+                    if (veiculosCount > 0) motivos.Add($"{veiculosCount} veículo(s)");
+                    if (servicosCount > 0) motivos.Add($"{servicosCount} ordem(ns) de serviço");
+                    msg += string.Join(" e ", motivos) + " associado(s). Remova os vínculos primeiro.";
+                    return BadRequest(msg);
+                }
+
                 await _service.ExcluirCliente(id);
                 return Ok();
             }

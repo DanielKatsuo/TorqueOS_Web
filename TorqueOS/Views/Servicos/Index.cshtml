@@ -28,6 +28,14 @@
             carregarGrid();
         });
 
+        function EditarServicoId(id) {
+            if (!id) {
+                console.error("ID inválido");
+                return;
+            }
+            window.location.assign(`/Servicos/EditarServico?id=${id}`);
+        }
+
         function ExcluirServicoId(id) {
             if (!id) return;
 

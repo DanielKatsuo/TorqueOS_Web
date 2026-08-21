@@ -14,6 +14,7 @@ namespace TorqueOS_Infra.Data
         public DbSet<Servicos> Servico { get; set; }
         public DbSet<Usuarios> Usuario { get; set; }
         public DbSet<ItensServico> ItemServico { get; set; }
+        public DbSet<LancamentosFinanceiros> LancamentoFinanceiro { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -48,6 +49,30 @@ namespace TorqueOS_Infra.Data
                 entity.HasKey(a => a.ID_Acesso);
                 entity.HasOne(a => a.ID_Usuario)
                       .WithMany()
+                      .IsRequired(false)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
+            #endregion
+
+            #region LancamentosFinanceiros
+            modelBuilder.Entity<LancamentosFinanceiros>(entity =>
+            {
+                entity.ToTable("LancamentoFinanceiro");
+                entity.HasKey(l => l.ID_Lancamento);
+                entity.Property(l => l.Descricao).IsRequired().HasMaxLength(200);
+                entity.Property(l => l.Valor).HasColumnType("decimal(18,2)").IsRequired();
+                entity.Property(l => l.Categoria).HasMaxLength(100);
+                entity.Property(l => l.Observacoes).HasMaxLength(500);
+
+                entity.HasOne(l => l.Servico)
+                      .WithMany()
+                      .HasForeignKey(l => l.ID_Servico)
+                      .IsRequired(false)
+                      .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(l => l.Cliente)
+                      .WithMany()
+                      .HasForeignKey(l => l.ID_Cliente)
                       .IsRequired(false)
                       .OnDelete(DeleteBehavior.SetNull);
             });
