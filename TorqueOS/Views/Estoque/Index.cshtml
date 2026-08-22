@@ -1,0 +1,372 @@
+@model TorqueOS.Models.Estoque.EstoqueDashboardViewModel
+@{
+    ViewData["Title"] = "Estoque & Peças";
+    ViewData["Subtitle"] = "Catálogo de insumos, saldo atual, alertas de estoque baixo e movimentações.";
+}
+
+<!-- Cards de KPIs do Estoque -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Total de Itens Cadastrados -->
+    <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total de Peças</span>
+            <div class="w-10 h-10 rounded-xl bg-sky-500/10 dark:bg-sky-500/20 text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined">inventory_2</span>
+            </div>
+        </div>
+        <div>
+            <span class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                @Model.TotalItensCadastrados
+            </span>
+            <p class="text-xs text-slate-400 mt-1">Itens ativos no catálogo</p>
+        </div>
+    </div>
+
+    <!-- Alerta: Itens em Estoque Baixo / Crítico -->
+    <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Abaixo do Mínimo</span>
+            <div class="w-10 h-10 rounded-xl @(Model.TotalItensEmAlerta > 0 ? "bg-amber-500/10 dark:bg-amber-500/20 text-amber-500" : "bg-emerald-500/10 text-emerald-500") flex items-center justify-center">
+                <span class="material-symbols-outlined">warning</span>
+            </div>
+        </div>
+        <div>
+            <span class="font-display text-3xl font-bold tracking-tight @(Model.TotalItensEmAlerta > 0 ? "text-amber-500" : "text-emerald-500")">
+                @Model.TotalItensEmAlerta
+            </span>
+            <p class="text-xs text-slate-400 mt-1">Requer reposição de compra</p>
+        </div>
+    </div>
+
+    <!-- Valor Total em Estoque (Custo) -->
+    <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Valor em Custo</span>
+            <div class="w-10 h-10 rounded-xl bg-slate-500/10 text-slate-400 flex items-center justify-center">
+                <span class="material-symbols-outlined">attach_money</span>
+            </div>
+        </div>
+        <div>
+            <span class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                @Model.ValorTotalCustoEstoque.ToString("C2")
+            </span>
+            <p class="text-xs text-slate-400 mt-1">Capital imobilizado</p>
+        </div>
+    </div>
+
+    <!-- Potencial de Venda do Estoque -->
+    <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Potencial de Venda</span>
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                <span class="material-symbols-outlined">trending_up</span>
+            </div>
+        </div>
+        <div>
+            <span class="font-display text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+                @Model.ValorTotalVendaEstoque.ToString("C2")
+            </span>
+            <p class="text-xs text-slate-400 mt-1">Previsão bruta de faturamento</p>
+        </div>
+    </div>
+</section>
+
+<!-- Barra de Filtros, Busca & Botão de Nova Peça -->
+<div class="bg-white dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
+    <!-- Busca e Filtros -->
+    <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+        <!-- Campo de Pesquisa -->
+        <div class="relative min-w-[260px] flex-1 sm:flex-initial">
+            <span class="material-symbols-outlined text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm">search</span>
+            <input type="text" id="filtroTermo" placeholder="Buscar por Nome ou SKU..." onkeyup="aoDigitarPesquisa()"
+                   class="w-full h-10 pl-9 pr-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+        </div>
+
+        <!-- Filtro por Categoria -->
+        <select id="filtroCategoria" onchange="carregarTabela(1)"
+                class="h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-medium focus:ring-2 focus:ring-primary focus:outline-none">
+            <option value="">Todas as Categorias</option>
+            @foreach (var cat in Model.CategoriasDisponiveis)
+            {
+                <option value="@cat">@cat</option>
+            }
+        </select>
+
+        <!-- Toggle Alerta Abaixo do Mínimo -->
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none px-2 py-1 bg-slate-100 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 h-10">
+            <input type="checkbox" id="filtroApenasAlerta" onchange="carregarTabela(1)" class="rounded text-primary focus:ring-primary h-4 w-4 bg-slate-200 dark:bg-slate-700 border-transparent cursor-pointer" />
+            <span>⚠️ Apenas Estoque Baixo</span>
+        </label>
+    </div>
+
+    <!-- Botão Cadastrar Nova Peça -->
+    <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+        <button onclick="abrirModalNovaPeca()" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-sky-500 text-white transition flex items-center justify-center gap-2 shadow-lg shadow-sky-500/20 cursor-pointer">
+            <span class="material-symbols-outlined text-base">add</span>
+            <span>Nova Peça / Insumo</span>
+        </button>
+    </div>
+</div>
+
+<!-- Container da Tabela Dinâmica -->
+<div id="tabelaContainer" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="p-8 text-center text-slate-400">Carregando catálogo de estoque...</div>
+</div>
+
+<!-- Modais Parciais -->
+<partial name="Partials/_ModalCadastroPeca" />
+<partial name="Partials/_ModalMovimentacao" />
+<partial name="Partials/_ModalHistorico" />
+
+@section Scripts {
+    <script>
+        let timeoutPesquisa = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            carregarTabela(1);
+        });
+
+        function aoDigitarPesquisa() {
+            clearTimeout(timeoutPesquisa);
+            timeoutPesquisa = setTimeout(function () {
+                carregarTabela(1);
+            }, 300);
+        }
+
+        function carregarTabela(pagina) {
+            const termo = document.getElementById('filtroTermo').value;
+            const categoria = document.getElementById('filtroCategoria').value;
+            const apenasAlerta = document.getElementById('filtroApenasAlerta').checked;
+
+            const url = `/Estoque/ObterTabela?pagina=${pagina}&termoPesquisa=${encodeURIComponent(termo)}&categoria=${encodeURIComponent(categoria)}&apenasAbaixoDoMinimo=${apenasAlerta}`;
+
+            fetch(url)
+                .then(res => res.text())
+                .then(html => {
+                    document.getElementById('tabelaContainer').innerHTML = html;
+                })
+                .catch(err => {
+                    console.error('Erro ao carregar tabela:', err);
+                });
+        }
+
+        // --- Funções do Modal de Cadastro / Edição ---
+        function abrirModalNovaPeca() {
+            document.getElementById('formPeca').reset();
+            document.getElementById('peca_id').value = '0';
+            document.getElementById('modalPecaTitulo').innerText = 'Cadastrar Nova Peça / Insumo';
+            document.getElementById('btnSalvarPecaTexto').innerText = 'Salvar Peça';
+            document.getElementById('containerQtdInicial').style.display = 'block';
+            document.getElementById('peca_qtd_atual').removeAttribute('disabled');
+            calcularMargemLucro();
+
+            document.getElementById('modalCadastroPeca').classList.remove('hidden');
+        }
+
+        function abrirModalEditar(id) {
+            fetch(`/Estoque/ObterParaEdicao/${id}`)
+                .then(res => {
+                    if (!res.ok) throw new Error('Falha ao obter dados da peça.');
+                    return res.json();
+                })
+                .then(data => {
+                    document.getElementById('peca_id').value = data.iD_Peca;
+                    document.getElementById('peca_sku').value = data.codigoSKU;
+                    document.getElementById('peca_nome').value = data.nome;
+                    document.getElementById('peca_categoria').value = data.categoria;
+                    document.getElementById('peca_unidade').value = data.unidadeMedida;
+                    document.getElementById('peca_qtd_minima').value = data.quantidadeMinima;
+                    document.getElementById('peca_custo').value = data.precoCusto;
+                    document.getElementById('peca_venda').value = data.precoVenda;
+
+                    document.getElementById('modalPecaTitulo').innerText = `Editar Peça: ${data.nome}`;
+                    document.getElementById('btnSalvarPecaTexto').innerText = 'Salvar Alterações';
+                    document.getElementById('containerQtdInicial').style.display = 'none';
+
+                    calcularMargemLucro();
+                    document.getElementById('modalCadastroPeca').classList.remove('hidden');
+                })
+                .catch(err => notificacaoErro(err.message));
+        }
+
+        function fecharModalPeca() {
+            document.getElementById('modalCadastroPeca').classList.add('hidden');
+        }
+
+        function calcularMargemLucro() {
+            const custo = parseFloat(document.getElementById('peca_custo').value) || 0;
+            const venda = parseFloat(document.getElementById('peca_venda').value) || 0;
+            const margemReais = venda - custo;
+            const margemPerc = custo > 0 ? ((margemReais / custo) * 100) : 0;
+
+            const elemReais = document.getElementById('margemReais');
+            elemReais.innerText = `R$ ${margemReais.toFixed(2).replace('.', ',')}`;
+            if (margemReais < 0) {
+                elemReais.className = 'text-rose-500';
+            } else {
+                elemReais.className = 'text-emerald-600 dark:text-emerald-400';
+            }
+
+            document.getElementById('margemPercentual').innerText = `(${margemPerc.toFixed(1)}%)`;
+        }
+
+        function salvarPeca(e) {
+            e.preventDefault();
+            const form = document.getElementById('formPeca');
+            const formData = new FormData(form);
+            const id = parseInt(document.getElementById('peca_id').value) || 0;
+            const url = id > 0 ? `/Estoque/SalvarEdicao/${id}` : '/Estoque/CadastrarPeca';
+
+            fetch(url, {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    fecharModalPeca();
+                    notifcacaoSucesso(data.message || 'Peça salva com sucesso!');
+                    carregarTabela(1);
+                } else {
+                    notificacaoErro(data.message || 'Erro ao salvar peça.');
+                }
+            })
+            .catch(err => notificacaoErro('Erro de comunicação: ' + err.message));
+        }
+
+        // --- Funções do Modal de Movimentação Rápida ---
+        function abrirModalMovimentacaoRapida(idPeca, nomePeca, unidade, precoCusto) {
+            document.getElementById('formMovimentacao').reset();
+            document.getElementById('mov_peca_id').value = idPeca;
+            document.getElementById('modalMovPecaNome').innerText = `${nomePeca} (${unidade})`;
+            document.getElementById('mov_unidade_badge').innerText = unidade;
+            document.getElementById('mov_tipo').value = '1';
+            document.getElementById('mov_custo').value = precoCusto > 0 ? precoCusto : '';
+            aoMudarTipoMovimentacao();
+
+            document.getElementById('modalMovimentacao').classList.remove('hidden');
+        }
+
+        function fecharModalMovimentacao() {
+            document.getElementById('modalMovimentacao').classList.add('hidden');
+        }
+
+        function aoMudarTipoMovimentacao() {
+            const tipo = document.getElementById('mov_tipo').value;
+            const lblQtd = document.getElementById('lblMovQtd');
+            const containerCusto = document.getElementById('containerNovoCusto');
+
+            if (tipo === '1') {
+                lblQtd.innerText = 'Quantidade a Adicionar *';
+                containerCusto.style.display = 'block';
+            } else if (tipo === '2') {
+                lblQtd.innerText = 'Quantidade a Retirar *';
+                containerCusto.style.display = 'none';
+            } else if (tipo === '3') {
+                lblQtd.innerText = 'Novo Saldo Real em Estoque *';
+                containerCusto.style.display = 'none';
+            }
+        }
+
+        function salvarMovimentacao(e) {
+            e.preventDefault();
+            const form = document.getElementById('formMovimentacao');
+            const formData = new FormData(form);
+
+            fetch('/Estoque/Movimentar', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    fecharModalMovimentacao();
+                    notifcacaoSucesso(data.message || 'Movimentação realizada com sucesso!');
+                    carregarTabela(1);
+                } else {
+                    notificacaoErro(data.message || 'Erro ao movimentar estoque.');
+                }
+            })
+            .catch(err => notificacaoErro('Erro de comunicação: ' + err.message));
+        }
+
+        // --- Funções do Modal de Histórico / Extrato ---
+        function abrirModalHistorico(idPeca, nomePeca) {
+            document.getElementById('modalHistPecaNome').innerText = nomePeca;
+            const corpo = document.getElementById('tabelaHistoricoCorpo');
+            corpo.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400 italic">Carregando histórico...</td></tr>';
+            document.getElementById('modalHistorico').classList.remove('hidden');
+
+            fetch(`/Estoque/ObterHistorico/${idPeca}`)
+                .then(res => res.json())
+                .then(itens => {
+                    if (!itens || itens.length === 0) {
+                        corpo.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400 italic">Nenhuma movimentação registrada para esta peça.</td></tr>';
+                        return;
+                    }
+
+                    corpo.innerHTML = itens.map(m => {
+                        let badgeTipo = '';
+                        if (m.tipo === 'Entrada') {
+                            badgeTipo = '<span class="px-2 py-0.5 rounded font-bold bg-emerald-500/10 text-emerald-500">➕ Entrada</span>';
+                        } else if (m.tipo === 'Saida') {
+                            badgeTipo = '<span class="px-2 py-0.5 rounded font-bold bg-rose-500/10 text-rose-500">➖ Saída</span>';
+                        } else {
+                            badgeTipo = '<span class="px-2 py-0.5 rounded font-bold bg-amber-500/10 text-amber-500">🔄 Ajuste</span>';
+                        }
+
+                        let vinculoOs = m.id_Servico ? `<span class="font-semibold text-primary">OS #${m.id_Servico}</span> - ` : '';
+
+                        return `
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="p-3 whitespace-nowrap text-slate-500">${m.dataMovimentacao}</td>
+                                <td class="p-3">${badgeTipo}</td>
+                                <td class="p-3 text-right font-bold">${m.quantidade.toFixed(2)}</td>
+                                <td class="p-3 text-right text-slate-500">${m.saldoAnterior.toFixed(2)}</td>
+                                <td class="p-3 text-right font-bold text-slate-900 dark:text-white">${m.saldoPosterior.toFixed(2)}</td>
+                                <td class="p-3">${vinculoOs}${m.observacao}</td>
+                                <td class="p-3 text-slate-500">${m.usuarioNome}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                })
+                .catch(err => {
+                    corpo.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-rose-500">Erro: ${err.message}</td></tr>`;
+                });
+        }
+
+        function fecharModalHistorico() {
+            document.getElementById('modalHistorico').classList.add('hidden');
+        }
+
+        // --- Exclusão / Desativação de Peça ---
+        function confirmarExclusaoPeca(idPeca, nome) {
+            abrirModalExclusao(
+                "Desativar Peça",
+                `Deseja realmente desativar a peça "${nome}"? Ela deixará de aparecer em novas seleções.`,
+                [
+                    { label: "Item", value: nome },
+                    { label: "Identificador", value: `#${idPeca}` }
+                ],
+                function () {
+                    return fetch(`/Estoque/Excluir/${idPeca}`, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                        }
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            notifcacaoSucesso(data.message || 'Peça desativada com sucesso.');
+                            carregarTabela(1);
+                        } else {
+                            notificacaoErro(data.message || 'Erro ao desativar peça.');
+                        }
+                    })
+                    .catch(err => notificacaoErro('Erro: ' + err.message));
+                }
+            );
+        }
+    </script>
+}

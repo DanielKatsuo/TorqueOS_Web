@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace TorqueOS_Domain.Entities
 {
@@ -13,5 +13,7 @@ namespace TorqueOS_Domain.Entities
         public decimal? Quantidade { get; set; }
         public decimal? Valor_Unitario { get; set; }
         public decimal? Valor_Total { get; set; }
+        public int? ID_Peca { get; set; }
+        public Pecas? Peca { get; set; }
     }
 }

@@ -15,10 +15,11 @@ namespace TorqueOS.Controllers
 {
     [Authorize]
     [Controller]
-    public class ServicosController(DataContext context, IFinanceiroService financeiroService) : Controller
+    public class ServicosController(DataContext context, IFinanceiroService financeiroService, IPecasService pecasService) : Controller
     {
         private readonly DataContext _context = context;
         private readonly IFinanceiroService _financeiroService = financeiroService;
+        private readonly IPecasService _pecasService = pecasService;
 
         public IActionResult Index()
         {
@@ -142,9 +143,15 @@ namespace TorqueOS.Controllers
                                 Quantidade = item.Quantidade,
                                 Valor_Unitario = item.ValorUnitario,
                                 Valor_Total = totalItem,
-                                DT_Item = servico.Dt_Entrada
+                                DT_Item = servico.Dt_Entrada,
+                                ID_Peca = item.ID_Peca
                             };
                             _context.ItemServico.Add(itemEntity);
+
+                            if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0)
+                            {
+                                await _pecasService.DebitarPecaPorServico(item.ID_Peca.Value, item.Quantidade, servico.ID_Servico);
+                            }
                         }
                         await _context.SaveChangesAsync();
                     }
@@ -214,8 +221,15 @@ namespace TorqueOS.Controllers
                 // Remove vínculo financeiro
                 await _financeiroService.RemoverLancamentoPorServico(id);
 
-                // Remove os itens associados primeiro
+                // Remove os itens associados primeiro e estorna o estoque das peças vinculadas
                 var itens = await _context.ItemServico.Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id).ToListAsync();
+                foreach (var item in itens)
+                {
+                    if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0 && (item.Quantidade ?? 0) > 0)
+                    {
+                        await _pecasService.EstornarPecaPorServico(item.ID_Peca.Value, item.Quantidade!.Value, id);
+                    }
+                }
                 _context.ItemServico.RemoveRange(itens);
 
                 _context.Servico.Remove(servico);
@@ -295,7 +309,8 @@ namespace TorqueOS.Controllers
                     Tipo = i.Tipo,
                     Descricao = i.Descricao,
                     Quantidade = i.Quantidade ?? 1,
-                    ValorUnitario = i.Valor_Unitario ?? 0
+                    ValorUnitario = i.Valor_Unitario ?? 0,
+                    ID_Peca = i.ID_Peca
                 }));
 
                 var model = new ServicoCadastroViewModel
@@ -328,8 +343,15 @@ namespace TorqueOS.Controllers
                 // Atualizar dados permitidos
                 servico.Dt_Saida = model.Dt_Saida.HasValue ? DateOnly.FromDateTime(model.Dt_Saida.Value) : null;
 
-                // Atualizar Itens
+                // Estorna itens antigos vinculados ao estoque
                 var itensAntigos = await _context.ItemServico.Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id).ToListAsync();
+                foreach (var oldItem in itensAntigos)
+                {
+                    if (oldItem.ID_Peca.HasValue && oldItem.ID_Peca.Value > 0 && (oldItem.Quantidade ?? 0) > 0)
+                    {
+                        await _pecasService.EstornarPecaPorServico(oldItem.ID_Peca.Value, oldItem.Quantidade!.Value, id);
+                    }
+                }
                 _context.ItemServico.RemoveRange(itensAntigos);
 
                 decimal valorTotalNovo = 0;
@@ -353,9 +375,15 @@ namespace TorqueOS.Controllers
                                 Quantidade = item.Quantidade,
                                 Valor_Unitario = item.ValorUnitario,
                                 Valor_Total = totalItem,
-                                DT_Item = servico.Dt_Entrada
+                                DT_Item = servico.Dt_Entrada,
+                                ID_Peca = item.ID_Peca
                             };
                             _context.ItemServico.Add(itemEntity);
+
+                            if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0)
+                            {
+                                await _pecasService.DebitarPecaPorServico(item.ID_Peca.Value, item.Quantidade, id);
+                            }
                         }
                     }
                 }
@@ -443,5 +471,6 @@ namespace TorqueOS.Controllers
         public string? Descricao { get; set; }
         public decimal Quantidade { get; set; }
         public decimal ValorUnitario { get; set; }
+        public int? ID_Peca { get; set; }
     }
 }

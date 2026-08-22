@@ -1,0 +1,138 @@
+<!-- Modal de Cadastro / Edição de Peça -->
+<div id="modalCadastroPeca" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden my-8 transform transition-all">
+        <!-- Header -->
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-xl">inventory_2</span>
+                </div>
+                <div>
+                    <h3 id="modalPecaTitulo" class="text-base font-bold text-slate-900 dark:text-white">Cadastrar Nova Peça / Insumo</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Preencha os dados e preços da peça para o catálogo</p>
+                </div>
+            </div>
+            <button onclick="fecharModalPeca()" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <span class="material-symbols-outlined text-lg">close</span>
+            </button>
+        </div>
+
+        <!-- Form -->
+        <form id="formPeca" onsubmit="salvarPeca(event)" class="p-6 space-y-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="peca_id" name="ID_Peca" value="0" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Nome da Peça -->
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_nome">
+                        Nome da Peça / Descrição *
+                    </label>
+                    <input type="text" id="peca_nome" name="Nome" required placeholder="Ex: Filtro de Óleo PH6017"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                </div>
+
+                <!-- Código SKU -->
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_sku">
+                        Código Fabricante / SKU *
+                    </label>
+                    <input type="text" id="peca_sku" name="CodigoSKU" required placeholder="Ex: FL-012"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium uppercase focus:ring-2 focus:ring-primary focus:outline-none" />
+                </div>
+
+                <!-- Categoria -->
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_categoria">
+                        Categoria *
+                    </label>
+                    <input type="text" id="peca_categoria" name="Categoria" required placeholder="Ex: Filtros, Freios, Óleos"
+                           list="listaCategorias"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                    <datalist id="listaCategorias">
+                        <option value="Filtros"></option>
+                        <option value="Freios"></option>
+                        <option value="Lubrificantes"></option>
+                        <option value="Suspensão"></option>
+                        <option value="Motor"></option>
+                        <option value="Elétrica"></option>
+                        <option value="Pneus"></option>
+                        <option value="Geral"></option>
+                    </datalist>
+                </div>
+
+                <!-- Unidade de Medida -->
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_unidade">
+                        Unidade de Medida
+                    </label>
+                    <select id="peca_unidade" name="UnidadeMedida"
+                            class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none">
+                        <option value="UN">Unidade (UN)</option>
+                        <option value="L">Litro (L)</option>
+                        <option value="JG">Jogo (JG)</option>
+                        <option value="KG">Quilo (KG)</option>
+                        <option value="MT">Metro (MT)</option>
+                        <option value="PAR">Par (PAR)</option>
+                    </select>
+                </div>
+
+                <!-- Quantidade Mínima (Gatilho de Alerta) -->
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_qtd_minima">
+                        Estoque Mínimo (Alerta) *
+                    </label>
+                    <input type="number" id="peca_qtd_minima" name="QuantidadeMinima" step="0.01" min="0" value="1" required
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                </div>
+
+                <!-- Quantidade Inicial (apenas no cadastro) -->
+                <div id="containerQtdInicial">
+                    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_qtd_atual">
+                        Estoque Inicial
+                    </label>
+                    <input type="number" id="peca_qtd_atual" name="QuantidadeAtual" step="0.01" min="0" value="0"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                </div>
+
+                <!-- Preço de Custo -->
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_custo">
+                        Preço de Custo (R$) *
+                    </label>
+                    <input type="number" id="peca_custo" name="PrecoCusto" step="0.01" min="0" value="0.00" required oninput="calcularMargemLucro()"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                </div>
+
+                <!-- Preço de Venda -->
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_venda">
+                        Preço de Venda (R$) *
+                    </label>
+                    <input type="number" id="peca_venda" name="PrecoVenda" step="0.01" min="0" value="0.00" required oninput="calcularMargemLucro()"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                </div>
+            </div>
+
+            <!-- Indicador de Margem de Lucro Calculada em Tempo Real -->
+            <div class="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Margem de Lucro Estimada:</span>
+                <div class="font-bold">
+                    <span id="margemReais" class="text-emerald-600 dark:text-emerald-400">R$ 0,00</span>
+                    <span id="margemPercentual" class="text-slate-500 dark:text-slate-400 ml-1">(0%)</span>
+                </div>
+            </div>
+
+            <!-- Footer / Ações -->
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
+                <button onclick="fecharModalPeca()" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    Cancelar
+                </button>
+                <button type="submit" id="btnSalvarPeca" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-sky-500 text-white transition flex items-center gap-2 shadow-lg shadow-sky-500/20">
+                    <span class="material-symbols-outlined text-base">check</span>
+                    <span id="btnSalvarPecaTexto">Salvar Peça</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -196,6 +196,10 @@
                     <span class="material-icons-outlined">payments</span>
                     <span>Financeiro</span>
                 </a>
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Estoque")" asp-controller="Estoque" asp-action="Index">
+                    <span class="material-icons-outlined">inventory_2</span>
+                    <span>Estoque</span>
+                </a>
             </nav>
             <div class="mt-auto flex flex-col space-y-2 border-t border-slate-200/10 dark:border-slate-800/50 pt-4">
                 <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors" asp-controller="Seguranca" asp-action="AlterarSenha">

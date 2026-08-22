@@ -88,6 +88,9 @@ namespace TorqueOS_Infra.Migrations
                     b.Property<string>("Descricao")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("ID_Peca")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("ID_Servico1")
                         .HasColumnType("INTEGER");
 
@@ -105,9 +108,173 @@ namespace TorqueOS_Infra.Migrations
 
                     b.HasKey("ID_ItemServico");
 
+                    b.HasIndex("ID_Peca");
+
                     b.HasIndex("ID_Servico1");
 
-                    b.ToTable("ItemServico");
+                    b.ToTable("ItemServico", (string)null);
+                });
+
+            modelBuilder.Entity("TorqueOS_Domain.Entities.LancamentosFinanceiros", b =>
+                {
+                    b.Property<int>("ID_Lancamento")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DataCadastro")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("DataPagamento")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("DataVencimento")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FormaPagamento")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ID_Cliente")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ID_Servico")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Observacoes")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Valor")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("ID_Lancamento");
+
+                    b.HasIndex("ID_Cliente");
+
+                    b.HasIndex("ID_Servico");
+
+                    b.ToTable("LancamentoFinanceiro", (string)null);
+                });
+
+            modelBuilder.Entity("TorqueOS_Domain.Entities.MovimentacoesEstoque", b =>
+                {
+                    b.Property<int>("ID_Movimentacao")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DataMovimentacao")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ID_Peca")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ID_Servico")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ID_Usuario")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Quantidade")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("SaldoAnterior")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("SaldoPosterior")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID_Movimentacao");
+
+                    b.HasIndex("ID_Peca");
+
+                    b.HasIndex("ID_Servico");
+
+                    b.HasIndex("ID_Usuario");
+
+                    b.ToTable("MovimentacaoEstoque", (string)null);
+                });
+
+            modelBuilder.Entity("TorqueOS_Domain.Entities.Pecas", b =>
+                {
+                    b.Property<int>("ID_Peca")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CodigoSKU")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DataCriacao")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PrecoCusto")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<decimal>("PrecoVenda")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<decimal>("QuantidadeAtual")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<decimal>("QuantidadeMinima")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(1m);
+
+                    b.Property<string>("UnidadeMedida")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("UN");
+
+                    b.HasKey("ID_Peca");
+
+                    b.HasIndex("CodigoSKU");
+
+                    b.ToTable("Peca", (string)null);
                 });
 
             modelBuilder.Entity("TorqueOS_Domain.Entities.Servicos", b =>
@@ -245,11 +412,60 @@ namespace TorqueOS_Infra.Migrations
 
             modelBuilder.Entity("TorqueOS_Domain.Entities.ItensServico", b =>
                 {
+                    b.HasOne("TorqueOS_Domain.Entities.Pecas", "Peca")
+                        .WithMany()
+                        .HasForeignKey("ID_Peca")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("TorqueOS_Domain.Entities.Servicos", "ID_Servico")
                         .WithMany()
                         .HasForeignKey("ID_Servico1");
 
                     b.Navigation("ID_Servico");
+
+                    b.Navigation("Peca");
+                });
+
+            modelBuilder.Entity("TorqueOS_Domain.Entities.LancamentosFinanceiros", b =>
+                {
+                    b.HasOne("TorqueOS_Domain.Entities.Clientes", "Cliente")
+                        .WithMany()
+                        .HasForeignKey("ID_Cliente")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("TorqueOS_Domain.Entities.Servicos", "Servico")
+                        .WithMany()
+                        .HasForeignKey("ID_Servico")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Cliente");
+
+                    b.Navigation("Servico");
+                });
+
+            modelBuilder.Entity("TorqueOS_Domain.Entities.MovimentacoesEstoque", b =>
+                {
+                    b.HasOne("TorqueOS_Domain.Entities.Pecas", "Peca")
+                        .WithMany()
+                        .HasForeignKey("ID_Peca")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TorqueOS_Domain.Entities.Servicos", "Servico")
+                        .WithMany()
+                        .HasForeignKey("ID_Servico")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("TorqueOS_Domain.Entities.Usuarios", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("ID_Usuario")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Peca");
+
+                    b.Navigation("Servico");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("TorqueOS_Domain.Entities.Servicos", b =>

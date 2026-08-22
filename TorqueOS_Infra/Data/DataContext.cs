@@ -15,6 +15,8 @@ namespace TorqueOS_Infra.Data
         public DbSet<Usuarios> Usuario { get; set; }
         public DbSet<ItensServico> ItemServico { get; set; }
         public DbSet<LancamentosFinanceiros> LancamentoFinanceiro { get; set; }
+        public DbSet<Pecas> Peca { get; set; }
+        public DbSet<MovimentacoesEstoque> MovimentacaoEstoque { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -73,6 +75,65 @@ namespace TorqueOS_Infra.Data
                 entity.HasOne(l => l.Cliente)
                       .WithMany()
                       .HasForeignKey(l => l.ID_Cliente)
+                      .IsRequired(false)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
+            #endregion
+
+            #region Pecas
+            modelBuilder.Entity<Pecas>(entity =>
+            {
+                entity.ToTable("Peca");
+                entity.HasKey(p => p.ID_Peca);
+                entity.Property(p => p.CodigoSKU).IsRequired().HasMaxLength(50);
+                entity.HasIndex(p => p.CodigoSKU);
+                entity.Property(p => p.Nome).IsRequired().HasMaxLength(150);
+                entity.Property(p => p.Categoria).IsRequired().HasMaxLength(50);
+                entity.Property(p => p.UnidadeMedida).HasMaxLength(10).HasDefaultValue("UN");
+                entity.Property(p => p.QuantidadeAtual).HasColumnType("decimal(18,2)").HasDefaultValue(0m);
+                entity.Property(p => p.QuantidadeMinima).HasColumnType("decimal(18,2)").HasDefaultValue(1m);
+                entity.Property(p => p.PrecoCusto).HasColumnType("decimal(18,2)").HasDefaultValue(0m);
+                entity.Property(p => p.PrecoVenda).HasColumnType("decimal(18,2)").HasDefaultValue(0m);
+            });
+            #endregion
+
+            #region MovimentacoesEstoque
+            modelBuilder.Entity<MovimentacoesEstoque>(entity =>
+            {
+                entity.ToTable("MovimentacaoEstoque");
+                entity.HasKey(m => m.ID_Movimentacao);
+                entity.Property(m => m.Quantidade).HasColumnType("decimal(18,2)").IsRequired();
+                entity.Property(m => m.SaldoAnterior).HasColumnType("decimal(18,2)").IsRequired();
+                entity.Property(m => m.SaldoPosterior).HasColumnType("decimal(18,2)").IsRequired();
+                entity.Property(m => m.Observacao).HasMaxLength(255);
+
+                entity.HasOne(m => m.Peca)
+                      .WithMany()
+                      .HasForeignKey(m => m.ID_Peca)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(m => m.Servico)
+                      .WithMany()
+                      .HasForeignKey(m => m.ID_Servico)
+                      .IsRequired(false)
+                      .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(m => m.Usuario)
+                      .WithMany()
+                      .HasForeignKey(m => m.ID_Usuario)
+                      .IsRequired(false)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
+            #endregion
+
+            #region ItensServico
+            modelBuilder.Entity<ItensServico>(entity =>
+            {
+                entity.ToTable("ItemServico");
+                entity.HasKey(i => i.ID_ItemServico);
+                entity.HasOne(i => i.Peca)
+                      .WithMany()
+                      .HasForeignKey(i => i.ID_Peca)
                       .IsRequired(false)
                       .OnDelete(DeleteBehavior.SetNull);
             });

@@ -1,21 +1,22 @@
-<div id="modalExclusaoGenerico" class="fixed inset-0 z-[100] items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden transition-opacity duration-300">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 rounded-xl transform scale-100 transition-transform duration-300">
-        <div class="flex items-center gap-3 mb-4 text-red-500">
-            <span class="material-symbols-outlined text-3xl">warning</span>
+<div id="modalExclusaoGenerico" class="fixed inset-0 z-[100] items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden transition-opacity duration-300 p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 rounded-2xl transform scale-100 transition-transform duration-300">
+        <div id="modalConfirmacaoHeader" class="flex items-center gap-3 mb-4 text-rose-500">
+            <span id="modalExclusaoIcone" class="material-symbols-outlined text-3xl">warning</span>
             <h3 id="modalExclusaoTitulo" class="text-xl font-bold uppercase tracking-tight text-slate-900 dark:text-white">Confirmar Exclusão</h3>
         </div>
-        <p id="modalExclusaoMensagem" class="text-slate-600 dark:text-slate-300 mb-6">Você está prestes a excluir este registro. Esta ação não pode ser desfeita.</p>
+        <p id="modalExclusaoMensagem" class="text-slate-600 dark:text-slate-300 mb-6 text-sm">Você está prestes a excluir este registro. Esta ação não pode ser desfeita.</p>
         
-        <div id="modalExclusaoDetalhesContainer" class="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-4 mb-8 space-y-2 hidden border border-slate-100 dark:border-slate-800">
+        <div id="modalExclusaoDetalhesContainer" class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 mb-6 space-y-2 hidden border border-slate-100 dark:border-slate-800 text-xs">
             <!-- Detalhes serão injetados via JS -->
         </div>
 
         <div class="flex gap-3">
-            <button onclick="fecharModalExclusao()" class="flex-1 py-2.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors font-semibold uppercase text-sm tracking-wider">
+            <button type="button" onclick="fecharModalExclusao()" class="flex-1 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors font-semibold uppercase text-xs tracking-wider cursor-pointer">
                 Cancelar
             </button>
-            <button id="btnConfirmarExclusao" class="flex-1 py-2.5 rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors font-semibold uppercase text-sm tracking-wider flex justify-center items-center gap-2">
-                <span class="material-symbols-outlined text-sm">delete</span> Confirmar
+            <button type="button" id="btnConfirmarExclusao" class="flex-1 py-2.5 rounded-xl bg-rose-500 text-white hover:bg-rose-600 transition-colors font-semibold uppercase text-xs tracking-wider flex justify-center items-center gap-2 cursor-pointer shadow-lg shadow-rose-500/20">
+                <span id="btnConfirmarIcone" class="material-symbols-outlined text-sm">check</span> 
+                <span id="btnConfirmarTexto">Confirmar</span>
             </button>
         </div>
     </div>
@@ -24,17 +25,54 @@
 <script>
     let _confirmacaoCallback = null;
 
-    function abrirModalExclusao(titulo, mensagem, detalhesArray, callback) {
-        document.getElementById('modalExclusaoTitulo').innerText = titulo || "Confirmar Exclusão";
-        document.getElementById('modalExclusaoMensagem').innerText = mensagem || "Você está prestes a excluir permanentemente este registro. Esta ação não pode ser desfeita.";
-        
+    function abrirModalConfirmacao(titulo, mensagem, detalhesArray, callback, config = {}) {
+        const modal = document.getElementById('modalExclusaoGenerico');
+        const header = document.getElementById('modalConfirmacaoHeader');
+        const icone = document.getElementById('modalExclusaoIcone');
+        const tituloEl = document.getElementById('modalExclusaoTitulo');
+        const msgEl = document.getElementById('modalExclusaoMensagem');
+        const btn = document.getElementById('btnConfirmarExclusao');
+        const btnIcone = document.getElementById('btnConfirmarIcone');
+        const btnTexto = document.getElementById('btnConfirmarTexto');
         const detalhesContainer = document.getElementById('modalExclusaoDetalhesContainer');
-        detalhesContainer.innerHTML = '';
 
+        tituloEl.innerText = titulo || "Confirmação";
+        msgEl.innerText = mensagem || "Deseja confirmar esta operação?";
+
+        // Configuração de estilo (danger, warning, primary, emerald)
+        const tipo = config.tipo || 'danger';
+        const iconeNome = config.icone || (tipo === 'danger' ? 'delete' : (tipo === 'warning' ? 'warning' : 'help'));
+        const textoBotao = config.textoBotao || (tipo === 'danger' ? 'Excluir' : 'Confirmar');
+        const btnIconeNome = config.btnIcone || (tipo === 'danger' ? 'delete' : 'check');
+
+        icone.innerText = iconeNome;
+        btnIcone.innerText = btnIconeNome;
+        btnTexto.innerText = textoBotao;
+
+        // Limpa classes anteriores de cor
+        header.className = 'flex items-center gap-3 mb-4';
+        btn.className = 'flex-1 py-2.5 rounded-xl text-white font-semibold uppercase text-xs tracking-wider flex justify-center items-center gap-2 cursor-pointer transition-colors';
+
+        if (tipo === 'danger') {
+            header.classList.add('text-rose-500');
+            btn.classList.add('bg-rose-500', 'hover:bg-rose-600', 'shadow-lg', 'shadow-rose-500/20');
+        } else if (tipo === 'warning') {
+            header.classList.add('text-amber-500');
+            btn.classList.add('bg-amber-500', 'hover:bg-amber-600', 'shadow-lg', 'shadow-amber-500/20');
+        } else if (tipo === 'emerald') {
+            header.classList.add('text-emerald-500');
+            btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500', 'shadow-lg', 'shadow-emerald-600/20');
+        } else {
+            header.classList.add('text-primary');
+            btn.classList.add('bg-primary', 'hover:bg-sky-500', 'shadow-lg', 'shadow-sky-500/20');
+        }
+
+        // Detalhes extras
+        detalhesContainer.innerHTML = '';
         if (detalhesArray && detalhesArray.length > 0) {
             detalhesArray.forEach(item => {
                 const div = document.createElement('div');
-                div.className = "flex justify-between text-sm";
+                div.className = "flex justify-between text-xs";
                 div.innerHTML = `<span class="text-slate-500 dark:text-slate-400">${item.label}:</span> <span class="font-semibold text-slate-900 dark:text-slate-200">${item.value}</span>`;
                 detalhesContainer.appendChild(div);
             });
@@ -44,33 +82,41 @@
         }
 
         _confirmacaoCallback = callback;
-        
-        const modal = document.getElementById('modalExclusaoGenerico');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
     }
 
+    function abrirModalExclusao(titulo, mensagem, detalhesArray, callback) {
+        abrirModalConfirmacao(titulo, mensagem, detalhesArray, callback, {
+            tipo: 'danger',
+            icone: 'warning',
+            btnIcone: 'delete',
+            textoBotao: 'Excluir'
+        });
+    }
+
     function fecharModalExclusao() {
         const modal = document.getElementById('modalExclusaoGenerico');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
         _confirmacaoCallback = null;
     }
 
-    document.getElementById('btnConfirmarExclusao').addEventListener('click', async function() {
+    document.getElementById('btnConfirmarExclusao')?.addEventListener('click', async function() {
         if (_confirmacaoCallback) {
             const btn = document.getElementById('btnConfirmarExclusao');
             const originalContent = btn.innerHTML;
             
-            // Ativar estado de loading
             btn.disabled = true;
-            btn.innerHTML = `<span class="material-symbols-outlined animate-spin text-sm">progress_activity</span> Excluindo...`;
+            btn.innerHTML = `<span class="material-symbols-outlined animate-spin text-sm">progress_activity</span> Processando...`;
             
             try {
-                // Executa a callback (que deve retornar uma Promise se for assíncrona)
                 await _confirmacaoCallback();
+            } catch(e) {
+                console.error(e);
             } finally {
-                // Restaura o botão
                 btn.disabled = false;
                 btn.innerHTML = originalContent;
                 fecharModalExclusao();
