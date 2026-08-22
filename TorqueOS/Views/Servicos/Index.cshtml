@@ -28,12 +28,26 @@
             carregarGrid();
         });
 
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                carregarGrid();
+            }
+        });
+
+        function VisualizarServicoId(id) {
+            if (!id) {
+                console.error("ID inválido");
+                return;
+            }
+            window.location.assign(`/Servicos/Visualizar?id=${encodeURIComponent(id)}`);
+        }
+
         function EditarServicoId(id) {
             if (!id) {
                 console.error("ID inválido");
                 return;
             }
-            window.location.assign(`/Servicos/EditarServico?id=${id}`);
+            window.location.assign(`/Servicos/EditarServico?id=${encodeURIComponent(id)}`);
         }
 
         function ExcluirServicoId(id) {
