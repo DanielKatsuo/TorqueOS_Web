@@ -104,44 +104,6 @@ namespace TorqueOS.Controllers
         [AllowAnonymous]
         public IActionResult Cadastrar()
         {
-            if (User.Identity?.IsAuthenticated == true)
-            {
-                return RedirectToAction("Index", "Home");
-            }
-
-            return View(new CadastrarUsuarioViewModel());
-        }
-
-        [HttpPost]
-        [AllowAnonymous]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cadastrar(CadastrarUsuarioViewModel model)
-        {
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
-
-            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
-            var userAgent = Request.Headers.UserAgent.ToString();
-
-            var dto = new CadastrarUsuarioDTO
-            {
-                Nome = model.Nome,
-                Email = model.Email,
-                Senha = model.Senha,
-                ConfirmarSenha = model.ConfirmarSenha
-            };
-
-            var (sucesso, mensagem) = await _segurancaService.CadastrarUsuarioAsync(dto, ipAddress, userAgent);
-
-            if (!sucesso)
-            {
-                ModelState.AddModelError(string.Empty, mensagem ?? "Erro ao cadastrar usuário.");
-                return View(model);
-            }
-
-            TempData["Sucesso"] = "Cadastro realizado com sucesso! Você já pode realizar o login.";
             return RedirectToAction("Login", "Seguranca");
         }
 
