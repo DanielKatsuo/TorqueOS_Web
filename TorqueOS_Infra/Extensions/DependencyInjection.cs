@@ -12,9 +12,9 @@ namespace TorqueOS_Infra.Extensions
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddDbContext<DataContext>(options =>
-                options.UseSqlite(
-                    configuration.GetConnectionString("DefaultConnection"),
-                    b => b.MigrationsAssembly(typeof(DataContext).Assembly.FullName)));
+            options.UseNpgsql(
+                configuration.GetConnectionString("DefaultConnection"),
+                b => b.MigrationsAssembly(typeof(DataContext).Assembly.FullName)));
 
             services.AddScoped<DataContext>();
             services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));

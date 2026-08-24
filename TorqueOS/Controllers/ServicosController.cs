@@ -178,10 +178,6 @@ namespace TorqueOS.Controllers
         }
 
         [HttpGet]
-        [HttpGet("Servicos/Visualizar/{id:int}")]
-        [HttpGet("Servicos/Visualizar")]
-        [HttpGet("Servicos/VisualizarServico/{id:int}")]
-        [HttpGet("Servicos/VisualizarServico")]
         public async Task<IActionResult> Visualizar(int id)
         {
             try
@@ -296,10 +292,6 @@ namespace TorqueOS.Controllers
         }
 
         [HttpGet]
-        [HttpGet("Servicos/EditarServico/{id:int}")]
-        [HttpGet("Servicos/EditarServico")]
-        [HttpGet("Servicos/Editar/{id:int}")]
-        [HttpGet("Servicos/Editar")]
         public async Task<IActionResult> EditarServico(int id)
         {
             try
