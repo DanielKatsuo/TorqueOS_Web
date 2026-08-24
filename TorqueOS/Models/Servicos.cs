@@ -1,4 +1,4 @@
-﻿using TorqueOS_Domain.DTOs.Clientes;
+using TorqueOS_Domain.DTOs.Clientes;
 
 namespace TorqueOS.Models
 {
@@ -19,6 +19,7 @@ namespace TorqueOS.Models
         NaFila = 0,
         EmAndamento = 1,
         Concluido = 2,
-        Cancelado = 3
+        Cancelado = 3,
+        Orcamento = 4
     }
 }

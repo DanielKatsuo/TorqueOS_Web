@@ -21,6 +21,9 @@
                     string statusBadgeColor = "";
                     switch (item.Status)
                     {
+                        case TorqueOS_Domain.Entities.StatusServico.Orcamento:
+                            statusBadgeColor = "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 border-purple-300 dark:border-purple-800";
+                            break;
                         case TorqueOS_Domain.Entities.StatusServico.NaFila:
                             statusBadgeColor = "bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400 border-sky-300 dark:border-sky-800";
                             break;
@@ -49,6 +52,7 @@
                         <td class="p-4">
                             <div class="relative inline-block w-40">
                                 <select onchange="atualizarStatusServico(this, @item.ID_Servico)" class="w-full border rounded-lg py-1.5 pl-3 text-xs font-bold uppercase cursor-pointer outline-none transition-all shadow-sm @statusBadgeColor">
+                                    <option value="4" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Orcamento ? "selected" : null)">Orçamento</option>
                                     <option value="0" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.NaFila ? "selected" : null)">Na Fila</option>
                                     <option value="1" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.EmAndamento ? "selected" : null)">Em Manutenção</option>
                                     <option value="2" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Concluido ? "selected" : null)">Finalizado</option>

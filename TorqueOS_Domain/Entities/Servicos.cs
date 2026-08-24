@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace TorqueOS_Domain.Entities
 {
@@ -20,6 +20,7 @@ namespace TorqueOS_Domain.Entities
         NaFila = 0,
         EmAndamento = 1,
         Concluido = 2,
-        Cancelado = 3
+        Cancelado = 3,
+        Orcamento = 4
     }
 }

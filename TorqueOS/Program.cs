@@ -3,13 +3,17 @@ using TorqueOS_Infra.Extensions;
 using TorqueOS_Services.Extensions;
 using TorqueOS_Domain.Interfaces;
 using TorqueOS_Domain.Interfaces.Services;
+using TorqueOS.Models.Utils;
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.ModelBinderProviders.Insert(0, new DecimalModelBinderProvider());
+});
 builder.Services.AddAutoMapper(cfg => { }, typeof(Program));
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddServices(builder.Configuration);

@@ -41,7 +41,7 @@ namespace TorqueOS.Controllers
                 }
 
                 var totalServicos = await query.CountAsync();
-                var itens = await query.OrderBy(s => s.Status == StatusServico.NaFila ? 0 : 1)
+                var itens = await query.OrderBy(s => (s.Status == StatusServico.Orcamento || s.Status == StatusServico.NaFila || s.Status == StatusServico.EmAndamento) ? 0 : 1)
                                       .ThenByDescending(s => s.ID_Servico)
                                       .Skip((pagina - 1) * tamanhoPagina)
                                       .Take(tamanhoPagina)
@@ -310,6 +310,7 @@ namespace TorqueOS.Controllers
                     .Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id)
                     .ToListAsync();
                 
+                var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
                 ViewBag.ItensJson = JsonSerializer.Serialize(itens.Select(i => new ServicoItemCadastroModel
                 {
                     Tipo = i.Tipo,
@@ -317,7 +318,7 @@ namespace TorqueOS.Controllers
                     Quantidade = i.Quantidade ?? 1,
                     ValorUnitario = i.Valor_Unitario ?? 0,
                     ID_Peca = i.ID_Peca
-                }));
+                }), jsonOptions);
 
                 var model = new ServicoCadastroViewModel
                 {

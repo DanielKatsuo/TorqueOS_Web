@@ -65,8 +65,8 @@ namespace TorqueOS.Controllers
             var servicosAtivos = await _context.Servico
                 .Include(s => s.ID_Cliente)
                 .Include(s => s.ID_Veiculo)
-                .Where(s => s.Status == StatusServico.NaFila || s.Status == StatusServico.EmAndamento)
-                .OrderBy(s => s.Status == StatusServico.EmAndamento ? 0 : 1)
+                .Where(s => s.Status == StatusServico.Orcamento || s.Status == StatusServico.NaFila || s.Status == StatusServico.EmAndamento)
+                .OrderBy(s => s.Status == StatusServico.EmAndamento ? 0 : (s.Status == StatusServico.NaFila ? 1 : 2))
                 .ThenBy(s => s.Dt_Entrada)
                 .Take(5)
                 .Select(s => new ServicoAtivoViewModel

@@ -15,6 +15,7 @@
     // Formatação de status
     string statusText = Model.Status switch
     {
+        TorqueOS_Domain.Entities.StatusServico.Orcamento => "Orçamento",
         TorqueOS_Domain.Entities.StatusServico.NaFila => "Na Fila",
         TorqueOS_Domain.Entities.StatusServico.EmAndamento => "Em Manutenção",
         TorqueOS_Domain.Entities.StatusServico.Concluido => "Finalizado",
@@ -24,6 +25,7 @@
 
     string statusBadgeClass = Model.Status switch
     {
+        TorqueOS_Domain.Entities.StatusServico.Orcamento => "bg-purple-50 text-purple-700 border-purple-300",
         TorqueOS_Domain.Entities.StatusServico.Concluido => "bg-emerald-50 text-emerald-700 border-emerald-300",
         TorqueOS_Domain.Entities.StatusServico.EmAndamento => "bg-amber-50 text-amber-700 border-amber-300",
         TorqueOS_Domain.Entities.StatusServico.Cancelado => "bg-rose-50 text-rose-700 border-rose-300",

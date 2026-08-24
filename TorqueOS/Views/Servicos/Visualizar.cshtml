@@ -12,6 +12,10 @@
 
     switch (Model.Status)
     {
+        case TorqueOS_Domain.Entities.StatusServico.Orcamento:
+            statusText = "Orçamento";
+            statusBadgeColor = "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-900/50";
+            break;
         case TorqueOS_Domain.Entities.StatusServico.NaFila:
             statusText = "Na Fila";
             statusBadgeColor = "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700";

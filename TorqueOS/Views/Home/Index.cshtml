@@ -138,11 +138,23 @@
                     {
                         foreach (var item in (List<TorqueOS.Controllers.ServicoAtivoViewModel>)ViewBag.ServicosAtivos)
                         {
-                            var badgeClass = item.Status == TorqueOS_Domain.Entities.StatusServico.EmAndamento 
-                                ? "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border-amber-300"
-                                : "bg-sky-100 text-sky-800 dark:bg-sky-950/50 dark:text-sky-300 border-sky-300";
+                            var badgeClass = item.Status switch
+                            {
+                                TorqueOS_Domain.Entities.StatusServico.Orcamento => "bg-purple-100 text-purple-800 dark:bg-purple-950/50 dark:text-purple-300 border-purple-300",
+                                TorqueOS_Domain.Entities.StatusServico.EmAndamento => "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border-amber-300",
+                                TorqueOS_Domain.Entities.StatusServico.Concluido => "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-300",
+                                TorqueOS_Domain.Entities.StatusServico.Cancelado => "bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-300 border-rose-300",
+                                _ => "bg-sky-100 text-sky-800 dark:bg-sky-950/50 dark:text-sky-300 border-sky-300"
+                            };
 
-                            var badgeText = item.Status == TorqueOS_Domain.Entities.StatusServico.EmAndamento ? "Em Manutenção" : "Na Fila";
+                            var badgeText = item.Status switch
+                            {
+                                TorqueOS_Domain.Entities.StatusServico.Orcamento => "Orçamento",
+                                TorqueOS_Domain.Entities.StatusServico.EmAndamento => "Em Manutenção",
+                                TorqueOS_Domain.Entities.StatusServico.Concluido => "Finalizado",
+                                TorqueOS_Domain.Entities.StatusServico.Cancelado => "Cancelado",
+                                _ => "Na Fila"
+                            };
 
                             <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition">
                                 <td class="py-3.5 font-mono font-bold text-xs text-primary">#@item.ID_Servico.ToString("D5")</td>

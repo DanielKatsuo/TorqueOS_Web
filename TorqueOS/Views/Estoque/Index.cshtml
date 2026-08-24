@@ -124,6 +124,13 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             carregarTabela(1);
+
+            aplicarMascaraMoedaInput(document.getElementById('peca_custo'));
+            aplicarMascaraMoedaInput(document.getElementById('peca_venda'));
+            aplicarMascaraMoedaInput(document.getElementById('mov_custo'));
+
+            document.getElementById('peca_custo')?.addEventListener('input', calcularMargemLucro);
+            document.getElementById('peca_venda')?.addEventListener('input', calcularMargemLucro);
         });
 
         function aoDigitarPesquisa() {
@@ -154,6 +161,8 @@
         function abrirModalNovaPeca() {
             document.getElementById('formPeca').reset();
             document.getElementById('peca_id').value = '0';
+            document.getElementById('peca_custo').value = 'R$ 0,00';
+            document.getElementById('peca_venda').value = 'R$ 0,00';
             document.getElementById('modalPecaTitulo').innerText = 'Cadastrar Nova Peça / Insumo';
             document.getElementById('btnSalvarPecaTexto').innerText = 'Salvar Peça';
             document.getElementById('containerQtdInicial').style.display = 'block';
@@ -176,8 +185,8 @@
                     document.getElementById('peca_categoria').value = data.categoria;
                     document.getElementById('peca_unidade').value = data.unidadeMedida;
                     document.getElementById('peca_qtd_minima').value = data.quantidadeMinima;
-                    document.getElementById('peca_custo').value = data.precoCusto;
-                    document.getElementById('peca_venda').value = data.precoVenda;
+                    document.getElementById('peca_custo').value = formatarMoeda(data.precoCusto);
+                    document.getElementById('peca_venda').value = formatarMoeda(data.precoVenda);
 
                     document.getElementById('modalPecaTitulo').innerText = `Editar Peça: ${data.nome}`;
                     document.getElementById('btnSalvarPecaTexto').innerText = 'Salvar Alterações';
@@ -194,17 +203,17 @@
         }
 
         function calcularMargemLucro() {
-            const custo = parseFloat(document.getElementById('peca_custo').value) || 0;
-            const venda = parseFloat(document.getElementById('peca_venda').value) || 0;
+            const custo = parseMoedaParaFloat(document.getElementById('peca_custo').value);
+            const venda = parseMoedaParaFloat(document.getElementById('peca_venda').value);
             const margemReais = venda - custo;
             const margemPerc = custo > 0 ? ((margemReais / custo) * 100) : 0;
 
             const elemReais = document.getElementById('margemReais');
-            elemReais.innerText = `R$ ${margemReais.toFixed(2).replace('.', ',')}`;
+            elemReais.innerText = formatarMoeda(margemReais);
             if (margemReais < 0) {
-                elemReais.className = 'text-rose-500';
+                elemReais.className = 'text-rose-500 font-bold';
             } else {
-                elemReais.className = 'text-emerald-600 dark:text-emerald-400';
+                elemReais.className = 'text-emerald-600 dark:text-emerald-400 font-bold';
             }
 
             document.getElementById('margemPercentual').innerText = `(${margemPerc.toFixed(1)}%)`;
@@ -214,6 +223,13 @@
             e.preventDefault();
             const form = document.getElementById('formPeca');
             const formData = new FormData(form);
+
+            const custo = parseMoedaParaFloat(document.getElementById('peca_custo').value);
+            const venda = parseMoedaParaFloat(document.getElementById('peca_venda').value);
+
+            formData.set('PrecoCusto', custo.toString().replace('.', ','));
+            formData.set('PrecoVenda', venda.toString().replace('.', ','));
+
             const id = parseInt(document.getElementById('peca_id').value) || 0;
             const url = id > 0 ? `/Estoque/SalvarEdicao/${id}` : '/Estoque/CadastrarPeca';
 
@@ -241,7 +257,7 @@
             document.getElementById('modalMovPecaNome').innerText = `${nomePeca} (${unidade})`;
             document.getElementById('mov_unidade_badge').innerText = unidade;
             document.getElementById('mov_tipo').value = '1';
-            document.getElementById('mov_custo').value = precoCusto > 0 ? precoCusto : '';
+            document.getElementById('mov_custo').value = precoCusto > 0 ? formatarMoeda(precoCusto) : '';
             aoMudarTipoMovimentacao();
 
             document.getElementById('modalMovimentacao').classList.remove('hidden');
@@ -272,6 +288,14 @@
             e.preventDefault();
             const form = document.getElementById('formMovimentacao');
             const formData = new FormData(form);
+
+            const custoRaw = document.getElementById('mov_custo').value;
+            if (custoRaw && custoRaw.trim() !== '') {
+                const custo = parseMoedaParaFloat(custoRaw);
+                formData.set('NovoPrecoCusto', custo.toString().replace('.', ','));
+            } else {
+                formData.delete('NovoPrecoCusto');
+            }
 
             fetch('/Estoque/Movimentar', {
                 method: 'POST',
