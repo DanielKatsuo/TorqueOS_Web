@@ -4,28 +4,60 @@
 }
 
 <div class="space-y-6">
-    <div class="flex items-center justify-between gap-4">
+    <div class="flex items-center justify-between gap-4 flex-wrap">
         <div class="relative w-full max-w-sm">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">search</span>
-            <input id="searchInput" onkeyup="carregarGrid(1)" class="w-full pl-10 pr-4 py-3 bg-slate-100/80 dark:bg-slate-800/50 border border-transparent dark:border-slate-700 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent transition-all text-slate-800 dark:text-slate-200" placeholder="Pesquisar por cliente ou placa..." type="text" />
+            <label for="searchInput" class="sr-only">Pesquisar por cliente ou placa</label>
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" aria-hidden="true">search</span>
+            <input id="searchInput" class="w-full pl-10 pr-4 py-3 bg-slate-100/80 dark:bg-slate-800/50 border border-transparent dark:border-slate-700 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent transition-all text-slate-800 dark:text-slate-200" placeholder="Pesquisar por cliente ou placa…" type="search" />
         </div>
-        <button onclick="window.location.href='/Servicos/Cadastrar'" class="px-6 py-3 rounded-md text-white font-semibold bg-gradient-to-r from-primary to-sky-400 hover:opacity-90 transition-opacity flex items-center gap-2 whitespace-nowrap" type="button">
-            <span class="material-icons-outlined text-base">add_circle_outline</span>
+        <a href="/Servicos/Cadastrar" class="px-6 py-3 rounded-md text-white font-semibold bg-gradient-to-r from-primary to-sky-400 hover:opacity-90 transition-opacity flex items-center gap-2 whitespace-nowrap">
+            <span class="material-icons-outlined text-base" aria-hidden="true">add_circle_outline</span>
             <span>Abrir Nova Ordem de Serviço</span>
-        </button>
+        </a>
     </div>
-    <div id="gridContainer"></div>
+    <div id="gridContainer" aria-live="polite"></div>
 </div>
 
 @section Scripts {
     <script>
+        let searchTimer = null;
+
         function carregarGrid(pagina = 1) {
             const busca = $("#searchInput").val() || "";
+
+            const url = new URL(window.location);
+            if (busca) {
+                url.searchParams.set("busca", busca);
+            } else {
+                url.searchParams.delete("busca");
+            }
+            if (pagina > 1) {
+                url.searchParams.set("pagina", pagina);
+            } else {
+                url.searchParams.delete("pagina");
+            }
+            window.history.replaceState({}, "", url);
+
             $("#gridContainer").load(`/Servicos/ObterTabela?pagina=${pagina}&termoPesquisa=${encodeURIComponent(busca)}`);
         }
 
         $(document).ready(function () {
-            carregarGrid();
+            const params = new URLSearchParams(window.location.search);
+            const buscaInicial = params.get("busca") || "";
+            const paginaInicial = parseInt(params.get("pagina") || "1", 10);
+
+            if (buscaInicial) {
+                $("#searchInput").val(buscaInicial);
+            }
+
+            $("#searchInput").on("input", function () {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => {
+                    carregarGrid(1);
+                }, 300);
+            });
+
+            carregarGrid(paginaInicial);
         });
 
         window.addEventListener('pageshow', function (event) {
@@ -34,28 +66,12 @@
             }
         });
 
-        function VisualizarServicoId(id) {
-            if (!id) {
-                console.error("ID inválido");
-                return;
-            }
-            window.location.assign(`/Servicos/Visualizar?id=${encodeURIComponent(id)}`);
-        }
-
-        function EditarServicoId(id) {
-            if (!id) {
-                console.error("ID inválido");
-                return;
-            }
-            window.location.assign(`/Servicos/EditarServico?id=${encodeURIComponent(id)}`);
-        }
-
-        function ExcluirServicoId(id) {
+        function ExcluirServicoId(id, identificador) {
             if (!id) return;
 
             abrirModalExclusao(
                 "Confirmar Exclusão de Serviço",
-                "Tem certeza que deseja excluir esta ordem de serviço? Esta ação não pode ser desfeita.",
+                `Tem certeza que deseja excluir a ordem de serviço ${identificador ? `#${identificador}` : ''}? Esta ação não pode ser desfeita.`,
                 [],
                 function() {
                     return new Promise((resolve, reject) => {
@@ -97,8 +113,12 @@
                 data: { id: id, status: status },
                 success: function(resp) {
                     if(resp.success) {
-                        notifcacaoSucesso("Status atualizado com sucesso!");
-                        carregarGrid(); // Para atualizar a cor do badge e data se finalizado
+                        if (typeof notificacaoSucesso === 'function') {
+                            notificacaoSucesso("Status atualizado com sucesso!");
+                        } else if (typeof notifcacaoSucesso === 'function') {
+                            notifcacaoSucesso("Status atualizado com sucesso!");
+                        }
+                        carregarGrid();
                     }
                 },
                 error: function(err) {

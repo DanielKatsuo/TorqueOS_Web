@@ -4,55 +4,55 @@
     <div class="p-8 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
         <form action="@ViewData["ActionDestino"]" method="post" id="formVeiculo">
             @Html.HiddenFor(m => m.ID_Veiculo)
-            <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Dados do Veículo</h3>
+            <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Dados do Veículo</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                 <div>
                     <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="select-search">Cliente</label>
                     <div class="flex gap-2">
                         <div class="relative flex-1">
-                            <input type="text" id="select-search" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200" placeholder="Buscar cliente..." autocomplete="off" value="@ViewBag.NomeCliente" required />
+                            <input type="text" id="select-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options-list" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200" placeholder="Buscar cliente…" autocomplete="off" value="@ViewBag.NomeCliente" required />
                             <input type="hidden" id="ID_Cliente" name="ID_Cliente" value="@Model?.ID_Cliente" required />
-                            <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">person</span>
-                            <ul id="options-list" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
+                            <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">person</span>
+                            <ul id="options-list" role="listbox" aria-label="Lista de clientes" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
                         </div>
-                        <button onclick="window.location.href='/Clientes/Cadastrar'" class="flex items-center justify-center p-2.5 bg-primary/10 dark:bg-primary/20 text-primary hover:bg-primary/20 dark:hover:bg-primary/30 rounded-lg transition-colors border border-primary/20" title="Cadastrar Novo Cliente" type="button">
-                            <span class="material-icons-outlined">person_add</span>
-                        </button>
+                        <a href="/Clientes/Cadastrar" class="flex items-center justify-center p-2.5 bg-primary/10 dark:bg-primary/20 text-primary hover:bg-primary/20 dark:hover:bg-primary/30 rounded-lg transition-colors border border-primary/20" title="Cadastrar Novo Cliente" aria-label="Cadastrar Novo Cliente">
+                            <span class="material-icons-outlined" aria-hidden="true">person_add</span>
+                        </a>
                     </div>
                 </div>
                 <div>
                     <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="placa">Placa</label>
                     <div class="relative">
-                        <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 uppercase text-slate-800 dark:text-slate-200" id="placa" name="Placa" placeholder="ABC-1234" type="text" maxlength="8" value="@Model?.Placa" required />
-                        <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">badge</span>
+                        <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 uppercase font-mono tracking-wider text-slate-800 dark:text-slate-200" id="placa" name="Placa" placeholder="ABC-1234" type="text" maxlength="8" spellcheck="false" autocomplete="off" value="@Model?.Placa" required />
+                        <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">badge</span>
                     </div>
                 </div>
                 <div>
                     <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="marca">Marca</label>
                     <div class="relative">
                         <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200" id="marca" name="Marca" placeholder="Ex: Ford" type="text" value="@Model?.Marca" />
-                        <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">sell</span>
+                        <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">sell</span>
                     </div>
                 </div>
                 <div>
                     <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="modelo">Modelo</label>
                     <div class="relative">
                         <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200" id="modelo" name="Modelo" placeholder="Ex: Fusion" type="text" value="@Model?.Modelo" />
-                        <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">directions_car</span>
+                        <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">directions_car</span>
                     </div>
                 </div>
                 <div class="md:col-span-2">
                     <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="ano">Ano</label>
                     <div class="relative">
-                        <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200" id="ano" name="Ano" placeholder="Ex: 2023" type="text" maxlength="4" value="@Model?.Ano" />
-                        <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">calendar_today</span>
+                        <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200 tabular-nums" id="ano" name="Ano" placeholder="Ex: 2023" type="text" inputmode="numeric" maxlength="4" value="@Model?.Ano" />
+                        <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">calendar_today</span>
                     </div>
                 </div>
             </div>
             <div class="flex items-center justify-end gap-4 mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
-                <button onclick="history.back()" class="px-6 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors" type="button">Cancelar</button>
-                <button id="btnSubmit" class="px-6 py-2.5 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-primary to-sky-400 hover:opacity-90 transition-opacity flex items-center gap-2">
-                    <svg id="spinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <a href="/Veiculos" class="px-6 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors inline-flex items-center">Cancelar</a>
+                <button id="btnSubmit" type="submit" class="px-6 py-2.5 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-primary to-sky-400 hover:opacity-90 transition-opacity flex items-center gap-2">
+                    <svg id="spinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
@@ -78,6 +78,7 @@
 
             if (query.length < 2) { 
                 optionsList.classList.add('hidden');
+                searchInput.setAttribute('aria-expanded', 'false');
                 return; 
             }
 
@@ -90,6 +91,7 @@
         document.addEventListener('click', (e) => {
             if (!searchInput.contains(e.target) && !optionsList.contains(e.target)) {
                 optionsList.classList.add('hidden');
+                searchInput.setAttribute('aria-expanded', 'false');
             }
         });
 
@@ -109,18 +111,20 @@
             optionsList.innerHTML = '';
             
             if (items.length === 0) {
-                optionsList.innerHTML = '<li class="px-4 py-2 text-slate-500 text-sm">Nenhum resultado encontrado</li>';
+                optionsList.innerHTML = '<li class="px-4 py-2 text-slate-500 text-sm italic" role="option">Nenhum resultado encontrado</li>';
             } else {
                 items.forEach(item => {
                     const li = document.createElement('li');
                     li.className = 'px-4 py-2 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 text-sm text-slate-700 dark:text-slate-200 transition-colors';
                     li.textContent = item.nome;
                     li.dataset.value = item.id;
+                    li.setAttribute('role', 'option');
                     
                     li.addEventListener('click', () => {
                         searchInput.value = item.nome;
                         idClienteHidden.value = item.id;
                         optionsList.classList.add('hidden');
+                        searchInput.setAttribute('aria-expanded', 'false');
                     });
 
                     optionsList.appendChild(li);
@@ -128,6 +132,7 @@
             }
             
             optionsList.classList.remove('hidden');
+            searchInput.setAttribute('aria-expanded', 'true');
         }
 
         // Máscara e limitador de Placa
@@ -137,7 +142,6 @@
             
             // Aplica a máscara AAA-1234 (Padrão) ou AAA1B23 (Mercosul)
             if (value.length > 3) {
-                // Padrão antigo: adiciona hífen
                 if (value.length <= 7 && /^[0-9]+$/.test(value.charAt(3))) {
                    value = value.substring(0, 3) + '-' + value.substring(3, 7);
                 }
@@ -169,7 +173,7 @@
 
             btn.disabled = true;
             spinner.classList.remove('hidden');
-            btnText.textContent = "Processando...";
+            btnText.textContent = "Processando…";
 
             const url = formVeiculo.getAttribute('action') || window.location.pathname;
             const formData = $(formVeiculo).serialize();

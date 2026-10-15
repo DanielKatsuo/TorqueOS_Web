@@ -7,12 +7,15 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1120" />
     <title>TorqueOS - Redefinir Senha</title>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/torqueos.css" asp-append-version="true" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
     <script>
         tailwind.config = {
@@ -60,8 +63,8 @@
 
                 @if (!ViewData.ModelState.IsValid)
                 {
-                    <div class="mb-5 p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl text-xs flex items-start gap-2.5">
-                        <span class="material-icons-outlined text-rose-400 text-lg mt-0.5">error_outline</span>
+                    <div role="alert" aria-live="assertive" class="mb-5 p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl text-xs flex items-start gap-2.5">
+                        <span class="material-icons-outlined text-rose-400 text-lg mt-0.5" aria-hidden="true">error_outline</span>
                         <div class="flex-1">
                             <div asp-validation-summary="All" class="space-y-1"></div>
                         </div>
@@ -75,10 +78,10 @@
                     <div>
                         <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="Email">E-mail</label>
                         <div class="relative">
-                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
                                 alternate_email
                             </span>
-                            <input asp-for="Email" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="seuemail@exemplo.com" type="email" required readonly />
+                            <input asp-for="Email" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="seuemail@exemplo.com" type="email" required readonly autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="none" />
                         </div>
                         <span asp-validation-for="Email" class="text-rose-400 text-xs mt-1 block"></span>
                     </div>
@@ -86,10 +89,10 @@
                     <div>
                         <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="NovaSenha">Nova Senha</label>
                         <div class="relative">
-                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
                                 lock_outline
                             </span>
-                            <input asp-for="NovaSenha" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="••••••••••" type="password" required />
+                            <input asp-for="NovaSenha" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="••••••••••" type="password" required autocomplete="new-password" />
                         </div>
                         <span asp-validation-for="NovaSenha" class="text-rose-400 text-xs mt-1 block"></span>
                         <p class="text-[11px] text-slate-400 mt-1">Mín. 8 caracteres com maiúscula, minúscula, número e símbolo.</p>
@@ -98,10 +101,10 @@
                     <div>
                         <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="ConfirmarNovaSenha">Confirmar Nova Senha</label>
                         <div class="relative">
-                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
                                 lock
                             </span>
-                            <input asp-for="ConfirmarNovaSenha" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="••••••••••" type="password" required />
+                            <input asp-for="ConfirmarNovaSenha" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="••••••••••" type="password" required autocomplete="new-password" />
                         </div>
                         <span asp-validation-for="ConfirmarNovaSenha" class="text-rose-400 text-xs mt-1 block"></span>
                     </div>

@@ -1,15 +1,15 @@
-<div id="modalEditarLancamento" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="modalEditarLancamento" role="dialog" aria-modal="true" aria-labelledby="editarModalTitulo" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         <!-- Cabeçalho Modal -->
         <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-primary flex items-center justify-center">
-                    <span class="material-icons-outlined text-lg">edit</span>
+                    <span class="material-icons-outlined text-lg" aria-hidden="true">edit</span>
                 </div>
-                <h3 class="font-bold text-slate-900 dark:text-white text-lg">Editar Lançamento</h3>
+                <h3 class="font-bold text-slate-900 dark:text-white text-lg" id="editarModalTitulo">Editar Lançamento</h3>
             </div>
-            <button onclick="fecharModalEditar()" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
-                <span class="material-icons-outlined">close</span>
+            <button onclick="fecharModalEditar()" type="button" aria-label="Fechar modal de edição" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+                <span class="material-icons-outlined" aria-hidden="true">close</span>
             </button>
         </div>
 
@@ -22,19 +22,19 @@
             <!-- Descrição e Valor -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="md:col-span-2">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Descrição *</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="editarDescricao">Descrição *</label>
                     <input type="text" name="Descricao" id="editarDescricao" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-primary focus:outline-none" />
                 </div>
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Valor *</label>
-                    <input type="text" name="Valor" id="editarValor" required placeholder="R$ 0,00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold focus:ring-2 focus:ring-primary focus:outline-none" />
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="editarValor">Valor *</label>
+                    <input type="text" name="Valor" id="editarValor" required inputmode="decimal" placeholder="R$ 0,00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold focus:ring-2 focus:ring-primary focus:outline-none tabular-nums" />
                 </div>
             </div>
 
             <!-- Categoria e Forma de Pagamento -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Categoria *</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="editarCategoria">Categoria *</label>
                     <input list="listaCategoriasEditar" name="Categoria" id="editarCategoria" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-primary focus:outline-none" />
                     <datalist id="listaCategoriasEditar">
                         <option value="Serviços / Mão de Obra"></option>
@@ -49,7 +49,7 @@
                     </datalist>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Forma de Pagamento</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="editarFormaPagamento">Forma de Pagamento</label>
                     <select name="FormaPagamento" id="editarFormaPagamento" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-primary focus:outline-none">
                         <option value="2">PIX</option>
                         <option value="1">Dinheiro</option>
@@ -65,18 +65,18 @@
             <!-- Vencimento e Data Pagamento -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Data de Vencimento *</label>
-                    <input type="date" name="DataVencimento" id="editarDataVencimento" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-primary focus:outline-none" />
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="editarDataVencimento">Data de Vencimento *</label>
+                    <input type="date" name="DataVencimento" id="editarDataVencimento" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-primary focus:outline-none tabular-nums" />
                 </div>
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Data de Liquidação (Opcional)</label>
-                    <input type="date" name="DataPagamento" id="editarDataPagamento" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-primary focus:outline-none" />
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="editarDataPagamento">Data de Liquidação (Opcional)</label>
+                    <input type="date" name="DataPagamento" id="editarDataPagamento" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-primary focus:outline-none tabular-nums" />
                 </div>
             </div>
 
             <!-- Observações -->
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Observações (Opcional)</label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="editarObservacoes">Observações (Opcional)</label>
                 <textarea name="Observacoes" id="editarObservacoes" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-primary focus:outline-none"></textarea>
             </div>
 
@@ -84,7 +84,7 @@
             <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-3">
                 <button type="button" onclick="fecharModalEditar()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancelar</button>
                 <button type="submit" id="btnSalvarEdicao" class="px-5 py-2 rounded-xl text-sm font-bold bg-primary hover:bg-sky-400 text-white shadow-md transition flex items-center gap-1.5">
-                    <span class="material-icons-outlined text-base">save</span>
+                    <span class="material-icons-outlined text-base" aria-hidden="true">save</span>
                     <span>Salvar Alterações</span>
                 </button>
             </div>

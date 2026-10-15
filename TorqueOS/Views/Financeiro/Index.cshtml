@@ -24,14 +24,16 @@
     <form method="get" asp-controller="Financeiro" asp-action="Index" class="flex flex-wrap items-center gap-3">
         <input type="hidden" name="aba" value="@Model.AbaAtiva" />
         <div class="flex items-center gap-2">
-            <span class="material-icons-outlined text-slate-400">calendar_month</span>
-            <select name="mes" onchange="this.form.submit()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm focus:ring-2 focus:ring-primary focus:outline-none">
+            <span class="material-icons-outlined text-slate-400" aria-hidden="true">calendar_month</span>
+            <label for="mesReferencia" class="sr-only">Mês de referência</label>
+            <select id="mesReferencia" name="mes" aria-label="Mês de referência" onchange="this.form.submit()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm focus:ring-2 focus:ring-primary focus:outline-none">
                 @foreach (var m in meses)
                 {
                     <option value="@m.Num" selected="@(m.Num == Model.MesAtual)">@m.Nome</option>
                 }
             </select>
-            <select name="ano" onchange="this.form.submit()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm focus:ring-2 focus:ring-primary focus:outline-none">
+            <label for="anoReferencia" class="sr-only">Ano de referência</label>
+            <select id="anoReferencia" name="ano" aria-label="Ano de referência" onchange="this.form.submit()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm focus:ring-2 focus:ring-primary focus:outline-none">
                 @for (int y = DateTime.Today.Year - 2; y <= DateTime.Today.Year + 1; y++)
                 {
                     <option value="@y" selected="@(y == Model.AnoAtual)">@y</option>
@@ -43,28 +45,28 @@
     <!-- Botões de Lançamento -->
     <div class="flex items-center gap-3">
         <button onclick="abrirModalNovo(1)" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shadow-sm shadow-emerald-900/20 cursor-pointer">
-            <span class="material-icons-outlined text-base">add</span>
+            <span class="material-icons-outlined text-base" aria-hidden="true">add</span>
             <span>Nova Receita</span>
         </button>
         <button onclick="abrirModalNovo(2)" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition flex items-center gap-1.5 shadow-sm shadow-rose-900/20 cursor-pointer">
-            <span class="material-icons-outlined text-base">remove</span>
+            <span class="material-icons-outlined text-base" aria-hidden="true">remove</span>
             <span>Nova Despesa</span>
         </button>
     </div>
 </div>
 
 <!-- Cards de KPIs Financeiros -->
-<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" aria-label="Resumo financeiro">
     <!-- Saldo em Caixa (Liquidado) -->
     <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo em Caixa</span>
-            <div class="w-10 h-10 rounded-xl bg-sky-500/10 dark:bg-sky-500/20 text-primary flex items-center justify-center">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/10 dark:bg-sky-500/20 text-primary flex items-center justify-center" aria-hidden="true">
                 <span class="material-icons-outlined">account_balance_wallet</span>
             </div>
         </div>
         <div>
-            <span class="font-display text-3xl font-bold tracking-tight @(Model.SaldoEmCaixa >= 0 ? "text-slate-900 dark:text-white" : "text-rose-500")">
+            <span class="font-display text-3xl font-bold tracking-tight tabular-nums @(Model.SaldoEmCaixa >= 0 ? "text-slate-900 dark:text-white" : "text-rose-500")">
                 @Model.SaldoEmCaixa.ToString("C2")
             </span>
             <p class="text-xs text-slate-400 mt-1">Liquidado no período</p>
@@ -75,17 +77,17 @@
     <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">A Receber no Mês</span>
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-500 flex items-center justify-center">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-500 flex items-center justify-center" aria-hidden="true">
                 <span class="material-icons-outlined">trending_up</span>
             </div>
         </div>
         <div>
-            <span class="font-display text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+            <span class="font-display text-3xl font-bold tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400">
                 @Model.TotalAReceber.ToString("C2")
             </span>
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1">
-                <span>Recebido: <strong class="text-emerald-600 dark:text-emerald-400">@Model.RecebidoNoMes.ToString("C2")</strong></span>
-                <span>Pendente: <strong>@Model.PendenteReceber.ToString("C2")</strong></span>
+                <span>Recebido: <strong class="text-emerald-600 dark:text-emerald-400 tabular-nums">@Model.RecebidoNoMes.ToString("C2")</strong></span>
+                <span>Pendente: <strong class="tabular-nums">@Model.PendenteReceber.ToString("C2")</strong></span>
             </div>
         </div>
     </div>
@@ -94,17 +96,17 @@
     <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">A Pagar no Mês</span>
-            <div class="w-10 h-10 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center">
+            <div class="w-10 h-10 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center" aria-hidden="true">
                 <span class="material-icons-outlined">trending_down</span>
             </div>
         </div>
         <div>
-            <span class="font-display text-3xl font-bold tracking-tight text-rose-600 dark:text-rose-400">
+            <span class="font-display text-3xl font-bold tracking-tight tabular-nums text-rose-600 dark:text-rose-400">
                 @Model.TotalAPagar.ToString("C2")
             </span>
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1">
-                <span>Pago: <strong class="text-rose-600 dark:text-rose-400">@Model.PagoNoMes.ToString("C2")</strong></span>
-                <span>Pendente: <strong>@Model.PendentePagar.ToString("C2")</strong></span>
+                <span>Pago: <strong class="text-rose-600 dark:text-rose-400 tabular-nums">@Model.PagoNoMes.ToString("C2")</strong></span>
+                <span>Pendente: <strong class="tabular-nums">@Model.PendentePagar.ToString("C2")</strong></span>
             </div>
         </div>
     </div>
@@ -113,12 +115,12 @@
     <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Títulos Atrasados</span>
-            <div class="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-500 flex items-center justify-center">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-500 flex items-center justify-center" aria-hidden="true">
                 <span class="material-icons-outlined">warning</span>
             </div>
         </div>
         <div>
-            <span class="font-display text-3xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
+            <span class="font-display text-3xl font-bold tracking-tight tabular-nums text-amber-600 dark:text-amber-400">
                 @Model.TotalAtrasado.ToString("C2")
             </span>
             <p class="text-xs text-slate-400 mt-1">Vencidos e não quitados</p>
@@ -127,24 +129,24 @@
 </section>
 
 <!-- Abas de Navegação -->
-<div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 mb-6">
-    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=todos" class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "todos" ? "border-primary text-primary" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
-        <span class="material-icons-outlined text-lg">receipt_long</span>
+<nav class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 mb-6" aria-label="Abas financeiras">
+    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=todos" @(Model.AbaAtiva == "todos" ? "aria-current=\"page\"" : "") class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "todos" ? "border-primary text-primary" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
+        <span class="material-icons-outlined text-lg" aria-hidden="true">receipt_long</span>
         <span>Todos os Lançamentos</span>
     </a>
-    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=receber" class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "receber" ? "border-emerald-500 text-emerald-600 dark:text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
-        <span class="material-icons-outlined text-lg">arrow_downward</span>
+    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=receber" @(Model.AbaAtiva == "receber" ? "aria-current=\"page\"" : "") class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "receber" ? "border-emerald-500 text-emerald-600 dark:text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
+        <span class="material-icons-outlined text-lg" aria-hidden="true">arrow_downward</span>
         <span>Contas a Receber</span>
     </a>
-    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=pagar" class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "pagar" ? "border-rose-500 text-rose-600 dark:text-rose-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
-        <span class="material-icons-outlined text-lg">arrow_upward</span>
+    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=pagar" @(Model.AbaAtiva == "pagar" ? "aria-current=\"page\"" : "") class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "pagar" ? "border-rose-500 text-rose-600 dark:text-rose-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
+        <span class="material-icons-outlined text-lg" aria-hidden="true">arrow_upward</span>
         <span>Contas a Pagar</span>
     </a>
-    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=dre" class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "dre" ? "border-purple-500 text-purple-600 dark:text-purple-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
-        <span class="material-icons-outlined text-lg">analytics</span>
+    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=dre" @(Model.AbaAtiva == "dre" ? "aria-current=\"page\"" : "") class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "dre" ? "border-purple-500 text-purple-600 dark:text-purple-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
+        <span class="material-icons-outlined text-lg" aria-hidden="true">analytics</span>
         <span>Demonstrativo DRE</span>
     </a>
-</div>
+</nav>
 
 <!-- Conteúdo Dinâmico das Partials -->
 @if (Model.AbaAtiva == "dre")
@@ -186,11 +188,11 @@ else
             document.getElementById('novoDataVencimento').value = new Date().toISOString().split('T')[0];
 
             initCustomDropdowns(document.getElementById('modalNovoLancamento'));
-            document.getElementById('modalNovoLancamento').classList.remove('hidden');
+            abrirModalAcessivel('modalNovoLancamento');
         }
 
         function fecharModalNovo() {
-            document.getElementById('modalNovoLancamento').classList.add('hidden');
+            fecharModalAcessivel('modalNovoLancamento');
         }
 
         function setNovoTipo(tipo) {
@@ -264,11 +266,11 @@ else
             document.getElementById('baixaVencimentoDisplay').innerText = 'Venc: ' + vencimento;
             document.getElementById('baixaDataPagamento').value = new Date().toISOString().split('T')[0];
             initCustomDropdowns(document.getElementById('modalDarBaixa'));
-            document.getElementById('modalDarBaixa').classList.remove('hidden');
+            abrirModalAcessivel('modalDarBaixa');
         }
 
         function fecharModalBaixa() {
-            document.getElementById('modalDarBaixa').classList.add('hidden');
+            fecharModalAcessivel('modalDarBaixa');
         }
 
         function confirmarBaixa(e) {
@@ -307,13 +309,13 @@ else
                     document.getElementById('editarFormaPagamento').value = data.formaPagamento;
                     document.getElementById('editarObservacoes').value = data.observacoes || '';
                     initCustomDropdowns(document.getElementById('modalEditarLancamento'));
-                    document.getElementById('modalEditarLancamento').classList.remove('hidden');
+                    abrirModalAcessivel('modalEditarLancamento');
                 })
                 .catch(err => notificacaoErro('Erro ao carregar lançamento: ' + err));
         }
 
         function fecharModalEditar() {
-            document.getElementById('modalEditarLancamento').classList.add('hidden');
+            fecharModalAcessivel('modalEditarLancamento');
         }
 
         function salvarEdicaoLancamento(e) {

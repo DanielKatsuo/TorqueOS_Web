@@ -5,14 +5,14 @@
         <table class="w-full text-left text-sm border-collapse">
             <thead>
                 <tr class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
-                    <th class="py-3.5 px-4">Tipo</th>
-                    <th class="py-3.5 px-4">Vencimento</th>
-                    <th class="py-3.5 px-4">Descrição / Categoria</th>
-                    <th class="py-3.5 px-4">Cliente / OS</th>
-                    <th class="py-3.5 px-4">Forma</th>
-                    <th class="py-3.5 px-4">Status</th>
-                    <th class="py-3.5 px-4 text-right">Valor</th>
-                    <th class="py-3.5 px-4 text-center">Ações</th>
+                    <th scope="col" class="py-3.5 px-4">Tipo</th>
+                    <th scope="col" class="py-3.5 px-4">Vencimento</th>
+                    <th scope="col" class="py-3.5 px-4">Descrição / Categoria</th>
+                    <th scope="col" class="py-3.5 px-4">Cliente / OS</th>
+                    <th scope="col" class="py-3.5 px-4">Forma</th>
+                    <th scope="col" class="py-3.5 px-4">Status</th>
+                    <th scope="col" class="py-3.5 px-4 text-right">Valor</th>
+                    <th scope="col" class="py-3.5 px-4 text-center">Ações</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200">
@@ -52,11 +52,11 @@
                                     </span>
                                 }
                             </td>
-                            <td class="py-3.5 px-4 font-mono text-xs text-slate-500 dark:text-slate-400">
+                            <td class="py-3.5 px-4 font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                                 @item.DataVencimento.ToString("dd/MM/yyyy")
                                 @if (item.DataPagamento.HasValue)
                                 {
-                                    <span class="block text-[10px] text-emerald-600 dark:text-emerald-400">Pago: @item.DataPagamento.Value.ToString("dd/MM")</span>
+                                    <span class="block text-[10px] text-emerald-600 dark:text-emerald-400 tabular-nums">Pago: @item.DataPagamento.Value.ToString("dd/MM")</span>
                                 }
                             </td>
                             <td class="py-3.5 px-4">
@@ -70,7 +70,7 @@
                                 }
                                 @if (item.ID_Servico.HasValue)
                                 {
-                                    <a href="/Servicos/Visualizar/@item.ID_Servico" class="text-xs text-primary hover:underline font-mono">OS #@item.ID_Servico.Value.ToString("D5")</a>
+                                    <a href="/Servicos/Visualizar/@item.ID_Servico" aria-label="Visualizar Ordem de Serviço #@item.ID_Servico.Value.ToString("D5")" class="text-xs text-primary hover:underline font-mono tabular-nums">OS #@item.ID_Servico.Value.ToString("D5")</a>
                                 }
                                 else if (string.IsNullOrEmpty(item.ClienteNome))
                                 {
@@ -85,7 +85,7 @@
                                     @statusText
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 text-right font-mono font-bold @(isReceita ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")">
+                            <td class="py-3.5 px-4 text-right font-mono font-bold tabular-nums @(isReceita ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")">
                                 @(isReceita ? "+" : "-") @item.Valor.ToString("C2")
                             </td>
                             <td class="py-3.5 px-4 text-center">
@@ -99,16 +99,17 @@
                                                 data-tipo="@((int)item.Tipo)" 
                                                 onclick="abrirModalBaixaBtn(this)" 
                                                 type="button" 
+                                                aria-label="Dar baixa no lançamento @item.Descricao"
                                                 title="Dar Baixa (Liquidar)" 
                                                 class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition">
-                                            <span class="material-icons-outlined text-lg">check_circle</span>
+                                            <span class="material-icons-outlined text-lg" aria-hidden="true">check_circle</span>
                                         </button>
                                     }
-                                    <button onclick="abrirModalEditar(@item.ID_Lancamento)" type="button" title="Editar Lançamento" class="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                                        <span class="material-icons-outlined text-lg">edit</span>
+                                    <button onclick="abrirModalEditar(@item.ID_Lancamento)" type="button" aria-label="Editar lançamento @item.Descricao" title="Editar Lançamento" class="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                        <span class="material-icons-outlined text-lg" aria-hidden="true">edit</span>
                                     </button>
-                                    <button onclick="excluirLancamento(@item.ID_Lancamento)" type="button" title="Excluir Lançamento" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">
-                                        <span class="material-icons-outlined text-lg">delete</span>
+                                    <button onclick="excluirLancamento(@item.ID_Lancamento)" type="button" aria-label="Excluir lançamento @item.Descricao" title="Excluir Lançamento" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">
+                                        <span class="material-icons-outlined text-lg" aria-hidden="true">delete</span>
                                     </button>
                                 </div>
                             </td>
@@ -119,7 +120,7 @@
                 {
                     <tr>
                         <td colspan="8" class="py-12 text-center text-slate-400">
-                            <span class="material-icons-outlined text-4xl mb-2 text-slate-300 dark:text-slate-600 block">receipt</span>
+                            <span class="material-icons-outlined text-4xl mb-2 text-slate-300 dark:text-slate-600 block" aria-hidden="true">receipt</span>
                             <p class="text-sm font-medium">Nenhum lançamento financeiro encontrado para os critérios selecionados.</p>
                         </td>
                     </tr>

@@ -1,12 +1,12 @@
-<div id="modalSucessoGenerico" class="fixed inset-0 z-[100] items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden transition-opacity duration-300">
-    <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 rounded-xl transform scale-100 transition-transform duration-300 text-center">
-        <div class="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span class="material-symbols-outlined text-4xl text-green-500">check_circle</span>
+<div id="modalSucessoGenerico" role="dialog" aria-modal="true" aria-labelledby="modalSucessoTitulo" aria-describedby="modalSucessoMensagem" class="modal-overlay fixed inset-0 z-[100] items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden transition-opacity duration-300 p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 rounded-2xl transform scale-100 transition-transform duration-300 text-center">
+        <div class="w-16 h-16 bg-emerald-100 dark:bg-emerald-950/60 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-500/20">
+            <span class="material-symbols-outlined text-4xl text-emerald-500" aria-hidden="true">check_circle</span>
         </div>
         <h3 id="modalSucessoTitulo" class="text-xl font-bold uppercase tracking-tight text-slate-900 dark:text-white mb-2">Sucesso!</h3>
-        <p id="modalSucessoMensagem" class="text-slate-600 dark:text-slate-300 mb-6">Ação realizada com sucesso.</p>
+        <p id="modalSucessoMensagem" class="text-slate-600 dark:text-slate-300 mb-6 text-sm">Ação realizada com sucesso.</p>
         
-        <button onclick="fecharModalSucesso()" class="w-full py-2.5 rounded-lg bg-primary text-white hover:bg-primary-light transition-colors font-semibold uppercase text-sm tracking-wider">
+        <button type="button" id="btnSucessoContinuar" onclick="fecharModalSucesso()" class="w-full py-2.5 rounded-xl bg-primary text-white hover:bg-sky-400 transition-colors font-semibold uppercase text-xs tracking-wider focus-visible:ring-2 focus-visible:ring-primary shadow-lg shadow-sky-500/20 cursor-pointer">
             Ok, Continuar
         </button>
     </div>
@@ -16,14 +16,18 @@
     let _modalSucessoAction = null;
 
     function abrirModalSucesso(titulo, mensagem, redirectOrAction) {
-        if (titulo) document.getElementById('modalSucessoTitulo').innerText = titulo;
-        if (mensagem) document.getElementById('modalSucessoMensagem').innerText = mensagem;
+        if (titulo) document.getElementById('modalSucessoTitulo').textContent = titulo;
+        if (mensagem) document.getElementById('modalSucessoMensagem').textContent = mensagem;
         
         _modalSucessoAction = redirectOrAction;
 
-        const modal = document.getElementById('modalSucessoGenerico');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        if (typeof abrirModalAcessivel === 'function') {
+            abrirModalAcessivel('modalSucessoGenerico', 'btnSucessoContinuar');
+        } else {
+            const modal = document.getElementById('modalSucessoGenerico');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
 
         if (redirectOrAction) {
             setTimeout(() => {
@@ -51,9 +55,13 @@
     }
 
     function fecharModalSucesso() {
-        const modal = document.getElementById('modalSucessoGenerico');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        if (typeof fecharModalAcessivel === 'function') {
+            fecharModalAcessivel('modalSucessoGenerico');
+        } else {
+            const modal = document.getElementById('modalSucessoGenerico');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
 
         if (_modalSucessoAction) {
             executarAcaoSucesso();

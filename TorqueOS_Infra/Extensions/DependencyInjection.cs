@@ -12,11 +12,16 @@ namespace TorqueOS_Infra.Extensions
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddDbContext<DataContext>(options =>
-            options.UseNpgsql(
-                configuration.GetConnectionString("DefaultConnection"),
-                b => b.MigrationsAssembly(typeof(DataContext).Assembly.FullName)));
-
-            services.AddScoped<DataContext>();
+                options.UseNpgsql(
+                    configuration.GetConnectionString("DefaultConnection"),
+                    b =>
+                    {
+                        b.MigrationsAssembly(typeof(DataContext).Assembly.FullName);
+                        b.EnableRetryOnFailure(
+                            maxRetryCount: 3,
+                            maxRetryDelay: TimeSpan.FromSeconds(5),
+                            errorCodesToAdd: null);
+                    }));
             services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
             services.AddScoped<IClientesRepository, ClientesRepository>();
             services.AddScoped<IUsuariosRepository, UsuariosRepository>();

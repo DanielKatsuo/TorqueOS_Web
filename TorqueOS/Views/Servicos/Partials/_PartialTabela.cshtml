@@ -4,17 +4,17 @@
     <table class="w-full text-left text-sm">
         <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
             <tr>
-                <th class="p-4">Cliente</th>
-                <th class="p-4">Veículo</th>
-                <th class="p-4">Status</th>
-                <th class="p-4">Data Entrada</th>
-                <th class="p-4">Data Saída</th>
-                <th class="p-4">Valor Total</th>
-                <th class="p-4 text-right">Ações</th>
+                <th scope="col" class="p-4">Cliente</th>
+                <th scope="col" class="p-4">Veículo</th>
+                <th scope="col" class="p-4">Status</th>
+                <th scope="col" class="p-4">Data Entrada</th>
+                <th scope="col" class="p-4">Data Saída</th>
+                <th scope="col" class="p-4">Valor Total</th>
+                <th scope="col" class="p-4 text-right">Ações</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-            @if (Model.Itens.Any())
+            @if (Model.Itens != null && Model.Itens.Any())
             {
                 @foreach (var item in Model.Itens)
                 {
@@ -51,35 +51,35 @@
                         </td>
                         <td class="p-4">
                             <div class="relative inline-block w-40">
-                                <select onchange="atualizarStatusServico(this, @item.ID_Servico)" class="w-full border rounded-lg py-1.5 pl-3 text-xs font-bold uppercase cursor-pointer outline-none transition-all shadow-sm @statusBadgeColor">
+                                <select onchange="atualizarStatusServico(this, @item.ID_Servico)" aria-label="Atualizar status da ordem de serviço #@item.ID_Servico" class="w-full border rounded-lg py-1.5 pl-3 text-xs font-bold uppercase cursor-pointer outline-none transition-all shadow-sm @statusBadgeColor">
                                     <option value="4" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Orcamento ? "selected" : null)">Orçamento</option>
                                     <option value="0" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.NaFila ? "selected" : null)">Na Fila</option>
                                     <option value="1" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.EmAndamento ? "selected" : null)">Em Manutenção</option>
                                     <option value="2" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Concluido ? "selected" : null)">Finalizado</option>
                                     <option value="3" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Cancelado ? "selected" : null)">Cancelado</option>
                                 </select>
-                                <svg class="hidden animate-spin h-3.5 w-3.5 text-primary status-spinner absolute right-7 top-1/2 -translate-y-1/2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <svg class="hidden animate-spin h-3.5 w-3.5 text-primary status-spinner absolute right-7 top-1/2 -translate-y-1/2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             </div>
                         </td>
-                        <td class="p-4 text-slate-500 dark:text-slate-400">@item.Dt_Entrada.ToString("dd/MM/yyyy")</td>
-                        <td class="p-4 text-slate-500 dark:text-slate-400">@(item.Dt_Saida.HasValue ? item.Dt_Saida.Value.ToString("dd/MM/yyyy") : "—")</td>
-                        <td class="p-4 text-slate-800 dark:text-slate-100 font-semibold">@item.ValorTotal.ToString("C2")</td>
+                        <td class="p-4 text-slate-500 dark:text-slate-400 tabular-nums">@item.Dt_Entrada.ToString("dd/MM/yyyy")</td>
+                        <td class="p-4 text-slate-500 dark:text-slate-400 tabular-nums">@(item.Dt_Saida.HasValue ? item.Dt_Saida.Value.ToString("dd/MM/yyyy") : "—")</td>
+                        <td class="p-4 text-slate-800 dark:text-slate-100 font-semibold tabular-nums">@item.ValorTotal.ToString("C2")</td>
                         <td class="p-4 text-right">
                             <div class="inline-flex gap-1">
-                                <a href="/Servicos/Visualizar?id=@item.ID_Servico" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" title="Visualizar Detalhes">
-                                    <span class="material-symbols-outlined text-base">visibility</span>
+                                <a href="/Servicos/Visualizar?id=@item.ID_Servico" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Visualizar ordem de serviço #@item.ID_Servico" title="Visualizar Detalhes">
+                                    <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
                                 </a>
-                                <a href="/Servicos/GerarPdf?id=@item.ID_Servico" target="_blank" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" title="Imprimir / PDF">
-                                    <span class="material-symbols-outlined text-base">print</span>
+                                <a href="/Servicos/GerarPdf?id=@item.ID_Servico" target="_blank" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Imprimir ou gerar PDF da ordem de serviço #@item.ID_Servico" title="Imprimir / PDF">
+                                    <span class="material-symbols-outlined text-base" aria-hidden="true">print</span>
                                 </a>
-                                <a href="/Servicos/EditarServico?id=@item.ID_Servico" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" title="Editar">
-                                    <span class="material-symbols-outlined text-base">edit</span>
+                                <a href="/Servicos/EditarServico?id=@item.ID_Servico" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Editar ordem de serviço #@item.ID_Servico" title="Editar">
+                                    <span class="material-symbols-outlined text-base" aria-hidden="true">edit</span>
                                 </a>
-                                <button onclick="ExcluirServicoId(@item.ID_Servico)" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-rose-500 transition-colors inline-flex items-center justify-center cursor-pointer" type="button" title="Excluir">
-                                    <span class="material-symbols-outlined text-base">delete</span>
+                                <button onclick="ExcluirServicoId(@item.ID_Servico, '@item.ID_Servico.ToString("D5")')" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-rose-500 transition-colors inline-flex items-center justify-center cursor-pointer" type="button" aria-label="Excluir ordem de serviço #@item.ID_Servico" title="Excluir">
+                                    <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
                                 </button>
                             </div>
                         </td>
@@ -89,7 +89,7 @@
             else
             {
                 <tr>
-                    <td colspan="7" class="text-center p-8 text-slate-500 dark:text-slate-400">
+                    <td colspan="7" class="text-center p-8 text-slate-500 dark:text-slate-400 italic">
                         Nenhum serviço encontrado.
                     </td>
                 </tr>
@@ -98,8 +98,8 @@
     </table>
     <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/20 border-t border-slate-200 dark:border-slate-800">
         <div class="flex items-center gap-2">
-            <span class="text-sm text-slate-500 dark:text-slate-400">Linhas por página:</span>
-            <select class="bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm rounded-lg focus:ring-2 focus:ring-primary block py-1.5 px-3 cursor-pointer outline-none font-medium">
+            <label for="linhasPorPaginaServicos" class="text-sm text-slate-500 dark:text-slate-400">Linhas por página:</label>
+            <select id="linhasPorPaginaServicos" aria-label="Linhas por página" class="bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm rounded-lg focus:ring-2 focus:ring-primary block py-1.5 px-3 cursor-pointer outline-none font-medium">
                 <option selected="">10</option>
                 <option>20</option>
                 <option>50</option>
@@ -107,27 +107,15 @@
             </select>
         </div>
         <div class="flex items-center gap-6 text-sm text-slate-500 dark:text-slate-400">
-            <span>Página @Model.PaginaAtual de @Model.TotalPaginas</span>
+            <span class="tabular-nums">Página @Model.PaginaAtual de @Model.TotalPaginas</span>
             <div class="flex items-center gap-1">
-                <button onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
-                    <span class="material-symbols-outlined text-lg">chevron_left</span>
+                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") aria-label="Página anterior" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_left</span>
                 </button>
-                <button onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
-                    <span class="material-symbols-outlined text-lg">chevron_right</span>
+                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") aria-label="Próxima página" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_right</span>
                 </button>
             </div>
         </div>
     </div>
 </div>
-
-<script>
-    function VisualizarServicoId(id) {
-        if (!id) return;
-        window.location.href = `/Servicos/Visualizar?id=${encodeURIComponent(id)}`;
-    }
-
-    function EditarServicoId(id) {
-        if (!id) return;
-        window.location.href = `/Servicos/EditarServico?id=${encodeURIComponent(id)}`;
-    }
-</script>

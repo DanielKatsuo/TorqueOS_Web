@@ -1,19 +1,19 @@
 <!-- Modal de Entrada / Ajuste Rápido de Estoque -->
-<div id="modalMovimentacao" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
+<div id="modalMovimentacao" role="dialog" aria-modal="true" aria-labelledby="modalMovTitulo" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden my-8 transform transition-all">
         <!-- Header -->
         <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-500 flex items-center justify-center">
-                    <span class="material-symbols-outlined text-xl">swap_vert</span>
+                    <span class="material-symbols-outlined text-xl" aria-hidden="true">swap_vert</span>
                 </div>
                 <div>
-                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Movimentar Estoque</h3>
+                    <h3 id="modalMovTitulo" class="text-base font-bold text-slate-900 dark:text-white">Movimentar Estoque</h3>
                     <p id="modalMovPecaNome" class="text-xs text-slate-500 dark:text-slate-400 font-medium">Peça Selecionada</p>
                 </div>
             </div>
-            <button onclick="fecharModalMovimentacao()" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                <span class="material-symbols-outlined text-lg">close</span>
+            <button onclick="fecharModalMovimentacao()" type="button" aria-label="Fechar modal de movimentação" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
             </button>
         </div>
 
@@ -27,7 +27,7 @@
                 <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="mov_tipo">
                     Tipo de Operação *
                 </label>
-                <select id="mov_tipo" name="Tipo" onchange="aoMudarTipoMovimentacao()"
+                <select id="mov_tipo" name="Tipo" onchange="aoMudarTipoMovimentacao()" aria-label="Tipo de Operação"
                         class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold focus:ring-2 focus:ring-primary focus:outline-none">
                     <option value="1">➕ Entrada / Compra (Adiciona ao saldo)</option>
                     <option value="2">➖ Saída Avulsa (Subtrai do saldo)</option>
@@ -41,8 +41,8 @@
                     Quantidade a Adicionar *
                 </label>
                 <div class="relative">
-                    <input type="number" id="mov_qtd" name="Quantidade" step="0.01" min="0.01" required placeholder="0.00"
-                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                    <input type="number" id="mov_qtd" name="Quantidade" step="0.01" min="0.01" required placeholder="0.00" inputmode="decimal"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium tabular-nums focus:ring-2 focus:ring-primary focus:outline-none" />
                     <span id="mov_unidade_badge" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">UN</span>
                 </div>
             </div>
@@ -52,8 +52,8 @@
                 <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="mov_custo">
                     Atualizar Preço de Custo (R$)
                 </label>
-                <input type="text" id="mov_custo" name="NovoPrecoCusto" placeholder="R$ 0,00 (Opcional)" autocomplete="off"
-                       class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                <input type="text" id="mov_custo" name="NovoPrecoCusto" placeholder="R$ 0,00 (Opcional)" autocomplete="off" inputmode="decimal"
+                       class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium tabular-nums focus:ring-2 focus:ring-primary focus:outline-none" />
             </div>
 
             <!-- Motivo / Observação -->
@@ -71,7 +71,7 @@
                     Cancelar
                 </button>
                 <button type="submit" id="btnSalvarMov" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-2 shadow-lg shadow-emerald-600/20">
-                    <span class="material-symbols-outlined text-base">check</span>
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">check</span>
                     <span>Confirmar Movimentação</span>
                 </button>
             </div>

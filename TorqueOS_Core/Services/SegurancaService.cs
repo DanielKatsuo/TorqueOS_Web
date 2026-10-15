@@ -26,26 +26,40 @@ namespace TorqueOS_Services.Services
 
                 if (usuario == null)
                 {
-                    await _usuarioRepo.RegistrarLogAcessoAsync(
-                        null, 
-                        dto.Email, 
-                        false, 
-                        "Usuário não encontrado.", 
-                        ipAddress, 
-                        userAgent);
+                    try
+                    {
+                        await _usuarioRepo.RegistrarLogAcessoAsync(
+                            null, 
+                            dto.Email, 
+                            false, 
+                            "Usuário não encontrado.", 
+                            ipAddress, 
+                            userAgent);
+                    }
+                    catch
+                    {
+                        // Falha de auditoria não deve impedir resposta
+                    }
 
                     return (false, "E-mail ou senha inválidos.", null);
                 }
 
                 if (!usuario.Ativo)
                 {
-                    await _usuarioRepo.RegistrarLogAcessoAsync(
-                        usuario.ID_Usuario, 
-                        dto.Email, 
-                        false, 
-                        "Usuário inativo.", 
-                        ipAddress, 
-                        userAgent);
+                    try
+                    {
+                        await _usuarioRepo.RegistrarLogAcessoAsync(
+                            usuario.ID_Usuario, 
+                            dto.Email, 
+                            false, 
+                            "Usuário inativo.", 
+                            ipAddress, 
+                            userAgent);
+                    }
+                    catch
+                    {
+                        // Falha de auditoria não deve impedir resposta
+                    }
 
                     return (false, "Este usuário está inativo no sistema. Contate o administrador.", null);
                 }
@@ -54,13 +68,20 @@ namespace TorqueOS_Services.Services
                 if (usuario.BloqueioAte.HasValue && usuario.BloqueioAte.Value > DateTime.UtcNow)
                 {
                     var tempoRestante = Math.Ceiling((usuario.BloqueioAte.Value - DateTime.UtcNow).TotalMinutes);
-                    await _usuarioRepo.RegistrarLogAcessoAsync(
-                        usuario.ID_Usuario, 
-                        dto.Email, 
-                        false, 
-                        $"Conta bloqueada temporariamente ({tempoRestante} min restantes).", 
-                        ipAddress, 
-                        userAgent);
+                    try
+                    {
+                        await _usuarioRepo.RegistrarLogAcessoAsync(
+                            usuario.ID_Usuario, 
+                            dto.Email, 
+                            false, 
+                            $"Conta bloqueada temporariamente ({tempoRestante} min restantes).", 
+                            ipAddress, 
+                            userAgent);
+                    }
+                    catch
+                    {
+                        // Falha de auditoria não deve impedir resposta
+                    }
 
                     return (false, $"Conta bloqueada por excesso de tentativas. Tente novamente em {tempoRestante} minuto(s).", null);
                 }
@@ -70,14 +91,21 @@ namespace TorqueOS_Services.Services
 
                 if (!senhaCorreta)
                 {
-                    await _usuarioRepo.RegistrarTentativaFalhaAsync(usuario.ID_Usuario);
-                    await _usuarioRepo.RegistrarLogAcessoAsync(
-                        usuario.ID_Usuario, 
-                        dto.Email, 
-                        false, 
-                        "Senha incorreta.", 
-                        ipAddress, 
-                        userAgent);
+                    try
+                    {
+                        await _usuarioRepo.RegistrarTentativaFalhaAsync(usuario.ID_Usuario);
+                        await _usuarioRepo.RegistrarLogAcessoAsync(
+                            usuario.ID_Usuario, 
+                            dto.Email, 
+                            false, 
+                            "Senha incorreta.", 
+                            ipAddress, 
+                            userAgent);
+                    }
+                    catch
+                    {
+                        // Falha ao persistir métricas de auditoria não deve vazar erro interno ao usuário
+                    }
 
                     return (false, "E-mail ou senha inválidos.", null);
                 }

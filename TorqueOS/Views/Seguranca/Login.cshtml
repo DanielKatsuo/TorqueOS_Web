@@ -7,12 +7,15 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1120" />
     <title>TorqueOS - Login</title>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/torqueos.css" asp-append-version="true" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
     <script>
         tailwind.config = {
@@ -57,16 +60,16 @@
 
                 @if (TempData["Sucesso"] != null)
                 {
-                    <div class="mb-5 p-3.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs flex items-center gap-2.5">
-                        <span class="material-icons-outlined text-emerald-400 text-lg">check_circle</span>
+                    <div role="status" aria-live="polite" class="mb-5 p-3.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs flex items-center gap-2.5">
+                        <span class="material-icons-outlined text-emerald-400 text-lg" aria-hidden="true">check_circle</span>
                         <span>@TempData["Sucesso"]</span>
                     </div>
                 }
 
                 @if (!ViewData.ModelState.IsValid)
                 {
-                    <div class="mb-5 p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl text-xs flex items-start gap-2.5">
-                        <span class="material-icons-outlined text-rose-400 text-lg mt-0.5">error_outline</span>
+                    <div role="alert" aria-live="assertive" class="mb-5 p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl text-xs flex items-start gap-2.5">
+                        <span class="material-icons-outlined text-rose-400 text-lg mt-0.5" aria-hidden="true">error_outline</span>
                         <div class="flex-1">
                             <div asp-validation-summary="All" class="space-y-1"></div>
                         </div>
@@ -79,10 +82,10 @@
                     <div>
                         <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="Email">E-mail</label>
                         <div class="relative">
-                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
                                 alternate_email
                             </span>
-                            <input asp-for="Email" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="seuemail@exemplo.com" type="email" required autocomplete="username" />
+                            <input asp-for="Email" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="seuemail@exemplo.com" type="email" required autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="none" />
                         </div>
                         <span asp-validation-for="Email" class="text-rose-400 text-xs mt-1 block"></span>
                     </div>
@@ -95,7 +98,7 @@
                             </a>
                         </div>
                         <div class="relative">
-                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
                                 lock
                             </span>
                             <input asp-for="Senha" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="••••••••••" type="password" required autocomplete="current-password" />
@@ -118,7 +121,7 @@
             
             <div class="text-center mt-6">
                 <p class="text-xs text-slate-500 flex items-center justify-center gap-1.5">
-                    <span class="material-icons-outlined text-sm text-emerald-500">verified_user</span>
+                    <span class="material-icons-outlined text-sm text-emerald-500" aria-hidden="true">verified_user</span>
                     Autenticação com proteção criptográfica ponta a ponta.
                 </p>
             </div>

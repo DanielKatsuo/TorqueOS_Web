@@ -16,31 +16,41 @@
 <div class="bg-white/30 dark:bg-slate-900/40 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
     <table class="w-full text-left">
         <thead class="bg-slate-100 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
-
             <tr>
-                <th class="p-4 font-semibold text-slate-600 dark:text-slate-300">Nome</th>
-                <th class="p-4 font-semibold text-slate-600 dark:text-slate-300">Contato</th>
-                <th class="p-4 font-semibold text-slate-600 dark:text-slate-300 text-right">Ações</th>
+                <th scope="col" class="p-4 font-semibold text-slate-600 dark:text-slate-300">Nome</th>
+                <th scope="col" class="p-4 font-semibold text-slate-600 dark:text-slate-300">Contato</th>
+                <th scope="col" class="p-4 font-semibold text-slate-600 dark:text-slate-300 text-right">Ações</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-            @foreach (var item in Model.Itens)
+            @if (Model.Itens != null && Model.Itens.Any())
             {
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                    <td class="p-4 text-slate-800 dark:text-slate-100">@item.NomeCliente</td>
-                    <td class="p-4 text-slate-500 dark:text-slate-400">@FormatPhone(item.Telefone)</td>
-                    <td class="p-4 text-right">
-                        <div class="inline-flex gap-2">
-                            <button onclick="VisualizarClienteId(@item.IdCliente)" class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary dark:hover:text-primary transition-colors">
-                                <span class="material-symbols-outlined text-base">visibility</span>
-                            </button>
-                            <button onclick="EditarClienteId(@item.IdCliente)" class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary dark:hover:text-primary transition-colors">
-                                <span class="material-symbols-outlined text-base">edit</span>
-                            </button>
-                            <button onclick="ExcluirClienteId(@item.IdCliente)" class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:text-rose-500 dark:hover:text-rose-500 transition-colors">
-                                <span class="material-symbols-outlined text-base">delete</span>
-                            </button>
-                        </div>
+                @foreach (var item in Model.Itens)
+                {
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                        <td class="p-4 text-slate-800 dark:text-slate-100 font-medium">@item.NomeCliente</td>
+                        <td class="p-4 text-slate-500 dark:text-slate-400 tabular-nums">@FormatPhone(item.Telefone)</td>
+                        <td class="p-4 text-right">
+                            <div class="inline-flex gap-2">
+                                <a href="/Clientes/Visualizar?id=@item.IdCliente" class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary dark:hover:text-primary transition-colors inline-flex items-center" aria-label="Visualizar dados de @item.NomeCliente" title="Visualizar dados de @item.NomeCliente">
+                                    <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
+                                </a>
+                                <a href="/Clientes/EditarCliente?id=@item.IdCliente" class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary dark:hover:text-primary transition-colors inline-flex items-center" aria-label="Editar cliente @item.NomeCliente" title="Editar cliente @item.NomeCliente">
+                                    <span class="material-symbols-outlined text-base" aria-hidden="true">edit</span>
+                                </a>
+                                <button type="button" onclick="ExcluirClienteId(@item.IdCliente, '@item.NomeCliente.Replace("'", "\\'")')" class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:text-rose-500 dark:hover:text-rose-500 transition-colors inline-flex items-center" aria-label="Excluir cliente @item.NomeCliente" title="Excluir cliente @item.NomeCliente">
+                                    <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="3" class="p-8 text-center text-slate-400 italic">
+                        Nenhum cliente cadastrado ou encontrado.
                     </td>
                 </tr>
             }
@@ -48,8 +58,8 @@
     </table>
     <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/20 border-t border-slate-200 dark:border-slate-800">
         <div class="flex items-center gap-2">
-            <span class="text-sm text-slate-500 dark:text-slate-400">Linhas por página:</span>
-            <select class="bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm rounded-lg focus:ring-2 focus:ring-primary block py-1.5 px-3 cursor-pointer outline-none font-medium">
+            <label for="linhasPorPaginaClientes" class="text-sm text-slate-500 dark:text-slate-400">Linhas por página:</label>
+            <select id="linhasPorPaginaClientes" aria-label="Linhas por página" class="bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm rounded-lg focus:ring-2 focus:ring-primary block py-1.5 px-3 cursor-pointer outline-none font-medium">
                 <option selected="">10</option>
                 <option>20</option>
                 <option>50</option>
@@ -57,29 +67,20 @@
             </select>
         </div>
         <div class="flex items-center gap-6 text-sm text-slate-500 dark:text-slate-400">
-            <span>Página @Model.PaginaAtual de @Model.TotalPaginas</span>
+            <span class="tabular-nums">Página @Model.PaginaAtual de @Model.TotalPaginas</span>
             <div class="flex items-center gap-1">
-                <button onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
-                    <span class="material-symbols-outlined text-lg">chevron_left</span>
+                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") aria-label="Página anterior" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_left</span>
                 </button>
-                <button onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
-                    <span class="material-symbols-outlined text-lg">chevron_right</span>
+                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") aria-label="Próxima página" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_right</span>
                 </button>
             </div>
         </div>
     </div>
 </div>
 <script>
-    function VisualizarClienteId(id) {
-        if (id === null || id === undefined || id === '') {
-            notificacaoErro("ID inválido!");
-            return;
-        }
-        const url = `/Clientes/Visualizar?id=${encodeURIComponent(id)}`;
-        window.location.assign(url);
-    }
-
-    async function ExcluirClienteId(id) {
+    async function ExcluirClienteId(id, nome) {
         if (!id) return;
 
         try {
@@ -98,7 +99,7 @@
 
                 abrirModalExclusao(
                     "Confirmar Exclusão de Cliente",
-                    "Tem certeza que deseja excluir permanentemente este cliente? Esta ação não pode ser desfeita.",
+                    `Tem certeza que deseja excluir permanentemente o cliente "${nome || ''}"? Esta ação não pode ser desfeita.`,
                     [],
                     async () => {
                         return new Promise(async (resolve, reject) => {

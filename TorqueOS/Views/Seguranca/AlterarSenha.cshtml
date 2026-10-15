@@ -8,7 +8,7 @@
     <div class="bg-white dark:bg-slate-900/50 backdrop-blur-sm border border-slate-200/50 dark:border-slate-800/80 rounded-2xl p-6 sm:p-8 shadow-xl shadow-slate-900/5">
         <div class="flex items-center gap-4 pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
             <div class="w-12 h-12 rounded-xl bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center">
-                <span class="material-icons-outlined text-2xl">key</span>
+                <span class="material-icons-outlined text-2xl" aria-hidden="true">key</span>
             </div>
             <div>
                 <h3 class="text-xl font-bold text-slate-900 dark:text-white">Alterar Minha Senha</h3>
@@ -18,16 +18,16 @@
 
         @if (ViewBag.MensagemSucesso != null)
         {
-            <div class="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 rounded-xl text-sm flex items-center gap-3">
-                <span class="material-icons-outlined text-emerald-500 text-xl">check_circle</span>
+            <div role="status" aria-live="polite" class="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 rounded-xl text-sm flex items-center gap-3">
+                <span class="material-icons-outlined text-emerald-500 text-xl" aria-hidden="true">check_circle</span>
                 <span>@ViewBag.MensagemSucesso</span>
             </div>
         }
 
         @if (!ViewData.ModelState.IsValid)
         {
-            <div class="mb-6 p-4 bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 rounded-xl text-sm flex items-start gap-3">
-                <span class="material-icons-outlined text-rose-500 text-xl mt-0.5">error_outline</span>
+            <div role="alert" aria-live="assertive" class="mb-6 p-4 bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 rounded-xl text-sm flex items-start gap-3">
+                <span class="material-icons-outlined text-rose-500 text-xl mt-0.5" aria-hidden="true">error_outline</span>
                 <div class="flex-1">
                     <div asp-validation-summary="All" class="space-y-1"></div>
                 </div>
@@ -40,7 +40,7 @@
             <div>
                 <label class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 block" asp-for="SenhaAtual">Senha Atual</label>
                 <div class="relative">
-                    <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                    <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
                         lock_clock
                     </span>
                     <input asp-for="SenhaAtual" class="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="Digite sua senha atual" type="password" required autocomplete="current-password" />
@@ -51,7 +51,7 @@
             <div>
                 <label class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 block" asp-for="NovaSenha">Nova Senha</label>
                 <div class="relative">
-                    <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                    <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
                         lock
                     </span>
                     <input asp-for="NovaSenha" class="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="Digite sua nova senha" type="password" required autocomplete="new-password" />
@@ -62,7 +62,7 @@
             <div>
                 <label class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 block" asp-for="ConfirmarNovaSenha">Confirmar Nova Senha</label>
                 <div class="relative">
-                    <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+                    <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
                         lock_reset
                     </span>
                     <input asp-for="ConfirmarNovaSenha" class="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="Repita a nova senha" type="password" required autocomplete="new-password" />
@@ -72,7 +72,7 @@
 
             <div class="p-4 bg-slate-100 dark:bg-slate-800/40 rounded-xl border border-slate-200/60 dark:border-slate-700/50">
                 <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-1.5">
-                    <span class="material-icons-outlined text-sm text-primary">info</span>
+                    <span class="material-icons-outlined text-sm text-primary" aria-hidden="true">info</span>
                     Requisitos de Segurança da Senha:
                 </p>
                 <ul class="text-xs text-slate-500 dark:text-slate-400 space-y-1 pl-5 list-disc">

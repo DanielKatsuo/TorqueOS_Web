@@ -6,14 +6,14 @@
     <table class="w-full text-left border-collapse">
         <thead>
             <tr class="border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase text-slate-500 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-800/30">
-                <th class="p-4">SKU / Código</th>
-                <th class="p-4">Nome da Peça</th>
-                <th class="p-4">Categoria</th>
-                <th class="p-4 text-center">Qtd Atual</th>
-                <th class="p-4 text-center">Qtd Mínima</th>
-                <th class="p-4 text-right">Preço Venda</th>
-                <th class="p-4 text-center">Status</th>
-                <th class="p-4 text-center">Ações</th>
+                <th scope="col" class="p-4">SKU / Código</th>
+                <th scope="col" class="p-4">Nome da Peça</th>
+                <th scope="col" class="p-4">Categoria</th>
+                <th scope="col" class="p-4 text-center">Qtd Atual</th>
+                <th scope="col" class="p-4 text-center">Qtd Mínima</th>
+                <th scope="col" class="p-4 text-right">Preço Venda</th>
+                <th scope="col" class="p-4 text-center">Status</th>
+                <th scope="col" class="p-4 text-center">Ações</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
@@ -22,12 +22,14 @@
                 @foreach (var peca in Model.Itens)
                 {
                     <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                        <td class="p-4 font-mono font-medium text-slate-700 dark:text-slate-300">
+                        <td class="p-4 font-mono font-medium text-slate-700 dark:text-slate-300 tabular-nums">
                             @peca.CodigoSKU
                         </td>
                         <td class="p-4">
                             <div class="font-semibold text-slate-900 dark:text-white">@peca.Nome</div>
-                            <div class="text-xs text-slate-400">Custo: @peca.PrecoCusto.ToString("C2") (Margem: @peca.MargemLucroReais.ToString("C2"))</div>
+                            <div class="text-xs text-slate-400">
+                                Custo: <span class="tabular-nums">@peca.PrecoCusto.ToString("C2")</span> (Margem: <span class="tabular-nums">@peca.MargemLucroReais.ToString("C2")</span>)
+                            </div>
                         </td>
                         <td class="p-4">
                             <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
@@ -35,35 +37,35 @@
                             </span>
                         </td>
                         <td class="p-4 text-center font-bold">
-                            <span class="@(peca.EstaZerado ? "text-rose-600 dark:text-rose-400" : (peca.EstaAbaixoDoMinimo ? "text-amber-500" : "text-slate-900 dark:text-white"))">
+                            <span class="tabular-nums @(peca.EstaZerado ? "text-rose-600 dark:text-rose-400" : (peca.EstaAbaixoDoMinimo ? "text-amber-500" : "text-slate-900 dark:text-white"))">
                                 @peca.QuantidadeAtual.ToString("N2") @peca.UnidadeMedida
                             </span>
                         </td>
-                        <td class="p-4 text-center text-slate-500 dark:text-slate-400">
+                        <td class="p-4 text-center text-slate-500 dark:text-slate-400 tabular-nums">
                             @peca.QuantidadeMinima.ToString("N2") @peca.UnidadeMedida
                         </td>
-                        <td class="p-4 text-right font-bold text-slate-900 dark:text-white">
+                        <td class="p-4 text-right font-bold text-slate-900 dark:text-white tabular-nums">
                             @peca.PrecoVenda.ToString("C2")
                         </td>
                         <td class="p-4 text-center">
                             @if (peca.EstaZerado)
                             {
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" aria-hidden="true"></span>
                                     Zerado
                                 </span>
                             }
                             else if (peca.EstaAbaixoDoMinimo)
                             {
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>
                                     Estoque Baixo
                                 </span>
                             }
                             else
                             {
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
                                     Normal
                                 </span>
                             }
@@ -71,20 +73,20 @@
                         <td class="p-4 text-center">
                             <div class="flex items-center justify-center gap-1">
                                 <!-- Botão Entrada Rápida -->
-                                <button onclick="abrirModalMovimentacaoRapida(@peca.ID_Peca, '@peca.Nome', '@peca.UnidadeMedida', @peca.PrecoCusto.ToString(System.Globalization.CultureInfo.InvariantCulture))" title="Entrada / Ajuste Rápido" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-500/10 transition-colors">
-                                    <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
+                                <button onclick="abrirModalMovimentacaoRapida(@peca.ID_Peca, '@peca.Nome', '@peca.UnidadeMedida', @peca.PrecoCusto.ToString(System.Globalization.CultureInfo.InvariantCulture))" title="Entrada / Ajuste Rápido" aria-label="Entrada ou ajuste rápido para @peca.Nome" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-500/10 transition-colors">
+                                    <span class="material-symbols-outlined text-lg" aria-hidden="true">add_shopping_cart</span>
                                 </button>
                                 <!-- Botão Histórico -->
-                                <button onclick="abrirModalHistorico(@peca.ID_Peca, '@peca.Nome')" title="Histórico / Extrato" class="p-1.5 rounded-lg text-sky-500 hover:bg-sky-500/10 transition-colors">
-                                    <span class="material-symbols-outlined text-lg">history</span>
+                                <button onclick="abrirModalHistorico(@peca.ID_Peca, '@peca.Nome')" title="Histórico / Extrato" aria-label="Ver extrato de movimentações de @peca.Nome" class="p-1.5 rounded-lg text-sky-500 hover:bg-sky-500/10 transition-colors">
+                                    <span class="material-symbols-outlined text-lg" aria-hidden="true">history</span>
                                 </button>
                                 <!-- Botão Editar -->
-                                <button onclick="abrirModalEditar(@peca.ID_Peca)" title="Editar Peça" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
-                                    <span class="material-symbols-outlined text-lg">edit</span>
+                                <button onclick="abrirModalEditar(@peca.ID_Peca)" title="Editar Peça" aria-label="Editar dados da peça @peca.Nome" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                                    <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                                 </button>
                                 <!-- Botão Excluir -->
-                                <button onclick="confirmarExclusaoPeca(@peca.ID_Peca, '@peca.Nome')" title="Desativar Peça" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-colors">
-                                    <span class="material-symbols-outlined text-lg">delete</span>
+                                <button onclick="confirmarExclusaoPeca(@peca.ID_Peca, '@peca.Nome')" title="Desativar Peça" aria-label="Desativar peça @peca.Nome" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-colors">
+                                    <span class="material-symbols-outlined text-lg" aria-hidden="true">delete</span>
                                 </button>
                             </div>
                         </td>
@@ -107,14 +109,14 @@
 @if (Model.TotalPaginas > 1)
 {
     <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <span class="text-xs text-slate-500 dark:text-slate-400">
+        <span class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             Página @Model.PaginaAtual de @Model.TotalPaginas
         </span>
         <div class="flex items-center gap-2">
-            <button onclick="carregarTabela(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <button onclick="carregarTabela(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") aria-label="Ir para a página anterior" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                 Anterior
             </button>
-            <button onclick="carregarTabela(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <button onclick="carregarTabela(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") aria-label="Ir para a próxima página" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                 Próxima
             </button>
         </div>

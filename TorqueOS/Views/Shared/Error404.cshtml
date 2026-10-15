@@ -7,6 +7,7 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="theme-color" content="#0B1120" />
     <title>Erro - TorqueOS</title>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
@@ -14,6 +15,7 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <link rel="stylesheet" href="~/css/torqueos.css" />
     <script>
         tailwind.config = {
           darkMode: "class",
@@ -53,11 +55,11 @@
                 <partial name="_Logo" model='"h-10 w-auto text-slate-900 dark:text-white"' />
             </div>
             <div class="mb-6 inline-flex h-24 w-24 items-center justify-center rounded-full bg-slate-800/40 border border-slate-700/50">
-                <span class="material-icons-outlined text-5xl text-red-500">error_outline</span>
+                <span class="material-icons-outlined text-5xl text-rose-500" aria-hidden="true">error_outline</span>
             </div>
             <h1 class="text-4xl font-bold text-slate-100 mb-2">Página não encontrada</h1>
             <p class="text-slate-400 mb-8">A página que você está procurando não existe ou foi movida permanentemente.</p>
-            <a class="inline-block rounded-lg bg-gradient-to-br from-primary to-primary-light px-8 py-3 text-base font-semibold text-white shadow-lg shadow-primary/30 transition-transform duration-200 hover:scale-105" href="/Home">
+            <a class="inline-block rounded-xl bg-gradient-to-br from-primary to-primary-light px-8 py-3 text-base font-semibold text-white shadow-lg shadow-primary/30 transition-transform duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:ring-primary" href="/Home">
                 Voltar para o Dashboard
             </a>
         </div>

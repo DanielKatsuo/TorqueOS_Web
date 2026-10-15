@@ -1,19 +1,19 @@
 <!-- Modal de Cadastro / Edição de Peça -->
-<div id="modalCadastroPeca" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
+<div id="modalCadastroPeca" role="dialog" aria-modal="true" aria-labelledby="modalPecaTitulo" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden my-8 transform transition-all">
         <!-- Header -->
         <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center">
-                    <span class="material-symbols-outlined text-xl">inventory_2</span>
+                    <span class="material-symbols-outlined text-xl" aria-hidden="true">inventory_2</span>
                 </div>
                 <div>
                     <h3 id="modalPecaTitulo" class="text-base font-bold text-slate-900 dark:text-white">Cadastrar Nova Peça / Insumo</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400">Preencha os dados e preços da peça para o catálogo</p>
                 </div>
             </div>
-            <button onclick="fecharModalPeca()" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                <span class="material-symbols-outlined text-lg">close</span>
+            <button onclick="fecharModalPeca()" type="button" aria-label="Fechar modal de peça" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
             </button>
         </div>
 
@@ -37,7 +37,7 @@
                     <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_sku">
                         Código Fabricante / SKU *
                     </label>
-                    <input type="text" id="peca_sku" name="CodigoSKU" required placeholder="Ex: FL-012"
+                    <input type="text" id="peca_sku" name="CodigoSKU" required placeholder="Ex: FL-012" spellcheck="false" autocapitalize="characters"
                            class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium uppercase focus:ring-2 focus:ring-primary focus:outline-none" />
                 </div>
 
@@ -66,7 +66,7 @@
                     <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_unidade">
                         Unidade de Medida
                     </label>
-                    <select id="peca_unidade" name="UnidadeMedida"
+                    <select id="peca_unidade" name="UnidadeMedida" aria-label="Unidade de Medida"
                             class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none">
                         <option value="UN">Unidade (UN)</option>
                         <option value="L">Litro (L)</option>
@@ -82,8 +82,8 @@
                     <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_qtd_minima">
                         Estoque Mínimo (Alerta) *
                     </label>
-                    <input type="number" id="peca_qtd_minima" name="QuantidadeMinima" step="0.01" min="0" value="1" required
-                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                    <input type="number" id="peca_qtd_minima" name="QuantidadeMinima" step="0.01" min="0" value="1" required inputmode="decimal"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium tabular-nums focus:ring-2 focus:ring-primary focus:outline-none" />
                 </div>
 
                 <!-- Quantidade Inicial (apenas no cadastro) -->
@@ -91,8 +91,8 @@
                     <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_qtd_atual">
                         Estoque Inicial
                     </label>
-                    <input type="number" id="peca_qtd_atual" name="QuantidadeAtual" step="0.01" min="0" value="0"
-                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                    <input type="number" id="peca_qtd_atual" name="QuantidadeAtual" step="0.01" min="0" value="0" inputmode="decimal"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium tabular-nums focus:ring-2 focus:ring-primary focus:outline-none" />
                 </div>
 
                 <!-- Preço de Custo -->
@@ -100,8 +100,8 @@
                     <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_custo">
                         Preço de Custo (R$) *
                     </label>
-                    <input type="text" id="peca_custo" name="PrecoCusto" required placeholder="R$ 0,00" autocomplete="off"
-                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                    <input type="text" id="peca_custo" name="PrecoCusto" required placeholder="R$ 0,00" autocomplete="off" inputmode="decimal"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium tabular-nums focus:ring-2 focus:ring-primary focus:outline-none" />
                 </div>
 
                 <!-- Preço de Venda -->
@@ -109,8 +109,8 @@
                     <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_venda">
                         Preço de Venda (R$) *
                     </label>
-                    <input type="text" id="peca_venda" name="PrecoVenda" required placeholder="R$ 0,00" autocomplete="off"
-                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                    <input type="text" id="peca_venda" name="PrecoVenda" required placeholder="R$ 0,00" autocomplete="off" inputmode="decimal"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium tabular-nums focus:ring-2 focus:ring-primary focus:outline-none" />
                 </div>
             </div>
 
@@ -118,8 +118,8 @@
             <div class="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
                 <span class="text-slate-500 dark:text-slate-400 font-medium">Margem de Lucro Estimada:</span>
                 <div class="font-bold">
-                    <span id="margemReais" class="text-emerald-600 dark:text-emerald-400">R$ 0,00</span>
-                    <span id="margemPercentual" class="text-slate-500 dark:text-slate-400 ml-1">(0%)</span>
+                    <span id="margemReais" class="text-emerald-600 dark:text-emerald-400 tabular-nums">R$ 0,00</span>
+                    <span id="margemPercentual" class="text-slate-500 dark:text-slate-400 ml-1 tabular-nums">(0%)</span>
                 </div>
             </div>
 
@@ -129,7 +129,7 @@
                     Cancelar
                 </button>
                 <button type="submit" id="btnSalvarPeca" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-sky-500 text-white transition flex items-center gap-2 shadow-lg shadow-sky-500/20">
-                    <span class="material-symbols-outlined text-base">check</span>
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">check</span>
                     <span id="btnSalvarPecaTexto">Salvar Peça</span>
                 </button>
             </div>

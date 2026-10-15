@@ -3,6 +3,8 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="theme-color" content="#0B1120" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)" />
     <title>@ViewData["Title"] - TorqueOS</title>
     <script>
         (function() {
@@ -21,6 +23,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/torqueos.css" />
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="~/js/site.js"></script>
@@ -56,158 +59,68 @@
         .material-icons-outlined, .material-symbols-outlined {
             font-feature-settings: 'liga';
         }
-
-        /* Estilização moderna e consistente para selects padrão */
-        select {
-            font-family: 'Sora', sans-serif !important;
-            appearance: none !important;
-            -webkit-appearance: none !important;
-            -moz-appearance: none !important;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
-            background-position: right 0.75rem center !important;
-            background-repeat: no-repeat !important;
-            background-size: 1.25em 1.25em !important;
-            padding-right: 2.5rem !important;
-        }
-
-        .dark select {
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
-        }
-
-        select option {
-            background-color: #ffffff;
-            color: #0f172a;
-            font-family: 'Sora', sans-serif;
-            padding: 8px 12px;
-        }
-
-        .dark select option {
-            background-color: #0f172a;
-            color: #f8fafc;
-        }
-
-        /* Select2 Estilizado (Light & Dark Theme) */
-        .select2-container--default .select2-selection--single {
-            background-color: #f8fafc !important;
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 0.5rem !important;
-            height: 2.75rem !important;
-            display: flex !important;
-            align-items: center !important;
-        }
-        .dark .select2-container--default .select2-selection--single {
-            background-color: rgba(30, 41, 59, 0.6) !important;
-            border-color: #334155 !important;
-        }
-        .select2-container--default .select2-selection--single .select2-selection__rendered {
-            color: #1e293b !important;
-            font-family: 'Sora', sans-serif !important;
-            font-size: 0.875rem !important;
-            padding-left: 0.875rem !important;
-            line-height: normal !important;
-        }
-        .dark .select2-container--default .select2-selection--single .select2-selection__rendered {
-            color: #e2e8f0 !important;
-        }
-        .select2-container--default .select2-selection--single .select2-selection__arrow {
-            height: 2.75rem !important;
-            right: 0.75rem !important;
-        }
-        .select2-dropdown {
-            background-color: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 0.5rem !important;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1) !important;
-            font-family: 'Sora', sans-serif !important;
-            font-size: 0.875rem !important;
-            overflow: hidden !important;
-            z-index: 9999 !important;
-        }
-        .dark .select2-dropdown {
-            background-color: #1e293b !important;
-            border-color: #334155 !important;
-            color: #f8fafc !important;
-        }
-        .select2-search--dropdown .select2-search__field {
-            background-color: #f8fafc !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 0.375rem !important;
-            color: #0f172a !important;
-            padding: 0.5rem 0.75rem !important;
-            font-family: 'Sora', sans-serif !important;
-        }
-        .dark .select2-search--dropdown .select2-search__field {
-            background-color: #0f172a !important;
-            border-color: #334155 !important;
-            color: #f8fafc !important;
-        }
-        .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
-            background-color: #0ea5e9 !important;
-            color: #ffffff !important;
-        }
-        .select2-container--default .select2-results__option--selected {
-            background-color: rgba(14, 165, 233, 0.15) !important;
-            color: #0ea5e9 !important;
-        }
-        .select2-container--default .select2-results__option {
-            padding: 8px 12px !important;
-        }
     </style>
     @functions {
-        public string GetMenuClass(string controllerName)
+        public bool IsMenuActive(string controllerName)
         {
             var path = Context.Request.Path.Value?.ToLower() ?? "";
+            if (controllerName.Equals("Home", StringComparison.OrdinalIgnoreCase) && (path == "/" || path == "/home" || path == "/home/index"))
+                return true;
+            return path.StartsWith("/" + controllerName.ToLower());
+        }
+
+        public string GetMenuClass(string controllerName)
+        {
             const string activeClass = "bg-primary/10 dark:bg-primary/20 text-primary font-semibold";
             const string inactiveClass = "hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors";
-
-            if (controllerName == "Home" && (path == "/" || path == "/home" || path == "/home/index"))
-                return activeClass;
-
-            return path.StartsWith("/" + controllerName.ToLower()) ? activeClass : inactiveClass;
+            return IsMenuActive(controllerName) ? activeClass : inactiveClass;
         }
     }
 </head>
 <body class="font-display bg-background-light dark:bg-background-dark dark:bg-pattern text-slate-800 dark:text-slate-200">
+    <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[999] focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded-lg focus:shadow-lg focus:font-semibold">
+        Pular para o conteúdo principal
+    </a>
     <div class="flex h-screen">
-        <aside class="w-64 flex flex-col bg-white/5 dark:bg-slate-900/30 backdrop-blur-sm border-r border-slate-200/5 dark:border-slate-800/50 p-6">
+        <aside class="w-64 flex flex-col bg-white/5 dark:bg-slate-900/30 backdrop-blur-sm border-r border-slate-200/5 dark:border-slate-800/50 p-6" aria-label="Navegação principal">
             <div class="flex items-center gap-3 mb-10">
-                <a asp-controller="Home" asp-action="Index" class="flex items-center transition-opacity hover:opacity-90">
+                <a asp-controller="Home" asp-action="Index" class="flex items-center transition-opacity hover:opacity-90" aria-label="Ir para a página inicial TorqueOS">
                     <partial name="_Logo" model='"h-8 w-auto text-slate-900 dark:text-white"' />
                 </a>
             </div>
-            <nav class="flex flex-col space-y-2">
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Home")" asp-controller="Home" asp-action="Index">
-                    <span class="material-icons-outlined">dashboard</span>
+            <nav class="flex flex-col space-y-2" aria-label="Menu do sistema">
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Home")" asp-controller="Home" asp-action="Index" aria-current="@(IsMenuActive("Home") ? "page" : null)">
+                    <span class="material-icons-outlined" aria-hidden="true">dashboard</span>
                     <span>Dashboard</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Clientes")" asp-controller="Clientes" asp-action="Index">
-                    <span class="material-icons-outlined">group</span>
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Clientes")" asp-controller="Clientes" asp-action="Index" aria-current="@(IsMenuActive("Clientes") ? "page" : null)">
+                    <span class="material-icons-outlined" aria-hidden="true">group</span>
                     <span>Clientes</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Veiculos")" asp-controller="Veiculos" asp-action="Index">
-                    <span class="material-icons-outlined">directions_car</span>
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Veiculos")" asp-controller="Veiculos" asp-action="Index" aria-current="@(IsMenuActive("Veiculos") ? "page" : null)">
+                    <span class="material-icons-outlined" aria-hidden="true">directions_car</span>
                     <span>Veículos</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Servicos")" asp-controller="Servicos" asp-action="Index">
-                    <span class="material-icons-outlined">miscellaneous_services</span>
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Servicos")" asp-controller="Servicos" asp-action="Index" aria-current="@(IsMenuActive("Servicos") ? "page" : null)">
+                    <span class="material-icons-outlined" aria-hidden="true">miscellaneous_services</span>
                     <span>Serviços</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Financeiro")" asp-controller="Financeiro" asp-action="Index">
-                    <span class="material-icons-outlined">payments</span>
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Financeiro")" asp-controller="Financeiro" asp-action="Index" aria-current="@(IsMenuActive("Financeiro") ? "page" : null)">
+                    <span class="material-icons-outlined" aria-hidden="true">payments</span>
                     <span>Financeiro</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Estoque")" asp-controller="Estoque" asp-action="Index">
-                    <span class="material-icons-outlined">inventory_2</span>
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Estoque")" asp-controller="Estoque" asp-action="Index" aria-current="@(IsMenuActive("Estoque") ? "page" : null)">
+                    <span class="material-icons-outlined" aria-hidden="true">inventory_2</span>
                     <span>Estoque</span>
                 </a>
             </nav>
             <div class="mt-auto flex flex-col space-y-2 border-t border-slate-200/10 dark:border-slate-800/50 pt-4">
                 <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors" asp-controller="Seguranca" asp-action="AlterarSenha">
-                    <span class="material-icons-outlined">lock</span>
+                    <span class="material-icons-outlined" aria-hidden="true">lock</span>
                     <span>Alterar Senha</span>
                 </a>
                 <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-rose-500/10 text-rose-500 transition-colors" asp-controller="Seguranca" asp-action="Logout">
-                    <span class="material-icons-outlined">logout</span>
+                    <span class="material-icons-outlined" aria-hidden="true">logout</span>
                     <span>Sair</span>
                 </a>
             </div>
@@ -219,13 +132,13 @@
                     <p class="text-xs text-slate-500 dark:text-slate-400">@ViewData["Subtitle"]</p>
                 </div>
                 <div class="flex items-center gap-4">
-                    <button class="p-2 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors" id="theme-toggle">
-                        <span class="material-icons-outlined hidden dark:block">light_mode</span>
-                        <span class="material-icons-outlined block dark:hidden">dark_mode</span>
+                    <button type="button" class="p-2 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors" id="theme-toggle" aria-label="Alternar tema de cor">
+                        <span class="material-icons-outlined hidden dark:block" aria-hidden="true">light_mode</span>
+                        <span class="material-icons-outlined block dark:hidden" aria-hidden="true">dark_mode</span>
                     </button>
-                    <div class="w-px h-6 bg-slate-200/20 dark:bg-slate-800/50"></div>
+                    <div class="w-px h-6 bg-slate-200/20 dark:bg-slate-800/50" aria-hidden="true"></div>
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm">
+                        <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm" aria-hidden="true">
                             @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
                         </div>
                         <div class="hidden md:block text-left">
@@ -235,23 +148,11 @@
                     </div>
                 </div>
             </header>
-            <main class="flex-1 overflow-y-auto p-8">
+            <main id="conteudo" tabindex="-1" class="flex-1 overflow-y-auto p-8 outline-none">
                 @RenderBody()
             </main>
         </div>
     </div>
-    <script>
-        const themeToggleBtn = document.getElementById('theme-toggle');
-        themeToggleBtn.addEventListener('click', function() {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('torqueos-theme', 'light');
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('torqueos-theme', 'dark');
-            }
-        });
-    </script>
     <partial name="_ModalExclusao" />
     <partial name="_ModalSucesso" />
     @await RenderSectionAsync("Scripts", required: false)
