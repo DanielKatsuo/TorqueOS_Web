@@ -9,17 +9,17 @@
 <form id="formServico" method="post" action="/Servicos/Cadastrar" class="space-y-8">
     <input type="hidden" id="ItensJson" name="ItensJson" />
 
-    <div class="p-8 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
-        <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Dados do Serviço</h2>
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800">
+        <h2 class="font-display text-lg font-bold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200/80 dark:border-slate-800 pb-4">Dados do Serviço</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
             <!-- Cliente -->
             <div>
                 <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="select-cliente">Cliente</label>
                 <div class="relative">
-                    <input type="text" id="select-cliente" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options-cliente" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200" placeholder="Buscar cliente…" autocomplete="off" required />
+                    <input type="text" id="select-cliente" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options-cliente" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl pl-10 h-11 text-slate-800 dark:text-slate-200" placeholder="Buscar cliente…" autocomplete="off" required />
                     <input type="hidden" id="ID_Cliente" name="ID_Cliente" required />
                     <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">person</span>
-                    <ul id="options-cliente" role="listbox" aria-label="Lista de clientes" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
+                    <ul id="options-cliente" role="listbox" aria-label="Lista de clientes" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
                 </div>
             </div>
 
@@ -27,10 +27,10 @@
             <div>
                 <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="select-veiculo">Veículo</label>
                 <div class="relative">
-                    <input type="text" id="select-veiculo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options-veiculo" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200" placeholder="Buscar veículo do cliente…" autocomplete="off" disabled required />
+                    <input type="text" id="select-veiculo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options-veiculo" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl pl-10 h-11 text-slate-800 dark:text-slate-200" placeholder="Buscar veículo do cliente…" autocomplete="off" disabled required />
                     <input type="hidden" id="ID_Veiculo" name="ID_Veiculo" required />
                     <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">directions_car</span>
-                    <ul id="options-veiculo" role="listbox" aria-label="Lista de veículos" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
+                    <ul id="options-veiculo" role="listbox" aria-label="Lista de veículos" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
                 </div>
             </div>
 
@@ -38,7 +38,7 @@
             <div>
                 <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="Status">Status</label>
                 <div class="relative">
-                    <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-lg pl-10 pr-10 h-11 text-slate-800 dark:text-slate-200 outline-none font-medium cursor-pointer" id="Status" name="Status" required>
+                    <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl pl-10 pr-10 h-11 text-slate-800 dark:text-slate-200 outline-none font-medium cursor-pointer" id="Status" name="Status" required>
                         <option value="4">Orçamento</option>
                         <option value="0">Na Fila</option>
                         <option value="1" selected>Em Manutenção</option>
@@ -53,7 +53,7 @@
             <div>
                 <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="Dt_Entrada">Data de Entrada</label>
                 <div class="relative">
-                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200 tabular-nums" id="Dt_Entrada" name="Dt_Entrada" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl pl-10 h-11 text-slate-800 dark:text-slate-200 font-mono tabular-nums" id="Dt_Entrada" name="Dt_Entrada" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
                     <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">calendar_today</span>
                 </div>
             </div>
@@ -62,7 +62,7 @@
             <div>
                 <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="Dt_Saida">Data de Saída</label>
                 <div class="relative">
-                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200 tabular-nums" id="Dt_Saida" name="Dt_Saida" type="date" />
+                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl pl-10 h-11 text-slate-800 dark:text-slate-200 font-mono tabular-nums" id="Dt_Saida" name="Dt_Saida" type="date" />
                     <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">event_available</span>
                 </div>
             </div>
@@ -70,14 +70,14 @@
     </div>
 
     <!-- Itens do Serviço Subform -->
-    <div class="p-8 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
-        <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Itens do Serviço</h2>
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800">
+        <h2 class="font-display text-lg font-bold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200/80 dark:border-slate-800 pb-4">Itens do Serviço</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-start mb-8">
             <div class="lg:col-span-1">
                 <div class="flex items-center justify-between mb-2 h-5">
                     <label class="block text-sm font-semibold text-slate-600 dark:text-slate-300" for="item_tipo">Tipo</label>
                 </div>
-                <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-lg px-4 h-11 text-slate-800 dark:text-slate-200 outline-none font-medium cursor-pointer" id="item_tipo" onchange="aoMudarTipoItem()">
+                <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl px-4 h-11 text-slate-800 dark:text-slate-200 outline-none font-medium cursor-pointer" id="item_tipo" onchange="aoMudarTipoItem()">
                     <option value="Peça">Peça</option>
                     <option value="Mão de Obra">Mão de Obra</option>
                 </select>
@@ -85,27 +85,27 @@
             <div class="lg:col-span-1 relative">
                 <div class="flex items-center justify-between mb-2 h-5">
                     <label class="block text-sm font-semibold text-slate-600 dark:text-slate-300 truncate" for="item_desc">Descrição / Peça</label>
-                    <span id="badge-estoque-disp" class="hidden text-xs font-semibold tabular-nums"></span>
+                    <span id="badge-estoque-disp" class="hidden text-xs font-semibold font-mono tabular-nums"></span>
                 </div>
-                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg h-11 px-4 text-slate-800 dark:text-slate-200" id="item_desc" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options-peca" placeholder="Buscar peça ou digitar…" type="text" autocomplete="off" />
+                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl h-11 px-4 text-slate-800 dark:text-slate-200" id="item_desc" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options-peca" placeholder="Buscar peça ou digitar…" type="text" autocomplete="off" />
                 <input type="hidden" id="item_id_peca" value="" />
-                <ul id="options-peca" role="listbox" aria-label="Sugestões de peças" class="hidden absolute left-0 right-0 z-30 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl max-h-48 overflow-y-auto mt-1 text-xs"></ul>
+                <ul id="options-peca" role="listbox" aria-label="Sugestões de peças" class="hidden absolute left-0 right-0 z-30 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-48 overflow-y-auto mt-1 text-xs"></ul>
             </div>
             <div>
                 <div class="flex items-center justify-between mb-2 h-5">
                     <label class="block text-sm font-semibold text-slate-600 dark:text-slate-300" for="item_qtd">Quantidade</label>
                 </div>
-                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg h-11 px-4 text-slate-800 dark:text-slate-200 tabular-nums" id="item_qtd" placeholder="0" type="number" step="1" min="1" value="1" oninput="validarEstoqueDigitado()" />
+                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl h-11 px-4 text-slate-800 dark:text-slate-200 font-mono tabular-nums" id="item_qtd" placeholder="0" type="number" step="1" min="1" value="1" oninput="validarEstoqueDigitado()" />
             </div>
             <div>
                 <div class="flex items-center justify-between mb-2 h-5">
                     <label class="block text-sm font-semibold text-slate-600 dark:text-slate-300" for="item_valor">Valor Unitário</label>
                 </div>
-                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg h-11 px-4 text-slate-800 dark:text-slate-200 tabular-nums" id="item_valor" placeholder="R$ 0,00" type="text" inputmode="decimal" />
+                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl h-11 px-4 text-slate-800 dark:text-slate-200 font-mono tabular-nums" id="item_valor" placeholder="R$ 0,00" type="text" inputmode="decimal" />
             </div>
             <div class="flex flex-col justify-end">
                 <div class="h-5 mb-2 hidden lg:block"></div>
-                <button id="btnAddItem" class="w-full h-11 flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold rounded-lg border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer" type="button">
+                <button id="btnAddItem" class="w-full h-11 flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold rounded-xl border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer active:scale-[0.98]" type="button">
                     <span class="material-symbols-outlined text-sm" aria-hidden="true">add</span>
                     <span>Adicionar Item</span>
                 </button>
@@ -113,7 +113,7 @@
         </div>
 
         <!-- Itens Table -->
-        <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
             <table class="w-full text-left border-collapse" id="itensTable">
                 <thead>
                     <tr class="bg-slate-50 dark:bg-slate-800/50">
@@ -134,8 +134,8 @@
                 </tbody>
                 <tfoot>
                     <tr class="bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-200 dark:border-slate-800 font-semibold">
-                        <td class="p-4 text-right" colspan="4">Valor Total:</td>
-                        <td class="p-4 text-primary tabular-nums font-bold" id="totalServicoVal">R$ 0,00</td>
+                        <td class="p-4 text-right font-display" colspan="4">Valor Total:</td>
+                        <td class="p-4 text-primary font-mono text-base font-bold tabular-nums" id="totalServicoVal">R$ 0,00</td>
                         <td></td>
                     </tr>
                 </tfoot>
@@ -145,8 +145,8 @@
 
     <!-- Actions -->
     <div class="flex items-center justify-end gap-4 mt-8 pt-6">
-        <a href="/Servicos" class="px-6 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors inline-flex items-center">Cancelar</a>
-        <button id="btnSubmit" class="px-8 py-2.5 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-primary to-sky-400 hover:opacity-90 transition-opacity flex items-center gap-2" type="submit">
+        <a href="/Servicos" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors inline-flex items-center">Cancelar</a>
+        <button id="btnSubmit" class="px-8 py-2.5 rounded-xl text-sm font-semibold text-white bg-primary hover:bg-[#0052cc] shadow-md shadow-primary/20 active:scale-[0.99] transition-all flex items-center gap-2 cursor-pointer" type="submit">
             <svg id="spinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>

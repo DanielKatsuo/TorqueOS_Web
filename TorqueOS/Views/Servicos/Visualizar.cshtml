@@ -41,82 +41,88 @@
 
 <div class="space-y-8 max-w-5xl mx-auto">
     <!-- Header/Dados do Serviço -->
-    <div class="p-8 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
         <div class="flex items-center justify-between mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">
-            <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-100">Dados do Serviço</h2>
-            <span class="px-3 py-1 text-xs font-semibold rounded-md border uppercase @statusBadgeColor">
+            <h2 class="text-lg font-bold font-display tracking-tight text-slate-800 dark:text-slate-100">Dados do Serviço</h2>
+            <span class="px-3.5 py-1 text-xs font-semibold rounded-full border uppercase tracking-wider @statusBadgeColor">
                 @statusText
             </span>
         </div>
         
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
             <div>
-                <p class="text-sm font-semibold mb-1 text-slate-500 dark:text-slate-400">Cliente</p>
-                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 px-4 py-3 rounded-lg border border-slate-100 dark:border-slate-800/50">
+                <p class="text-xs font-semibold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400">Cliente</p>
+                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/40 px-4 py-3 rounded-xl border border-slate-100 dark:border-slate-800">
                     <span class="material-symbols-outlined text-slate-400" aria-hidden="true">person</span>
                     <span class="font-medium text-slate-800 dark:text-slate-200">@(Model.ID_Cliente?.Nome ?? "N/A")</span>
                 </div>
             </div>
 
             <div>
-                <p class="text-sm font-semibold mb-1 text-slate-500 dark:text-slate-400">Veículo</p>
-                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 px-4 py-3 rounded-lg border border-slate-100 dark:border-slate-800/50">
-                    <span class="material-symbols-outlined text-slate-400" aria-hidden="true">directions_car</span>
-                    <span class="font-medium text-slate-800 dark:text-slate-200">
-                        @(Model.ID_Veiculo?.Marca) @(Model.ID_Veiculo?.Modelo) - <span class="font-mono">@(Model.ID_Veiculo?.Placa)</span>
-                    </span>
+                <p class="text-xs font-semibold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400">Veículo</p>
+                <div class="flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/40 px-4 py-2.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center gap-2 truncate">
+                        <span class="material-symbols-outlined text-slate-400 shrink-0" aria-hidden="true">directions_car</span>
+                        <span class="font-medium text-slate-800 dark:text-slate-200 truncate">
+                            @(Model.ID_Veiculo?.Marca) @(Model.ID_Veiculo?.Modelo)
+                        </span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.ID_Veiculo?.Placa))
+                    {
+                        <span class="placa-badge text-xs shrink-0">@Model.ID_Veiculo.Placa</span>
+                    }
                 </div>
             </div>
 
             <div>
-                <p class="text-sm font-semibold mb-1 text-slate-500 dark:text-slate-400">Status</p>
-                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 px-4 py-3 rounded-lg border border-slate-100 dark:border-slate-800/50">
+                <p class="text-xs font-semibold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400">Status</p>
+                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/40 px-4 py-3 rounded-xl border border-slate-100 dark:border-slate-800">
                     <span class="material-symbols-outlined text-primary" aria-hidden="true">info</span>
                     <span class="font-medium text-slate-800 dark:text-slate-200">@statusText</span>
                 </div>
             </div>
 
             <div>
-                <p class="text-sm font-semibold mb-1 text-slate-500 dark:text-slate-400">Data de Entrada</p>
-                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 px-4 py-3 rounded-lg border border-slate-100 dark:border-slate-800/50">
+                <p class="text-xs font-semibold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400">Data de Entrada</p>
+                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/40 px-4 py-3 rounded-xl border border-slate-100 dark:border-slate-800">
                     <span class="material-symbols-outlined text-slate-400" aria-hidden="true">calendar_today</span>
-                    <span class="font-medium text-slate-800 dark:text-slate-200 tabular-nums">@Model.Dt_Entrada.ToString("dd/MM/yyyy")</span>
+                    <span class="font-medium font-mono text-slate-800 dark:text-slate-200 tabular-nums">@Model.Dt_Entrada.ToString("dd/MM/yyyy")</span>
                 </div>
             </div>
 
             <div>
-                <p class="text-sm font-semibold mb-1 text-slate-500 dark:text-slate-400">Data de Saída</p>
-                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 px-4 py-3 rounded-lg border border-slate-100 dark:border-slate-800/50">
+                <p class="text-xs font-semibold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400">Data de Saída</p>
+                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/40 px-4 py-3 rounded-xl border border-slate-100 dark:border-slate-800">
                     <span class="material-symbols-outlined text-slate-400" aria-hidden="true">event_available</span>
-                    <span class="font-medium text-slate-800 dark:text-slate-200 tabular-nums">
+                    <span class="font-medium font-mono text-slate-800 dark:text-slate-200 tabular-nums">
                         @(Model.Dt_Saida.HasValue ? Model.Dt_Saida.Value.ToString("dd/MM/yyyy") : "—")
                     </span>
                 </div>
             </div>
             
             <div>
-                <p class="text-sm font-semibold mb-1 text-slate-500 dark:text-slate-400">Código do Pedido</p>
-                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 px-4 py-3 rounded-lg border border-slate-100 dark:border-slate-800/50">
+                <p class="text-xs font-semibold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400">Código do Pedido</p>
+                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/40 px-4 py-3 rounded-xl border border-slate-100 dark:border-slate-800">
                     <span class="material-symbols-outlined text-slate-400" aria-hidden="true">receipt</span>
-                    <span class="font-medium text-slate-800 dark:text-slate-200 font-mono tabular-nums">#@Model.Cod_Pedido</span>
+                    <span class="font-bold text-slate-800 dark:text-slate-200 font-mono tabular-nums">#@Model.Cod_Pedido</span>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Itens do Serviço -->
-    <div class="p-8 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
-        <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Itens do Serviço</h2>
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+        <h2 class="text-lg font-bold font-display tracking-tight text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Itens do Serviço</h2>
         
-        <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
-                        <th scope="col" class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Tipo</th>
-                        <th scope="col" class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Descrição</th>
-                        <th scope="col" class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Qtd</th>
-                        <th scope="col" class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">V. Unitário</th>
-                        <th scope="col" class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Total</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tipo</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Descrição</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-center">Qtd</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-right">V. Unitário</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-right">Total</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
@@ -135,17 +141,17 @@
                             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
                                 <td class="p-4 text-sm text-slate-700 dark:text-slate-300">@item.Tipo</td>
                                 <td class="p-4 text-sm text-slate-700 dark:text-slate-300 font-medium">@item.Descricao</td>
-                                <td class="p-4 text-sm text-slate-700 dark:text-slate-300 tabular-nums">@item.Quantidade</td>
-                                <td class="p-4 text-sm text-slate-700 dark:text-slate-300 tabular-nums">@((item.Valor_Unitario ?? 0).ToString("C2"))</td>
-                                <td class="p-4 text-sm font-semibold text-slate-900 dark:text-white tabular-nums">@((item.Valor_Total ?? 0).ToString("C2"))</td>
+                                <td class="p-4 text-sm text-slate-700 dark:text-slate-300 text-center font-mono tabular-nums">@item.Quantidade</td>
+                                <td class="p-4 text-sm text-slate-700 dark:text-slate-300 text-right font-mono tabular-nums">@((item.Valor_Unitario ?? 0).ToString("C2"))</td>
+                                <td class="p-4 text-sm font-semibold text-slate-900 dark:text-white text-right font-mono tabular-nums">@((item.Valor_Total ?? 0).ToString("C2"))</td>
                             </tr>
                         }
                     }
                 </tbody>
                 <tfoot>
-                    <tr class="bg-slate-50 dark:bg-slate-800/50 font-bold border-t border-slate-200 dark:border-slate-800 text-base">
-                        <td class="p-4 text-right" colspan="4">Valor Total do Serviço:</td>
-                        <td class="p-4 text-primary tabular-nums">@valorTotal.ToString("C2")</td>
+                    <tr class="bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-800 text-base">
+                        <td class="p-4 text-right font-display font-bold text-slate-700 dark:text-slate-200" colspan="4">Valor Total do Serviço:</td>
+                        <td class="p-4 text-right font-mono tabular-nums text-lg font-bold text-primary">@valorTotal.ToString("C2")</td>
                     </tr>
                 </tfoot>
             </table>
@@ -163,7 +169,7 @@
                 <span class="material-symbols-outlined text-base" aria-hidden="true">print</span>
                 <span>Imprimir / PDF</span>
             </a>
-            <a href="/Servicos/EditarServico?id=@Model.ID_Servico" class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-primary hover:bg-sky-400 transition-colors inline-flex items-center gap-2 cursor-pointer shadow-lg shadow-sky-500/20">
+            <a href="/Servicos/EditarServico?id=@Model.ID_Servico" class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-primary hover:bg-primary-hover transition-colors inline-flex items-center gap-2 cursor-pointer shadow-lg shadow-primary/20">
                 <span class="material-symbols-outlined text-base" aria-hidden="true">edit</span>
                 <span>Editar Ordem de Serviço</span>
             </a>

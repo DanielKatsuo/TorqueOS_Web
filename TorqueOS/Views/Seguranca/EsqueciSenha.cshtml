@@ -12,7 +12,7 @@
     <title>TorqueOS - Recuperar Senha</title>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/torqueos.css" asp-append-version="true" />
@@ -23,14 +23,21 @@
           theme: {
             extend: {
               colors: {
-                primary: "#0EA5E9",
+                primary: "#0066FF",
+                "primary-hover": "#0052cc",
+                secondary: "#00D2FF",
+                tertiary: "#FF8A00",
                 "background-dark": "#0B1120",
               },
               fontFamily: {
-                display: ["Sora", "sans-serif"],
+                sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                display: ['"Space Grotesk"', 'sans-serif'],
+                mono: ['"JetBrains Mono"', 'monospace'],
               },
               borderRadius: {
                 DEFAULT: "0.75rem",
+                'xl': '1rem',
+                '2xl': '1.5rem',
               },
             },
           },
@@ -43,13 +50,13 @@
         .pattern-bg {
             background-color: #0B1120;
             background-image:
-                radial-gradient(circle at top left, rgba(14, 165, 233, 0.1), transparent 40%),
-                radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.1), transparent 40%),
+                radial-gradient(circle at top left, rgba(0, 102, 255, 0.12), transparent 45%),
+                radial-gradient(circle at bottom right, rgba(0, 210, 255, 0.08), transparent 45%),
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='72' viewBox='0 0 36 72'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%231e293b' fill-opacity='0.1'%3E%3Cpath d='M2 6h12L8 18 2 6zm18 36h12l-6 12-6-12z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
         }
     </style>
 </head>
-<body class="font-display bg-background-dark text-slate-200">
+<body class="font-sans bg-background-dark text-slate-200 antialiased">
     <div class="flex items-center justify-center min-h-screen pattern-bg p-4">
         <div class="w-full max-w-md">
             <div class="bg-slate-900/60 backdrop-blur-lg border border-slate-700/50 rounded-2xl shadow-2xl shadow-primary/10 p-8">
@@ -57,7 +64,7 @@
                     <div class="mb-3">
                         <partial name="_Logo" model='"h-10 w-auto text-white"' />
                     </div>
-                    <h1 class="text-2xl font-bold text-white tracking-tight">Recuperar Senha</h1>
+                    <h1 class="text-2xl font-bold font-display text-white tracking-tight">Recuperar Senha</h1>
                     <p class="text-slate-400 mt-1 text-center text-xs">Informe seu e-mail cadastrado para redefinir o acesso.</p>
                 </div>
 
@@ -104,7 +111,7 @@
                         <span asp-validation-for="Email" class="text-rose-400 text-xs mt-1 block"></span>
                     </div>
 
-                    <button class="w-full bg-gradient-to-r from-primary to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-semibold py-3 px-4 rounded-xl text-base transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-primary/25 cursor-pointer mt-2" type="submit">
+                    <button class="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 px-4 rounded-xl text-sm transition-all duration-200 shadow-lg shadow-primary/25 cursor-pointer mt-2" type="submit">
                         Enviar Link de Redefinição
                     </button>
                 </form>

@@ -4,25 +4,25 @@
 }
 
 <!-- Barra de Ações Rápidas -->
-<div class="mb-8 flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+<div class="mb-8 flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
     <div class="flex items-center gap-2 text-slate-700 dark:text-slate-300">
         <span class="material-icons-outlined text-primary text-xl" aria-hidden="true">bolt</span>
-        <span class="font-bold text-sm">Ações Rápidas:</span>
+        <span class="font-bold text-sm font-display">Ações Rápidas:</span>
     </div>
     <div class="flex flex-wrap items-center gap-2.5">
-        <a href="/Servicos/Cadastrar" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-sky-400 text-white transition flex items-center gap-1.5 shadow-sm shadow-sky-900/20">
+        <a href="/Servicos/Cadastrar" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-[#0052cc] text-white transition flex items-center gap-1.5 shadow-md shadow-primary/20 active:scale-[0.99]">
             <span class="material-icons-outlined text-base" aria-hidden="true">add_circle</span>
             <span>Nova Ordem de Serviço</span>
         </a>
-        <a href="/Clientes/Cadastrar" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+        <a href="/Clientes/Cadastrar" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5 active:scale-[0.99]">
             <span class="material-icons-outlined text-base" aria-hidden="true">person_add</span>
             <span>Novo Cliente</span>
         </a>
-        <a href="/Veiculos/Cadastrar" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+        <a href="/Veiculos/Cadastrar" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5 active:scale-[0.99]">
             <span class="material-icons-outlined text-base" aria-hidden="true">directions_car</span>
             <span>Novo Veículo</span>
         </a>
-        <a href="/Financeiro" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition flex items-center gap-1.5 border border-emerald-500/20">
+        <a href="/Financeiro" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition flex items-center gap-1.5 border border-emerald-500/20 active:scale-[0.99]">
             <span class="material-icons-outlined text-base" aria-hidden="true">payments</span>
             <span>Fluxo Financeiro</span>
         </a>
@@ -32,7 +32,7 @@
 <!-- KPIs Financeiros e Operacionais Principais -->
 <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" aria-label="Indicadores chave de desempenho">
     <!-- Faturamento do Mês -->
-    <a href="/Financeiro?aba=receber" class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] hover:border-emerald-500/40 transition-all block group">
+    <a href="/Financeiro?aba=receber" class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] hover:border-emerald-500/40 transition-all block group">
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-emerald-500 transition-colors">Faturamento do Mês</span>
             <div class="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-500 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-colors" aria-hidden="true">
@@ -40,26 +40,26 @@
             </div>
         </div>
         <div>
-            <span class="font-display text-3xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
+            <span class="font-mono text-3xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
                 @(((decimal)ViewBag.FaturamentoMes).ToString("C2"))
             </span>
             <div class="flex items-center justify-between text-xs text-slate-400 mt-1">
-                <span>Previsto: <strong class="tabular-nums">@(((decimal)ViewBag.TotalAReceberMes).ToString("C2"))</strong></span>
+                <span>Previsto: <strong class="font-mono tabular-nums">@(((decimal)ViewBag.TotalAReceberMes).ToString("C2"))</strong></span>
                 <span class="text-emerald-500 font-semibold group-hover:underline flex items-center gap-0.5">Ver Caixa <span class="material-icons-outlined text-xs" aria-hidden="true">arrow_forward</span></span>
             </div>
         </div>
     </a>
 
     <!-- Ticket Médio -->
-    <a href="/Servicos" class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] hover:border-sky-500/40 transition-all block group">
+    <a href="/Servicos" class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] hover:border-primary/40 transition-all block group">
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-primary transition-colors">Ticket Médio / O.S.</span>
-            <div class="w-10 h-10 rounded-xl bg-sky-500/10 dark:bg-sky-500/20 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors" aria-hidden="true">
+            <div class="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors" aria-hidden="true">
                 <span class="material-icons-outlined">receipt_long</span>
             </div>
         </div>
         <div>
-            <span class="font-display text-3xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
+            <span class="font-mono text-3xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
                 @(((decimal)ViewBag.TicketMedio).ToString("C2"))
             </span>
             <p class="text-xs text-slate-400 mt-1">Média por atendimento finalizado</p>
@@ -67,7 +67,7 @@
     </a>
 
     <!-- Veículos no Pátio (Operacional) -->
-    <a href="/Servicos" class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] hover:border-amber-500/40 transition-all block group">
+    <a href="/Servicos" class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] hover:border-amber-500/40 transition-all block group">
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-amber-500 transition-colors">Pátio / Em Execução</span>
             <div class="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-500 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition-colors" aria-hidden="true">
@@ -76,21 +76,21 @@
         </div>
         <div>
             <div class="flex items-baseline gap-2">
-                <span class="font-display text-3xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
+                <span class="font-mono text-3xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
                     @(ViewBag.ServicosNaFila + ViewBag.ServicosEmAndamento)
                 </span>
                 <span class="text-xs font-medium text-slate-400">veículos</span>
             </div>
             <div class="flex items-center gap-2 mt-1 text-xs">
-                <span class="text-amber-500 font-semibold tabular-nums">@ViewBag.ServicosEmAndamento em andamento</span>
+                <span class="text-amber-500 font-semibold tabular-nums font-mono">@ViewBag.ServicosEmAndamento em andamento</span>
                 <span class="text-slate-400" aria-hidden="true">•</span>
-                <span class="text-slate-500 dark:text-slate-400 tabular-nums">@ViewBag.ServicosNaFila na fila</span>
+                <span class="text-slate-500 dark:text-slate-400 tabular-nums font-mono">@ViewBag.ServicosNaFila na fila</span>
             </div>
         </div>
     </a>
 
     <!-- Contas a Pagar Pendentes -->
-    <a href="/Financeiro?aba=pagar" class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] hover:border-rose-500/40 transition-all block group">
+    <a href="/Financeiro?aba=pagar" class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] hover:border-rose-500/40 transition-all block group">
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-rose-500 transition-colors">Contas a Pagar</span>
             <div class="w-10 h-10 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center group-hover:bg-rose-500 group-hover:text-white transition-colors" aria-hidden="true">
@@ -98,7 +98,7 @@
             </div>
         </div>
         <div>
-            <span class="font-display text-3xl font-bold text-rose-600 dark:text-rose-400 tracking-tight tabular-nums">
+            <span class="font-mono text-3xl font-bold text-rose-600 dark:text-rose-400 tracking-tight tabular-nums">
                 @(((decimal)ViewBag.ContasAPagarMes).ToString("C2"))
             </span>
             <p class="text-xs text-slate-400 mt-1">Pendente de pagamento no mês</p>
@@ -109,11 +109,11 @@
 <!-- Painel Operacional: Serviços no Pátio e Categorias -->
 <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
     <!-- Tabela de O.S. em Aberto / Prioritárias -->
-    <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+    <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
         <div class="flex items-center justify-between mb-6">
             <div class="flex items-center gap-2">
                 <span class="material-icons-outlined text-primary" aria-hidden="true">engineering</span>
-                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Ordens de Serviço em Aberto no Pátio</h2>
+                <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Ordens de Serviço em Aberto no Pátio</h2>
             </div>
             <a href="/Servicos" class="text-xs text-primary font-bold hover:underline flex items-center gap-1">
                 <span>Ver todas</span>
@@ -140,11 +140,11 @@
                         {
                             var badgeClass = item.Status switch
                             {
-                                TorqueOS_Domain.Entities.StatusServico.Orcamento => "bg-purple-100 text-purple-800 dark:bg-purple-950/50 dark:text-purple-300 border-purple-300",
-                                TorqueOS_Domain.Entities.StatusServico.EmAndamento => "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border-amber-300",
-                                TorqueOS_Domain.Entities.StatusServico.Concluido => "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-300",
-                                TorqueOS_Domain.Entities.StatusServico.Cancelado => "bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-300 border-rose-300",
-                                _ => "bg-sky-100 text-sky-800 dark:bg-sky-950/50 dark:text-sky-300 border-sky-300"
+                                TorqueOS_Domain.Entities.StatusServico.Orcamento => "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700",
+                                TorqueOS_Domain.Entities.StatusServico.EmAndamento => "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20",
+                                TorqueOS_Domain.Entities.StatusServico.Concluido => "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+                                TorqueOS_Domain.Entities.StatusServico.Cancelado => "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
+                                _ => "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
                             };
 
                             var badgeText = item.Status switch
@@ -162,13 +162,13 @@
                                     <span class="font-semibold text-slate-800 dark:text-slate-200">@item.VeiculoDescricao</span>
                                     @if (!string.IsNullOrEmpty(item.Placa))
                                     {
-                                        <span class="font-mono text-[10px] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 ml-1">@item.Placa.ToUpper()</span>
+                                        <span class="placa-badge ml-1.5 text-[11px]">@item.Placa.ToUpper()</span>
                                     }
                                 </td>
                                 <td class="py-3.5 text-xs text-slate-600 dark:text-slate-400">@item.ClienteNome</td>
                                 <td class="py-3.5 text-xs text-slate-500 font-mono tabular-nums">@item.Dt_Entrada</td>
                                 <td class="py-3.5">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border @badgeClass">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border @badgeClass">
                                         @badgeText
                                     </span>
                                 </td>
@@ -198,7 +198,7 @@
         <!-- Serviços por Categoria -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Serviços por Categoria</h2>
+                <h2 class="text-base font-bold font-display tracking-tight text-slate-900 dark:text-white">Serviços por Categoria</h2>
                 <span class="material-icons-outlined text-slate-400" aria-hidden="true">pie_chart</span>
             </div>
             <div class="space-y-3">
@@ -224,7 +224,7 @@
         <!-- Últimos Cadastros -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Últimos Cadastros</h2>
+                <h2 class="text-base font-bold font-display tracking-tight text-slate-900 dark:text-white">Últimos Cadastros</h2>
                 <span class="material-icons-outlined text-slate-400" aria-hidden="true">history</span>
             </div>
             <div class="space-y-2.5">

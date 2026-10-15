@@ -13,23 +13,23 @@
     }
 }
 
-<div class="bg-white/30 dark:bg-slate-900/40 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+<div class="bg-white/50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
     <table class="w-full text-left">
-        <thead class="bg-slate-100 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+        <thead class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
             <tr>
-                <th scope="col" class="p-4 font-semibold text-slate-600 dark:text-slate-300">Nome</th>
-                <th scope="col" class="p-4 font-semibold text-slate-600 dark:text-slate-300">Contato</th>
-                <th scope="col" class="p-4 font-semibold text-slate-600 dark:text-slate-300 text-right">Ações</th>
+                <th scope="col" class="p-4 font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Nome</th>
+                <th scope="col" class="p-4 font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Contato</th>
+                <th scope="col" class="p-4 font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 text-right">Ações</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
             @if (Model.Itens != null && Model.Itens.Any())
             {
                 @foreach (var item in Model.Itens)
                 {
                     <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                        <td class="p-4 text-slate-800 dark:text-slate-100 font-medium">@item.NomeCliente</td>
-                        <td class="p-4 text-slate-500 dark:text-slate-400 tabular-nums">@FormatPhone(item.Telefone)</td>
+                        <td class="p-4 text-slate-800 dark:text-slate-100 font-semibold">@item.NomeCliente</td>
+                        <td class="p-4 text-slate-500 dark:text-slate-400 font-mono tabular-nums">@FormatPhone(item.Telefone)</td>
                         <td class="p-4 text-right">
                             <div class="inline-flex gap-2">
                                 <a href="/Clientes/Visualizar?id=@item.IdCliente" class="p-2 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary dark:hover:text-primary transition-colors inline-flex items-center" aria-label="Visualizar dados de @item.NomeCliente" title="Visualizar dados de @item.NomeCliente">

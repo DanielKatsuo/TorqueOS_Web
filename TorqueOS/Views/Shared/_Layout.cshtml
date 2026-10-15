@@ -18,12 +18,12 @@
     </script>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/torqueos.css" />
+    <link rel="stylesheet" href="~/css/torqueos.css" asp-append-version="true" />
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="~/js/site.js"></script>
@@ -36,17 +36,37 @@
             extend: {
               colors: {
                 primary: {
-                  DEFAULT: "#0EA5E9",
-                  light: "#38BDF8",
+                  DEFAULT: "#0066FF",
+                  hover: "#0052cc",
+                  light: "#e6f0ff",
+                  dark: "#003fa4",
                 },
+                secondary: {
+                  DEFAULT: "#00D2FF",
+                  dark: "#00566a",
+                },
+                tertiary: {
+                  DEFAULT: "#FF8A00",
+                  dark: "#6f3900",
+                },
+                surface: "#F8FAFC",
+                "surface-dim": "#D2D9F4",
+                "surface-container": "#F1F5F9",
                 "background-light": "#F8FAFC",
                 "background-dark": "#0B1120",
               },
               fontFamily: {
-                display: ["Sora", "sans-serif"],
+                display: ["Space Grotesk", "sans-serif"],
+                sans: ["Plus Jakarta Sans", "sans-serif"],
+                mono: ["JetBrains Mono", "monospace"],
               },
               borderRadius: {
-                DEFAULT: "0.75rem",
+                sm: "0.25rem",
+                DEFAULT: "0.5rem",
+                md: "0.75rem",
+                lg: "1rem",
+                xl: "1.5rem",
+                "2xl": "1.5rem",
               },
               backgroundImage: {
                 'pattern': "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231E293B' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
@@ -71,13 +91,13 @@
 
         public string GetMenuClass(string controllerName)
         {
-            const string activeClass = "bg-primary/10 dark:bg-primary/20 text-primary font-semibold";
-            const string inactiveClass = "hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors";
+            const string activeClass = "bg-primary text-white shadow-md shadow-primary/20 font-semibold";
+            const string inactiveClass = "hover:bg-slate-200/70 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-400 font-medium transition-colors";
             return IsMenuActive(controllerName) ? activeClass : inactiveClass;
         }
     }
 </head>
-<body class="font-display bg-background-light dark:bg-background-dark dark:bg-pattern text-slate-800 dark:text-slate-200">
+<body class="font-sans bg-background-light dark:bg-background-dark dark:bg-pattern text-slate-800 dark:text-slate-200 antialiased">
     <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[999] focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded-lg focus:shadow-lg focus:font-semibold">
         Pular para o conteúdo principal
     </a>
@@ -89,37 +109,37 @@
                 </a>
             </div>
             <nav class="flex flex-col space-y-2" aria-label="Menu do sistema">
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Home")" asp-controller="Home" asp-action="Index" aria-current="@(IsMenuActive("Home") ? "page" : null)">
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl @GetMenuClass("Home")" asp-controller="Home" asp-action="Index" aria-current="@(IsMenuActive("Home") ? "page" : null)">
                     <span class="material-icons-outlined" aria-hidden="true">dashboard</span>
                     <span>Dashboard</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Clientes")" asp-controller="Clientes" asp-action="Index" aria-current="@(IsMenuActive("Clientes") ? "page" : null)">
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl @GetMenuClass("Clientes")" asp-controller="Clientes" asp-action="Index" aria-current="@(IsMenuActive("Clientes") ? "page" : null)">
                     <span class="material-icons-outlined" aria-hidden="true">group</span>
                     <span>Clientes</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Veiculos")" asp-controller="Veiculos" asp-action="Index" aria-current="@(IsMenuActive("Veiculos") ? "page" : null)">
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl @GetMenuClass("Veiculos")" asp-controller="Veiculos" asp-action="Index" aria-current="@(IsMenuActive("Veiculos") ? "page" : null)">
                     <span class="material-icons-outlined" aria-hidden="true">directions_car</span>
                     <span>Veículos</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Servicos")" asp-controller="Servicos" asp-action="Index" aria-current="@(IsMenuActive("Servicos") ? "page" : null)">
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl @GetMenuClass("Servicos")" asp-controller="Servicos" asp-action="Index" aria-current="@(IsMenuActive("Servicos") ? "page" : null)">
                     <span class="material-icons-outlined" aria-hidden="true">miscellaneous_services</span>
                     <span>Serviços</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Financeiro")" asp-controller="Financeiro" asp-action="Index" aria-current="@(IsMenuActive("Financeiro") ? "page" : null)">
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl @GetMenuClass("Financeiro")" asp-controller="Financeiro" asp-action="Index" aria-current="@(IsMenuActive("Financeiro") ? "page" : null)">
                     <span class="material-icons-outlined" aria-hidden="true">payments</span>
                     <span>Financeiro</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg @GetMenuClass("Estoque")" asp-controller="Estoque" asp-action="Index" aria-current="@(IsMenuActive("Estoque") ? "page" : null)">
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl @GetMenuClass("Estoque")" asp-controller="Estoque" asp-action="Index" aria-current="@(IsMenuActive("Estoque") ? "page" : null)">
                     <span class="material-icons-outlined" aria-hidden="true">inventory_2</span>
                     <span>Estoque</span>
                 </a>
             </nav>
             <div class="mt-auto flex flex-col space-y-2 border-t border-slate-200/10 dark:border-slate-800/50 pt-4">
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors" asp-controller="Seguranca" asp-action="AlterarSenha">
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 font-medium transition-colors" asp-controller="Seguranca" asp-action="AlterarSenha">
                     <span class="material-icons-outlined" aria-hidden="true">lock</span>
                     <span>Alterar Senha</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-rose-500/10 text-rose-500 transition-colors" asp-controller="Seguranca" asp-action="Logout">
+                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-rose-500/10 text-rose-500 font-medium transition-colors" asp-controller="Seguranca" asp-action="Logout">
                     <span class="material-icons-outlined" aria-hidden="true">logout</span>
                     <span>Sair</span>
                 </a>
@@ -128,8 +148,8 @@
         <div class="flex-1 flex flex-col overflow-hidden">
             <header class="h-20 bg-white/5 dark:bg-slate-900/30 backdrop-blur-sm border-b border-slate-200/5 dark:border-slate-800/50 flex items-center justify-between px-8">
                 <div>
-                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">@ViewData["Title"]</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">@ViewData["Subtitle"]</p>
+                    <h1 class="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">@ViewData["Title"]</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-sans">@ViewData["Subtitle"]</p>
                 </div>
                 <div class="flex items-center gap-4">
                     <button type="button" class="p-2 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors" id="theme-toggle" aria-label="Alternar tema de cor">

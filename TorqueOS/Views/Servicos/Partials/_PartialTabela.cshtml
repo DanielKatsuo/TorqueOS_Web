@@ -45,13 +45,16 @@
                         <td class="p-4 text-slate-800 dark:text-slate-100 font-semibold">@item.ClienteNome</td>
                         <td class="p-4">
                             <div class="flex flex-col">
-                                <span class="text-slate-800 dark:text-slate-100">@item.VeiculoModelo</span>
-                                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">@item.VeiculoPlaca</span>
+                                <span class="text-slate-800 dark:text-slate-100 font-medium">@item.VeiculoModelo</span>
+                                @if (!string.IsNullOrEmpty(item.VeiculoPlaca))
+                                {
+                                    <span class="placa-badge text-[10px] mt-1 w-fit">@item.VeiculoPlaca</span>
+                                }
                             </div>
                         </td>
                         <td class="p-4">
                             <div class="relative inline-block w-40">
-                                <select onchange="atualizarStatusServico(this, @item.ID_Servico)" aria-label="Atualizar status da ordem de serviço #@item.ID_Servico" class="w-full border rounded-lg py-1.5 pl-3 text-xs font-bold uppercase cursor-pointer outline-none transition-all shadow-sm @statusBadgeColor">
+                                <select onchange="atualizarStatusServico(this, @item.ID_Servico)" aria-label="Atualizar status da ordem de serviço #@item.ID_Servico" class="w-full border rounded-full py-1 pl-3 pr-7 text-xs font-semibold uppercase cursor-pointer outline-none transition-all shadow-sm @statusBadgeColor">
                                     <option value="4" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Orcamento ? "selected" : null)">Orçamento</option>
                                     <option value="0" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.NaFila ? "selected" : null)">Na Fila</option>
                                     <option value="1" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.EmAndamento ? "selected" : null)">Em Manutenção</option>
@@ -64,9 +67,9 @@
                                 </svg>
                             </div>
                         </td>
-                        <td class="p-4 text-slate-500 dark:text-slate-400 tabular-nums">@item.Dt_Entrada.ToString("dd/MM/yyyy")</td>
-                        <td class="p-4 text-slate-500 dark:text-slate-400 tabular-nums">@(item.Dt_Saida.HasValue ? item.Dt_Saida.Value.ToString("dd/MM/yyyy") : "—")</td>
-                        <td class="p-4 text-slate-800 dark:text-slate-100 font-semibold tabular-nums">@item.ValorTotal.ToString("C2")</td>
+                        <td class="p-4 text-slate-500 dark:text-slate-400 font-mono tabular-nums text-xs">@item.Dt_Entrada.ToString("dd/MM/yyyy")</td>
+                        <td class="p-4 text-slate-500 dark:text-slate-400 font-mono tabular-nums text-xs">@(item.Dt_Saida.HasValue ? item.Dt_Saida.Value.ToString("dd/MM/yyyy") : "—")</td>
+                        <td class="p-4 text-slate-800 dark:text-slate-100 font-bold font-mono tabular-nums">@item.ValorTotal.ToString("C2")</td>
                         <td class="p-4 text-right">
                             <div class="inline-flex gap-1">
                                 <a href="/Servicos/Visualizar?id=@item.ID_Servico" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Visualizar ordem de serviço #@item.ID_Servico" title="Visualizar Detalhes">

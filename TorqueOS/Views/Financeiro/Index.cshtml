@@ -61,12 +61,12 @@
     <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform">
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo em Caixa</span>
-            <div class="w-10 h-10 rounded-xl bg-sky-500/10 dark:bg-sky-500/20 text-primary flex items-center justify-center" aria-hidden="true">
+            <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center" aria-hidden="true">
                 <span class="material-icons-outlined">account_balance_wallet</span>
             </div>
         </div>
         <div>
-            <span class="font-display text-3xl font-bold tracking-tight tabular-nums @(Model.SaldoEmCaixa >= 0 ? "text-slate-900 dark:text-white" : "text-rose-500")">
+            <span class="font-mono text-3xl font-bold tracking-tight tabular-nums @(Model.SaldoEmCaixa >= 0 ? "text-slate-900 dark:text-white" : "text-rose-500")">
                 @Model.SaldoEmCaixa.ToString("C2")
             </span>
             <p class="text-xs text-slate-400 mt-1">Liquidado no período</p>
@@ -82,10 +82,10 @@
             </div>
         </div>
         <div>
-            <span class="font-display text-3xl font-bold tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400">
+            <span class="font-mono text-3xl font-bold tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400">
                 @Model.TotalAReceber.ToString("C2")
             </span>
-            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono">
                 <span>Recebido: <strong class="text-emerald-600 dark:text-emerald-400 tabular-nums">@Model.RecebidoNoMes.ToString("C2")</strong></span>
                 <span>Pendente: <strong class="tabular-nums">@Model.PendenteReceber.ToString("C2")</strong></span>
             </div>
@@ -101,10 +101,10 @@
             </div>
         </div>
         <div>
-            <span class="font-display text-3xl font-bold tracking-tight tabular-nums text-rose-600 dark:text-rose-400">
+            <span class="font-mono text-3xl font-bold tracking-tight tabular-nums text-rose-600 dark:text-rose-400">
                 @Model.TotalAPagar.ToString("C2")
             </span>
-            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono">
                 <span>Pago: <strong class="text-rose-600 dark:text-rose-400 tabular-nums">@Model.PagoNoMes.ToString("C2")</strong></span>
                 <span>Pendente: <strong class="tabular-nums">@Model.PendentePagar.ToString("C2")</strong></span>
             </div>
@@ -120,7 +120,7 @@
             </div>
         </div>
         <div>
-            <span class="font-display text-3xl font-bold tracking-tight tabular-nums text-amber-600 dark:text-amber-400">
+            <span class="font-mono text-3xl font-bold tracking-tight tabular-nums text-amber-600 dark:text-amber-400">
                 @Model.TotalAtrasado.ToString("C2")
             </span>
             <p class="text-xs text-slate-400 mt-1">Vencidos e não quitados</p>
