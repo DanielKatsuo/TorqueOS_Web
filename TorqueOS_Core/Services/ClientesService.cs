@@ -15,7 +15,7 @@ namespace TorqueOS_Services.Services
     {
         private readonly IClientesRepository _repo = repo;
         private readonly IMapper _mapper = map;
-        public async Task AdicionarClientes(CadastrarClientesDTO dados)
+        public async Task<int> AdicionarClientes(CadastrarClientesDTO dados)
         {
             try
             {
@@ -31,6 +31,7 @@ namespace TorqueOS_Services.Services
                 var request = _mapper.Map<Clientes>(dados);
                 request.DT_Cadastro = DateTime.Now;
                 await _repo.Add(request);
+                return request.ID_Cliente;
             }
             catch (Exception ex)
             {

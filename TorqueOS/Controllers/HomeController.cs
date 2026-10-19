@@ -130,6 +130,97 @@ namespace TorqueOS.Controllers
             return View();
         }
 
+        [HttpGet]
+        public async Task<IActionResult> BuscaGlobal(string? q)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(q) || q.Trim().Length < 1)
+                {
+                    return Ok(new { clientes = Array.Empty<object>(), veiculos = Array.Empty<object>(), servicos = Array.Empty<object>() });
+                }
+
+                var term = q.Trim().ToLower();
+                var termSemTraco = term.Replace("-", "").Replace("#", "");
+
+                // 1. Clientes (nome ou contato)
+                var clientes = await _context.Cliente
+                    .AsNoTracking()
+                    .Where(c => c.Nome.ToLower().Contains(term) ||
+                                (c.Contato != null && c.Contato.ToLower().Contains(termSemTraco)))
+                    .Take(5)
+                    .Select(c => new
+                    {
+                        id = c.ID_Cliente,
+                        nome = c.Nome,
+                        contato = c.Contato ?? "",
+                        link = $"/Clientes/Visualizar?id={c.ID_Cliente}"
+                    })
+                    .ToListAsync();
+
+                // 2. Veículos (placa, modelo, marca)
+                var veiculos = await _context.Veiculo
+                    .Include(v => v.ID_Cliente)
+                    .AsNoTracking()
+                    .Where(v => (v.Placa != null && (v.Placa.ToLower().Contains(term) || v.Placa.Replace("-", "").ToLower().Contains(termSemTraco))) ||
+                                (v.Modelo != null && v.Modelo.ToLower().Contains(term)) ||
+                                (v.Marca != null && v.Marca.ToLower().Contains(term)))
+                    .Take(5)
+                    .Select(v => new
+                    {
+                        id = v.ID_Veiculo,
+                        placa = v.Placa ?? "",
+                        modelo = v.Modelo ?? "",
+                        marca = v.Marca ?? "",
+                        clienteNome = v.ID_Cliente != null ? v.ID_Cliente.Nome : "",
+                        linkProntuario = $"/Veiculos/Prontuario?id={v.ID_Veiculo}",
+                        linkNovaOS = $"/Servicos/Cadastrar?veiculoId={v.ID_Veiculo}&clienteId={(v.ID_Cliente != null ? v.ID_Cliente.ID_Cliente : "")}"
+                    })
+                    .ToListAsync();
+
+                // 3. Serviços (número da OS, código pedido, ou placa/cliente)
+                var queryServicos = _context.Servico
+                    .Include(s => s.ID_Cliente)
+                    .Include(s => s.ID_Veiculo)
+                    .AsNoTracking()
+                    .AsQueryable();
+
+                if (int.TryParse(termSemTraco, out int osNum))
+                {
+                    queryServicos = queryServicos.Where(s => s.ID_Servico == osNum || (s.Cod_Pedido != null && s.Cod_Pedido == osNum));
+                }
+                else
+                {
+                    queryServicos = queryServicos.Where(s =>
+                        (s.ID_Cliente != null && s.ID_Cliente.Nome.ToLower().Contains(term)) ||
+                        (s.ID_Veiculo != null && s.ID_Veiculo.Placa != null && (s.ID_Veiculo.Placa.ToLower().Contains(term) || s.ID_Veiculo.Placa.Replace("-", "").ToLower().Contains(termSemTraco))) ||
+                        (s.DefeitoReclamado != null && s.DefeitoReclamado.ToLower().Contains(term)));
+                }
+
+                var servicos = await queryServicos
+                    .OrderByDescending(s => s.Dt_Entrada)
+                    .Take(5)
+                    .Select(s => new
+                    {
+                        id = s.ID_Servico,
+                        codPedido = s.Cod_Pedido.HasValue ? s.Cod_Pedido.Value.ToString() : s.ID_Servico.ToString("D5"),
+                        clienteNome = s.ID_Cliente != null ? s.ID_Cliente.Nome : "N/A",
+                        veiculo = s.ID_Veiculo != null ? $"{s.ID_Veiculo.Marca} {s.ID_Veiculo.Modelo} ({s.ID_Veiculo.Placa})" : "N/A",
+                        status = s.Status.HasValue ? (int)s.Status.Value : 0,
+                        statusNome = s.Status.HasValue ? s.Status.Value.ToString() : "N/A",
+                        dtEntrada = s.Dt_Entrada.ToString("dd/MM/yyyy"),
+                        link = $"/Servicos/Visualizar?id={s.ID_Servico}"
+                    })
+                    .ToListAsync();
+
+                return Ok(new { clientes, veiculos, servicos });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
         public IActionResult Privacy()
         {
             return View();

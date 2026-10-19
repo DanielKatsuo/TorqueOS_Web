@@ -2,17 +2,17 @@
 @using TorqueOS_Domain.Entities
 @model PaginacaoTabela<TorqueOS_Domain.Entities.Veiculos>
 
-<div class="bg-white/30 dark:bg-slate-900/40 rounded-md border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+<div class="bg-white/50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
     <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
-            <thead class="bg-slate-100 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+            <thead class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
                 <tr>
-                    <th scope="col" class="p-4 font-semibold text-slate-600 dark:text-slate-300">Cliente</th>
-                    <th scope="col" class="p-4 font-semibold text-slate-600 dark:text-slate-300">Modelo</th>
-                    <th scope="col" class="p-4 font-semibold text-slate-600 dark:text-slate-300">Placa</th>
-                    <th scope="col" class="p-4 font-semibold text-slate-600 dark:text-slate-300">Marca</th>
-                    <th scope="col" class="p-4 font-semibold text-slate-600 dark:text-slate-300 text-center">Ano</th>
-                    <th scope="col" class="p-4 font-semibold text-slate-600 dark:text-slate-300 text-right">Ações</th>
+                    <th scope="col" class="p-4 font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Cliente</th>
+                    <th scope="col" class="p-4 font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Modelo</th>
+                    <th scope="col" class="p-4 font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Placa</th>
+                    <th scope="col" class="p-4 font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Marca</th>
+                    <th scope="col" class="p-4 font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 text-center">Ano</th>
+                    <th scope="col" class="p-4 font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 text-right">Ações</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
@@ -40,16 +40,22 @@
                             <td class="p-4 text-center text-slate-500 dark:text-slate-400 tabular-nums">@item.Ano</td>
                             <td class="p-4 text-right">
                                 <div class="inline-flex gap-2">
+                                    <a href="/Veiculos/Prontuario?id=@item.ID_Veiculo" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center" aria-label="Ver Prontuário de @item.Modelo (@item.Placa)" title="Prontuário e Histórico">
+                                        <span class="material-symbols-outlined text-base" aria-hidden="true">history_edu</span>
+                                    </a>
+                                    <a href="/Servicos/Cadastrar?veiculoId=@item.ID_Veiculo&clienteId=@(item.ID_Cliente?.ID_Cliente)" class="p-2 rounded-lg text-primary bg-primary/10 hover:bg-primary hover:text-white transition-colors inline-flex items-center" aria-label="Abrir Ordem de Serviço para @item.Modelo (@item.Placa)" title="Abrir Ordem de Serviço">
+                                        <span class="material-symbols-outlined text-base" aria-hidden="true">build_circle</span>
+                                    </a>
                                     @if (item.ID_Cliente != null)
                                     {
-                                        <a href="/Clientes/Visualizar?id=@item.ID_Cliente.ID_Cliente" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center" aria-label="Visualizar proprietário @item.ID_Cliente.Nome" title="Visualizar Proprietário">
+                                        <a href="/Clientes/Visualizar?id=@item.ID_Cliente.ID_Cliente" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center" aria-label="Visualizar proprietário @item.ID_Cliente.Nome" title="Visualizar Proprietário">
                                             <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
                                         </a>
                                     }
-                                    <a href="/Veiculos/EditarVeiculo?id=@item.ID_Veiculo" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center" aria-label="Editar veículo @item.Modelo (@item.Placa)" title="Editar">
+                                    <a href="/Veiculos/EditarVeiculo?id=@item.ID_Veiculo" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center" aria-label="Editar veículo @item.Modelo (@item.Placa)" title="Editar">
                                         <span class="material-symbols-outlined text-base" aria-hidden="true">edit</span>
                                     </a>
-                                    <button type="button" onclick="ExcluirVeiculoId(@item.ID_Veiculo, '@item.Placa')" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:text-rose-500 transition-colors inline-flex items-center" aria-label="Excluir veículo @item.Modelo (@item.Placa)" title="Excluir">
+                                    <button type="button" onclick="ExcluirVeiculoId(@item.ID_Veiculo, '@item.Placa')" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:text-rose-500 transition-colors inline-flex items-center" aria-label="Excluir veículo @item.Modelo (@item.Placa)" title="Excluir">
                                         <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
                                     </button>
                                 </div>
@@ -72,10 +78,10 @@
         <div class="flex items-center gap-6 text-sm text-slate-500 dark:text-slate-400">
             <span class="tabular-nums">Página @Model.PaginaAtual de @Model.TotalPaginas</span>
             <div class="flex items-center gap-1">
-                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") aria-label="Página anterior" class="p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
+                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") aria-label="Página anterior" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
                     <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_left</span>
                 </button>
-                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") aria-label="Próxima página" class="p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
+                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") aria-label="Próxima página" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
                     <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_right</span>
                 </button>
             </div>

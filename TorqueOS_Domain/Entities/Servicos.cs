@@ -13,6 +13,11 @@ namespace TorqueOS_Domain.Entities
         public DateOnly? Dt_Saida { get; set; }
         public StatusServico? Status { get; set; }
         public TimeOnly? Duracao { get; set; }
+
+        public int? Quilometragem { get; set; }
+        public string? DefeitoReclamado { get; set; }
+        public string? Diagnostico { get; set; }
+        public decimal? Desconto { get; set; }
     }
 
     public enum StatusServico

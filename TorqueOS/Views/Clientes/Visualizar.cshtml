@@ -15,30 +15,36 @@
             <h2 class="text-slate-900 dark:text-white text-3xl font-bold leading-tight tracking-tight">@Model.NomeCliente</h2>
             <p class="text-slate-500 dark:text-slate-400 text-sm">Registro completo do cliente e frotas.</p>
         </div>
-        <div class="flex flex-shrink-0 gap-3">
-            <a href="@Url.Action("Index", "Clientes")" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white text-sm font-bold leading-normal hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
+        <div class="flex flex-wrap flex-shrink-0 gap-3">
+            <a href="@Url.Action("Index", "Clientes")" class="flex cursor-pointer items-center justify-center rounded-xl h-11 px-5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors gap-2">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
                 <span>Voltar para Lista</span>
             </a>
-            <a href="@Url.Action("EditarCliente", "Clientes", new { id = Model.IdCliente })" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold leading-normal hover:bg-primary/95 transition-colors">
+            <a href="@Url.Action("EditarCliente", "Clientes", new { id = Model.IdCliente })" class="flex cursor-pointer items-center justify-center rounded-xl h-11 px-5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors gap-2">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">edit</span>
                 <span>Editar Cliente</span>
+            </a>
+            <a href="/Servicos/Cadastrar?clienteId=@Model.IdCliente" class="flex cursor-pointer items-center justify-center gap-2 rounded-xl h-11 px-5 bg-primary text-white text-sm font-bold hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">add_circle</span>
+                <span>Nova O.S.</span>
             </a>
         </div>
     </div>
 
     <!-- Main Information Card -->
-    <div class="mt-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6">
-        <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-4 pb-2 border-b border-slate-100 dark:border-slate-800">Informações Pessoais</h3>
+    <div class="mt-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6">
+        <h3 class="text-lg font-bold font-display tracking-tight text-slate-800 dark:text-slate-100 mb-4 pb-2 border-b border-slate-100 dark:border-slate-800">Informações Pessoais</h3>
         <div class="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2 lg:grid-cols-3">
             <div class="flex flex-col gap-1">
-                <p class="text-slate-500 dark:text-slate-400 text-sm">Nome Completo</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nome Completo</p>
                 <p class="text-slate-900 dark:text-white text-base font-medium">@Model.NomeCliente</p>
             </div>
             <div class="flex flex-col gap-1">
-                <p class="text-slate-500 dark:text-slate-400 text-sm">ID do Cliente</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">ID do Cliente</p>
                 <p class="text-slate-900 dark:text-white text-base font-medium font-mono tabular-nums">CLI-@Model.IdCliente.ToString("D5")</p>
             </div>
             <div class="flex flex-col gap-1">
-                <p class="text-slate-500 dark:text-slate-400 text-sm">Telefone / Contato</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Telefone / Contato</p>
                 <p class="text-slate-900 dark:text-white text-base font-medium tabular-nums">@Model.Telefone</p>
             </div>
         </div>
@@ -47,16 +53,16 @@
     <!-- Associated Vehicles Section -->
     <div class="mt-10">
         <div class="flex items-center justify-between">
-            <h2 class="text-slate-900 dark:text-white text-xl font-bold leading-tight tracking-tight">Veículos Associados</h2>
-            <a href="@Url.Action("Cadastrar", "Veiculos", new { id_cliente = Model.IdCliente })" class="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/95 transition-colors flex items-center gap-2">
-                <span class="material-icons-outlined text-sm" aria-hidden="true">add</span>
+            <h2 class="text-slate-900 dark:text-white text-xl font-bold font-display leading-tight tracking-tight">Veículos Associados</h2>
+            <a href="@Url.Action("Cadastrar", "Veiculos", new { id_cliente = Model.IdCliente })" class="px-4 py-2 bg-primary text-white text-xs font-bold rounded-xl hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all flex items-center gap-2">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
                 <span>Adicionar</span>
             </a>
         </div>
         <div class="mt-4 flex flex-col gap-4">
             @if (veiculos.Count == 0)
             {
-                <div class="flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
+                <div class="flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
                     <span class="material-symbols-outlined text-slate-400 text-5xl mb-3" aria-hidden="true">directions_car</span>
                     <p class="text-slate-500 dark:text-slate-400 font-medium">Nenhum veículo associado a este cliente.</p>
                 </div>
@@ -65,22 +71,22 @@
             {
                 @foreach (var veiculo in veiculos)
                 {
-                    <div class="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:flex-row sm:items-center shadow-sm hover:scale-[1.005] transition-transform duration-300">
+                    <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:flex-row sm:items-center shadow-sm hover:scale-[1.005] transition-transform duration-300">
                         <div class="flex items-center gap-4">
-                            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary">
-                                <span class="material-symbols-outlined" style="font-size: 28px;" aria-hidden="true">directions_car</span>
+                            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                <span class="material-symbols-outlined text-2xl" aria-hidden="true">directions_car</span>
                             </div>
                             <div class="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3">
                                 <div class="flex flex-col">
-                                    <p class="text-xs text-slate-500 dark:text-slate-400">Marca / Modelo</p>
-                                    <p class="text-sm font-medium text-slate-900 dark:text-white">@veiculo.Marca @veiculo.Modelo</p>
+                                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Marca / Modelo</p>
+                                    <p class="text-sm font-semibold text-slate-900 dark:text-white">@veiculo.Marca @veiculo.Modelo</p>
                                 </div>
                                 <div class="flex flex-col">
-                                    <p class="text-xs text-slate-500 dark:text-slate-400">Ano</p>
-                                    <p class="text-sm font-medium text-slate-900 dark:text-white tabular-nums">@veiculo.Ano</p>
+                                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ano</p>
+                                    <p class="text-sm font-semibold text-slate-900 dark:text-white font-mono tabular-nums">@veiculo.Ano</p>
                                 </div>
                                 <div class="flex flex-col">
-                                    <p class="text-xs text-slate-500 dark:text-slate-400">Placa</p>
+                                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Placa</p>
                                     <p class="text-sm font-medium text-slate-900 dark:text-white">
                                         <span class="placa-badge text-xs">
                                             @veiculo.Placa
@@ -89,10 +95,20 @@
                                 </div>
                             </div>
                         </div>
-                        <a href="/Veiculos/EditarVeiculo?id=@veiculo.ID_Veiculo" aria-label="Ver dados do veículo @veiculo.Marca @veiculo.Modelo (@veiculo.Placa)" class="flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/10">
-                            <span>Ver Veículo</span>
-                            <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
-                        </a>
+                        <div class="flex items-center gap-2">
+                            <a href="/Veiculos/Prontuario?id=@veiculo.ID_Veiculo" aria-label="Ver Prontuário de @veiculo.Marca @veiculo.Modelo (@veiculo.Placa)" class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Ver Prontuário Completo">
+                                <span class="material-symbols-outlined text-sm" aria-hidden="true">history_edu</span>
+                                <span>Prontuário</span>
+                            </a>
+                            <a href="/Servicos/Cadastrar?clienteId=@Model.IdCliente&veiculoId=@veiculo.ID_Veiculo" aria-label="Abrir Ordem de Serviço para @veiculo.Marca @veiculo.Modelo (@veiculo.Placa)" class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors" title="Abrir Nova Ordem de Serviço">
+                                <span class="material-symbols-outlined text-sm" aria-hidden="true">build_circle</span>
+                                <span>Abrir O.S.</span>
+                            </a>
+                            <a href="/Veiculos/EditarVeiculo?id=@veiculo.ID_Veiculo" aria-label="Ver dados do veículo @veiculo.Marca @veiculo.Modelo (@veiculo.Placa)" class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">
+                                <span>Editar</span>
+                                <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
+                            </a>
+                        </div>
                     </div>
                 }
             }
@@ -101,11 +117,11 @@
 
     <!-- Services Section -->
     <div class="mt-10 mb-10">
-        <h2 class="text-slate-900 dark:text-white text-xl font-bold leading-tight tracking-tight">Serviços</h2>
+        <h2 class="text-slate-900 dark:text-white text-xl font-bold font-display leading-tight tracking-tight">Serviços</h2>
         <div class="mt-4 flex flex-col gap-4">
             @if (servicos.Count == 0)
             {
-                <div class="flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
+                <div class="flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
                     <span class="material-symbols-outlined text-slate-400 text-5xl mb-3" aria-hidden="true">build</span>
                     <p class="text-slate-500 dark:text-slate-400 font-medium">Nenhum serviço associado a este cliente.</p>
                 </div>
@@ -134,19 +150,19 @@
                         _ => "Registrado"
                     };
 
-                    <div class="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:flex-row sm:items-center shadow-sm">
+                    <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:flex-row sm:items-center shadow-sm">
                         <div class="flex items-center gap-4">
-                            <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                                <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">receipt_long</span>
+                            <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                <span class="material-symbols-outlined text-xl" aria-hidden="true">receipt_long</span>
                             </div>
                             <div class="flex flex-col gap-1">
                                 <div class="flex items-center gap-2">
-                                    <span class="font-bold text-slate-900 dark:text-white tabular-nums">Pedido #@servico.Cod_Pedido</span>
+                                    <span class="font-bold text-slate-900 dark:text-white font-mono tabular-nums">Pedido #@servico.Cod_Pedido</span>
                                     <span class="px-2 py-0.5 rounded text-xs font-semibold border @statusColor">
                                         @statusNome
                                     </span>
                                 </div>
-                                <p class="text-sm text-slate-500 dark:text-slate-400 tabular-nums">
+                                <p class="text-sm text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                                     Entrada: @servico.Dt_Entrada.ToString("dd/MM/yyyy")
                                     @(servico.Dt_Saida.HasValue ? $" | Saída: {servico.Dt_Saida.Value.ToString("dd/MM/yyyy")}" : "")
                                 </p>

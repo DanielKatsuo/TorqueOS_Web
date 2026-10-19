@@ -15,9 +15,9 @@
                             <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">person</span>
                             <ul id="options-list" role="listbox" aria-label="Lista de clientes" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
                         </div>
-                        <a href="/Clientes/Cadastrar" class="flex items-center justify-center p-2.5 bg-primary/10 dark:bg-primary/20 text-primary hover:bg-primary/20 dark:hover:bg-primary/30 rounded-xl transition-colors border border-primary/20" title="Cadastrar Novo Cliente" aria-label="Cadastrar Novo Cliente">
+                        <button type="button" onclick="abrirModalNovoClienteVeiculo(document.getElementById('select-search').value)" class="flex items-center justify-center p-2.5 bg-primary/10 dark:bg-primary/20 text-primary hover:bg-primary/20 dark:hover:bg-primary/30 rounded-xl transition-colors border border-primary/20 cursor-pointer" title="Cadastrar Novo Cliente sem sair da tela" aria-label="Cadastrar Novo Cliente">
                             <span class="material-icons-outlined" aria-hidden="true">person_add</span>
-                        </a>
+                        </button>
                     </div>
                 </div>
                 <div>
@@ -63,8 +63,88 @@
     </div>
 </div>
 
+<!-- Modal Rápido: Novo Cliente na tela de Veículo -->
+<div id="modalNovoClienteVeiculo" role="dialog" aria-modal="true" aria-labelledby="modalNovoClienteVeiculoTitulo" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden my-8">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center">
+                    <span class="material-icons-outlined text-xl" aria-hidden="true">person_add</span>
+                </div>
+                <div>
+                    <h3 id="modalNovoClienteVeiculoTitulo" class="text-base font-bold font-display text-slate-900 dark:text-white">Novo Cliente Rápido</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Cadastre o proprietário sem sair do veículo</p>
+                </div>
+            </div>
+            <button type="button" onclick="fecharModalAcessivel('modalNovoClienteVeiculo')" aria-label="Fechar modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+            </button>
+        </div>
+        <form id="formNovoClienteVeiculo" onsubmit="salvarNovoClienteVeiculo(event)" class="p-6 space-y-4">
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="veic_quick_cliente_nome">Nome Completo *</label>
+                <input type="text" id="veic_quick_cliente_nome" required placeholder="Ex: João da Silva" autocomplete="off"
+                       class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="veic_quick_cliente_tel">Telefone / WhatsApp *</label>
+                <input type="tel" id="veic_quick_cliente_tel" required placeholder="(00) 00000-0000" inputmode="tel" autocomplete="off"
+                       class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-mono tabular-nums focus:ring-2 focus:ring-primary focus:outline-none" />
+            </div>
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
+                <button type="button" onclick="fecharModalAcessivel('modalNovoClienteVeiculo')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    Cancelar
+                </button>
+                <button type="submit" id="btnSalvarNovoClienteVeiculo" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-white transition flex items-center gap-2 shadow-lg shadow-primary/20 cursor-pointer">
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">check</span>
+                    <span>Salvar e Selecionar</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+    function abrirModalNovoClienteVeiculo(nomeSugerido = '') {
+        document.getElementById('formNovoClienteVeiculo').reset();
+        const hiddenId = document.getElementById('ID_Cliente').value;
+        if (nomeSugerido && !hiddenId) {
+            document.getElementById('veic_quick_cliente_nome').value = nomeSugerido;
+        }
+        abrirModalAcessivel('modalNovoClienteVeiculo', 'veic_quick_cliente_nome');
+    }
+
+    function salvarNovoClienteVeiculo(e) {
+        e.preventDefault();
+        const nome = document.getElementById('veic_quick_cliente_nome').value.trim();
+        const tel = document.getElementById('veic_quick_cliente_tel').value.trim();
+        const btn = document.getElementById('btnSalvarNovoClienteVeiculo');
+        btn.disabled = true;
+
+        $.ajax({
+            url: '/Clientes/CadastrarCliente',
+            type: 'POST',
+            data: { NomeCliente: nome, Telefone: tel },
+            success: function (resp) {
+                fecharModalAcessivel('modalNovoClienteVeiculo');
+                if (resp && resp.id) {
+                    document.getElementById('ID_Cliente').value = resp.id;
+                    document.getElementById('select-search').value = resp.nome || nome;
+                }
+                notifcacaoSucesso(`Cliente "${nome}" cadastrado e selecionado!`);
+                document.getElementById('placa').focus();
+            },
+            error: function (xhr) {
+                notificacaoErro(xhr.responseText || "Erro ao cadastrar cliente.");
+            },
+            complete: function () {
+                btn.disabled = false;
+            }
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        initPhoneMask('#veic_quick_cliente_tel');
         let debounceTimer;
         const searchInput = document.getElementById('select-search');
         const optionsList = document.getElementById('options-list');
@@ -100,14 +180,14 @@
                 const response = await fetch(`/Clientes/BuscarClientesParaSelect?q=${encodeURIComponent(term)}`);
                 if(response.ok) {
                     const data = await response.json();
-                    renderOptions(data);
+                    renderOptions(data, term);
                 }
             } catch (error) {
                 console.error("Erro ao buscar dados:", error);
             }
         }
 
-        function renderOptions(items) {
+        function renderOptions(items, term = '') {
             optionsList.innerHTML = '';
             
             if (items.length === 0) {
@@ -130,6 +210,15 @@
                     optionsList.appendChild(li);
                 });
             }
+
+            const createLi = document.createElement('li');
+            createLi.className = 'px-4 py-2.5 text-xs font-bold text-primary bg-primary/5 hover:bg-primary/15 cursor-pointer flex items-center gap-1.5 border-t border-slate-100 dark:border-slate-700 transition-colors';
+            createLi.innerHTML = `<span class="material-icons-outlined text-sm">person_add</span><span>+ Cadastrar novo cliente "${term}"</span>`;
+            createLi.addEventListener('click', () => {
+                optionsList.classList.add('hidden');
+                abrirModalNovoClienteVeiculo(term);
+            });
+            optionsList.appendChild(createLi);
             
             optionsList.classList.remove('hidden');
             searchInput.setAttribute('aria-expanded', 'true');

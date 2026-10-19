@@ -138,6 +138,17 @@ namespace TorqueOS_Infra.Data
                       .OnDelete(DeleteBehavior.SetNull);
             });
             #endregion
+
+            #region Servicos
+            modelBuilder.Entity<Servicos>(entity =>
+            {
+                entity.ToTable("Servico");
+                entity.HasKey(s => s.ID_Servico);
+                entity.Property(s => s.Desconto).HasColumnType("decimal(18,2)").HasDefaultValue(0m);
+                entity.Property(s => s.DefeitoReclamado).HasMaxLength(1000);
+                entity.Property(s => s.Diagnostico).HasMaxLength(1000);
+            });
+            #endregion
         }
     }
 }

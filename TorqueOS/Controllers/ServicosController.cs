@@ -50,20 +50,26 @@ namespace TorqueOS.Controllers
                 var servicosViewModels = new List<ServicoTabelaViewModel>();
                 foreach (var s in itens)
                 {
-                    var valorTotal = await _context.ItemServico
+                    var valorItens = await _context.ItemServico
                         .Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == s.ID_Servico)
                         .SumAsync(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
+
+                    var desconto = s.Desconto ?? 0m;
+                    var valorTotalLiquido = Math.Max(0, valorItens - desconto);
 
                     servicosViewModels.Add(new ServicoTabelaViewModel
                     {
                         ID_Servico = s.ID_Servico,
                         ClienteNome = s.ID_Cliente?.Nome ?? "N/A",
+                        ClienteContato = s.ID_Cliente?.Contato ?? "",
                         VeiculoModelo = s.ID_Veiculo?.Modelo ?? "N/A",
                         VeiculoPlaca = s.ID_Veiculo?.Placa ?? "N/A",
                         Status = s.Status,
                         Dt_Entrada = s.Dt_Entrada,
                         Dt_Saida = s.Dt_Saida,
-                        ValorTotal = valorTotal
+                        ValorTotal = valorTotalLiquido,
+                        Desconto = desconto,
+                        Quilometragem = s.Quilometragem
                     });
                 }
 
@@ -83,10 +89,57 @@ namespace TorqueOS.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Cadastrar()
+        public async Task<IActionResult> Cadastrar(int? clienteId = null, int? veiculoId = null)
         {
             ViewBag.Clientes = await _context.Cliente.OrderBy(c => c.Nome).ToListAsync();
             ViewBag.Veiculos = await _context.Veiculo.Include(v => v.ID_Cliente).OrderBy(v => v.Modelo).ToListAsync();
+
+            if (veiculoId.HasValue && veiculoId.Value > 0)
+            {
+                var veiculo = await _context.Veiculo
+                    .Include(v => v.ID_Cliente)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(v => v.ID_Veiculo == veiculoId.Value);
+
+                if (veiculo != null)
+                {
+                    ViewBag.VeiculoPreSelecionadoId = veiculo.ID_Veiculo;
+                    ViewBag.VeiculoPreSelecionadoDesc = $"{veiculo.Marca} {veiculo.Modelo} - {veiculo.Placa}".Trim();
+                    ViewBag.VeiculoQuilometragem = veiculo.Quilometragem;
+
+                    if (veiculo.ID_Cliente != null)
+                    {
+                        ViewBag.ClientePreSelecionadoId = veiculo.ID_Cliente.ID_Cliente;
+                        ViewBag.ClientePreSelecionadoNome = veiculo.ID_Cliente.Nome;
+                    }
+                }
+            }
+            else if (clienteId.HasValue && clienteId.Value > 0)
+            {
+                var cliente = await _context.Cliente
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(c => c.ID_Cliente == clienteId.Value);
+
+                if (cliente != null)
+                {
+                    ViewBag.ClientePreSelecionadoId = cliente.ID_Cliente;
+                    ViewBag.ClientePreSelecionadoNome = cliente.Nome;
+
+                    var veiculosDoCliente = await _context.Veiculo
+                        .AsNoTracking()
+                        .Where(v => v.ID_Cliente != null && v.ID_Cliente.ID_Cliente == cliente.ID_Cliente)
+                        .ToListAsync();
+
+                    if (veiculosDoCliente.Count == 1)
+                    {
+                        var v = veiculosDoCliente[0];
+                        ViewBag.VeiculoPreSelecionadoId = v.ID_Veiculo;
+                        ViewBag.VeiculoPreSelecionadoDesc = $"{v.Marca} {v.Modelo} - {v.Placa}".Trim();
+                        ViewBag.VeiculoQuilometragem = v.Quilometragem;
+                    }
+                }
+            }
+
             return View();
         }
 
@@ -115,13 +168,24 @@ namespace TorqueOS.Controllers
                     Status = (StatusServico)model.Status,
                     Dt_Entrada = DateOnly.FromDateTime(model.Dt_Entrada),
                     Dt_Saida = model.Dt_Saida.HasValue ? DateOnly.FromDateTime(model.Dt_Saida.Value) : null,
-                    Cod_Pedido = new Random().Next(1000, 9999)
+                    Cod_Pedido = new Random().Next(1000, 9999),
+                    Quilometragem = model.Quilometragem,
+                    DefeitoReclamado = model.DefeitoReclamado?.Trim(),
+                    Diagnostico = model.Diagnostico?.Trim(),
+                    Desconto = model.Desconto ?? 0m
                 };
+
+                // Atualiza KM no veículo se informado
+                if (model.Quilometragem.HasValue && model.Quilometragem.Value > 0)
+                {
+                    veiculo.Quilometragem = model.Quilometragem.Value;
+                    _context.Veiculo.Update(veiculo);
+                }
 
                 _context.Servico.Add(servico);
                 await _context.SaveChangesAsync();
 
-                decimal valorTotal = 0;
+                decimal valorTotalItens = 0;
                 // Salvar Itens se houver
                 if (!string.IsNullOrEmpty(model.ItensJson))
                 {
@@ -133,7 +197,7 @@ namespace TorqueOS.Controllers
                         foreach (var item in itens)
                         {
                             var totalItem = item.Quantidade * item.ValorUnitario;
-                            valorTotal += totalItem;
+                            valorTotalItens += totalItem;
 
                             var itemEntity = new ItensServico
                             {
@@ -157,13 +221,15 @@ namespace TorqueOS.Controllers
                     }
                 }
 
+                var valorTotalFinal = Math.Max(0, valorTotalItens - (servico.Desconto ?? 0m));
+
                 // Sincroniza com o Financeiro se já cadastrado como Concluído
-                if (servico.Status == StatusServico.Concluido && valorTotal > 0)
+                if (servico.Status == StatusServico.Concluido && valorTotalFinal > 0)
                 {
                     await _financeiroService.SincronizarStatusServicoFinanceiro(
                         servico.ID_Servico,
                         StatusServico.Concluido,
-                        valorTotal,
+                        valorTotalFinal,
                         servico.Dt_Saida,
                         cliente.ID_Cliente
                     );
@@ -196,8 +262,14 @@ namespace TorqueOS.Controllers
                     .Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id)
                     .ToListAsync();
 
+                var subtotal = itens.Sum(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
+                var desconto = servico.Desconto ?? 0m;
+                var valorTotal = Math.Max(0, subtotal - desconto);
+
                 ViewBag.Itens = itens;
-                ViewBag.ValorTotal = itens.Sum(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
+                ViewBag.Subtotal = subtotal;
+                ViewBag.Desconto = desconto;
+                ViewBag.ValorTotal = valorTotal;
 
                 return View("../Servicos/Visualizar", servico);
             }
@@ -269,10 +341,12 @@ namespace TorqueOS.Controllers
                 _context.Servico.Update(servico);
                 await _context.SaveChangesAsync();
 
-                // Recalcula o valor total dos itens do serviço
-                var valorTotal = await _context.ItemServico
+                // Recalcula o valor total dos itens do serviço considerando desconto
+                var valorItens = await _context.ItemServico
                     .Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id)
                     .SumAsync(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
+
+                var valorTotal = Math.Max(0, valorItens - (servico.Desconto ?? 0m));
 
                 // Sincronização Bidirecional com o Financeiro
                 await _financeiroService.SincronizarStatusServicoFinanceiro(
@@ -309,6 +383,14 @@ namespace TorqueOS.Controllers
                 var itens = await _context.ItemServico
                     .Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id)
                     .ToListAsync();
+
+                var subtotal = itens.Sum(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
+                var desconto = servico.Desconto ?? 0m;
+                var valorTotal = Math.Max(0, subtotal - desconto);
+
+                ViewBag.Subtotal = subtotal;
+                ViewBag.Desconto = desconto;
+                ViewBag.ValorTotal = valorTotal;
                 
                 var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
                 ViewBag.ItensJson = JsonSerializer.Serialize(itens.Select(i => new ServicoItemCadastroModel
@@ -327,7 +409,11 @@ namespace TorqueOS.Controllers
                     Status = (int)(servico.Status ?? StatusServico.NaFila),
                     Dt_Entrada = servico.Dt_Entrada.ToDateTime(TimeOnly.MinValue),
                     Dt_Saida = servico.Dt_Saida?.ToDateTime(TimeOnly.MinValue),
-                    ItensJson = ViewBag.ItensJson
+                    ItensJson = ViewBag.ItensJson,
+                    Quilometragem = servico.Quilometragem,
+                    DefeitoReclamado = servico.DefeitoReclamado,
+                    Diagnostico = servico.Diagnostico,
+                    Desconto = servico.Desconto ?? 0m
                 };
 
                 ViewData["ID_Servico"] = servico.ID_Servico;
@@ -350,11 +436,29 @@ namespace TorqueOS.Controllers
         {
             try
             {
-                var servico = await _context.Servico.Include(s => s.ID_Cliente).FirstOrDefaultAsync(s => s.ID_Servico == id);
+                var servico = await _context.Servico
+                    .Include(s => s.ID_Cliente)
+                    .Include(s => s.ID_Veiculo)
+                    .FirstOrDefaultAsync(s => s.ID_Servico == id);
+
                 if (servico == null) return NotFound("Serviço não encontrado");
 
-                // Atualizar dados permitidos
+                // Atualizar dados operacionais e financeiros permitidos
                 servico.Dt_Saida = model.Dt_Saida.HasValue ? DateOnly.FromDateTime(model.Dt_Saida.Value) : null;
+                servico.Quilometragem = model.Quilometragem;
+                servico.DefeitoReclamado = model.DefeitoReclamado?.Trim();
+                servico.Diagnostico = model.Diagnostico?.Trim();
+                servico.Desconto = model.Desconto ?? 0m;
+
+                if (servico.ID_Veiculo != null && model.Quilometragem.HasValue && model.Quilometragem.Value > 0)
+                {
+                    var veic = await _context.Veiculo.FirstOrDefaultAsync(v => v.ID_Veiculo == servico.ID_Veiculo.ID_Veiculo);
+                    if (veic != null)
+                    {
+                        veic.Quilometragem = model.Quilometragem.Value;
+                        _context.Veiculo.Update(veic);
+                    }
+                }
 
                 // Estorna itens antigos vinculados ao estoque
                 var itensAntigos = await _context.ItemServico.Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id).ToListAsync();
@@ -404,20 +508,22 @@ namespace TorqueOS.Controllers
                 _context.Servico.Update(servico);
                 await _context.SaveChangesAsync();
 
+                var valorTotalNovoLiquido = Math.Max(0, valorTotalNovo - (servico.Desconto ?? 0m));
+
                 // Sincroniza valores atualizados com o Financeiro
                 if (servico.Status == StatusServico.Concluido)
                 {
                     await _financeiroService.SincronizarStatusServicoFinanceiro(
                         id,
                         StatusServico.Concluido,
-                        valorTotalNovo,
+                        valorTotalNovoLiquido,
                         servico.Dt_Saida,
                         servico.ID_Cliente?.ID_Cliente
                     );
                 }
                 else
                 {
-                    await _financeiroService.SincronizarValorServicoFinanceiro(id, valorTotalNovo);
+                    await _financeiroService.SincronizarValorServicoFinanceiro(id, valorTotalNovoLiquido);
                 }
 
                 return Ok();
@@ -444,8 +550,14 @@ namespace TorqueOS.Controllers
                     .Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id)
                     .ToListAsync();
 
+                var subtotal = itens.Sum(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
+                var desconto = servico.Desconto ?? 0m;
+                var valorTotal = Math.Max(0, subtotal - desconto);
+
                 ViewBag.Itens = itens;
-                ViewBag.ValorTotal = itens.Sum(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
+                ViewBag.Subtotal = subtotal;
+                ViewBag.Desconto = desconto;
+                ViewBag.ValorTotal = valorTotal;
 
                 return View("../Servicos/GerarPdf", servico);
             }
@@ -460,12 +572,15 @@ namespace TorqueOS.Controllers
     {
         public int ID_Servico { get; set; }
         public string ClienteNome { get; set; } = "";
+        public string ClienteContato { get; set; } = "";
         public string VeiculoModelo { get; set; } = "";
         public string VeiculoPlaca { get; set; } = "";
         public StatusServico? Status { get; set; }
         public DateOnly Dt_Entrada { get; set; }
         public DateOnly? Dt_Saida { get; set; }
         public decimal ValorTotal { get; set; }
+        public decimal? Desconto { get; set; }
+        public int? Quilometragem { get; set; }
     }
 
     public class ServicoCadastroViewModel
@@ -476,6 +591,10 @@ namespace TorqueOS.Controllers
         public DateTime Dt_Entrada { get; set; }
         public DateTime? Dt_Saida { get; set; }
         public string? ItensJson { get; set; }
+        public int? Quilometragem { get; set; }
+        public string? DefeitoReclamado { get; set; }
+        public string? Diagnostico { get; set; }
+        public decimal? Desconto { get; set; }
     }
 
     public class ServicoItemCadastroModel

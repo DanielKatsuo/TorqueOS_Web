@@ -66,11 +66,17 @@ namespace TorqueOS.Controllers
             {
                 if (!ModelState.IsValid)
                 {
-                    return BadRequest(ModelState);
+                    var erros = string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                    return BadRequest(string.IsNullOrWhiteSpace(erros) ? "Dados inválidos." : erros);
                 }
                 var request = _map.Map<CadastrarClientesDTO>(dados);
-                await _service.AdicionarClientes(request);
-                return Ok();
+                var novoId = await _service.AdicionarClientes(request);
+                return Ok(new
+                {
+                    id = novoId,
+                    nome = dados.NomeCliente?.Trim(),
+                    telefone = dados.Telefone
+                });
             }
             catch (Exception ex)
             {
@@ -150,7 +156,12 @@ namespace TorqueOS.Controllers
             {
                 // Busca até 20 clientes que dão match com "q"
                 var clientes = await _service.ObterClientesParaGrid(1, 20, q);
-                var resultado = clientes.Select(c => new { id = c.IdCliente, nome = c.NomeCliente });
+                var resultado = clientes.Select(c => new
+                {
+                    id = c.IdCliente,
+                    nome = c.NomeCliente,
+                    telefone = c.Telefone
+                });
                 return Ok(resultado);
             }
             catch (Exception ex)

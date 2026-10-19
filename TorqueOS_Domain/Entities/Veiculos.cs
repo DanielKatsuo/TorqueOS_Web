@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace TorqueOS_Domain.Entities
 {
@@ -12,5 +12,6 @@ namespace TorqueOS_Domain.Entities
         public string? Modelo { get; set; }
         public string? Ano { get; set; }
         public string? Usuario { get; set; }
+        public int? Quilometragem { get; set; }
     }
 }

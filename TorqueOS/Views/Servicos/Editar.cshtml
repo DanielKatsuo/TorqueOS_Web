@@ -15,120 +15,152 @@
 <form id="formServico" method="post" action="/Servicos/SalvarAlteracaoServico/@idServico" class="space-y-8">
     <input type="hidden" id="ItensJson" name="ItensJson" />
 
-    <div class="p-8 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
-        <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Dados do Serviço</h3>
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+        <h2 class="text-lg font-bold font-display tracking-tight text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Dados do Serviço</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
             <!-- Cliente -->
             <div>
-                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="select-cliente">Cliente</label>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400" for="select-cliente">Cliente</label>
                 <div class="relative">
-                    <input type="text" id="select-cliente" value="@(clienteAtual?.Nome)" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200 opacity-70 cursor-not-allowed" placeholder="Buscar cliente..." autocomplete="off" disabled required />
+                    <input type="text" id="select-cliente" value="@(clienteAtual?.Nome)" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl pl-10 h-11 text-slate-800 dark:text-slate-200 opacity-70 cursor-not-allowed" placeholder="Buscar cliente..." autocomplete="off" disabled required />
                     <input type="hidden" id="ID_Cliente" name="ID_Cliente" value="@Model.ID_Cliente" required />
-                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">person</span>
-                    <ul id="options-cliente" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
+                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">person</span>
+                    <ul id="options-cliente" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
                 </div>
             </div>
 
             <!-- Veículo -->
             <div>
-                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="select-veiculo">Veículo</label>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400" for="select-veiculo">Veículo</label>
                 <div class="relative">
-                    <input type="text" id="select-veiculo" value="@(veiculoAtual != null ? $"{veiculoAtual.Marca} {veiculoAtual.Modelo} - {veiculoAtual.Placa}" : "")" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200 opacity-70 cursor-not-allowed" placeholder="Buscar veículo do cliente..." autocomplete="off" disabled required />
+                    <input type="text" id="select-veiculo" value="@(veiculoAtual != null ? $"{veiculoAtual.Marca} {veiculoAtual.Modelo} - {veiculoAtual.Placa}" : "")" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl pl-10 h-11 text-slate-800 dark:text-slate-200 opacity-70 cursor-not-allowed" placeholder="Buscar veículo do cliente..." autocomplete="off" disabled required />
                     <input type="hidden" id="ID_Veiculo" name="ID_Veiculo" value="@Model.ID_Veiculo" required />
-                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">directions_car</span>
-                    <ul id="options-veiculo" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
+                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">directions_car</span>
+                    <ul id="options-veiculo" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
                 </div>
             </div>
 
             <!-- Status -->
             <div>
-                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="Status">Status</label>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400" for="Status">Status</label>
                 <div class="relative">
-                    <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-lg pl-10 pr-10 h-11 text-slate-800 dark:text-slate-200 outline-none opacity-70 cursor-not-allowed font-medium" id="Status" name="Status" disabled required>
+                    <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl pl-10 pr-10 h-11 text-slate-800 dark:text-slate-200 outline-none opacity-70 cursor-not-allowed font-medium" id="Status" name="Status" disabled required>
                         <option value="4" selected="@(Model.Status == 4 ? "selected" : null)">Orçamento</option>
                         <option value="0" selected="@(Model.Status == 0 ? "selected" : null)">Na Fila</option>
                         <option value="1" selected="@(Model.Status == 1 ? "selected" : null)">Em Manutenção</option>
                         <option value="2" selected="@(Model.Status == 2 ? "selected" : null)">Finalizado</option>
                         <option value="3" selected="@(Model.Status == 3 ? "selected" : null)">Cancelado</option>
                     </select>
-                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">info</span>
+                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">info</span>
                 </div>
             </div>
 
             <!-- Data de Entrada -->
             <div>
-                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="Dt_Entrada">Data de Entrada</label>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400" for="Dt_Entrada">Data de Entrada</label>
                 <div class="relative">
-                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200 opacity-70 cursor-not-allowed" id="Dt_Entrada" name="Dt_Entrada" type="date" value="@Model.Dt_Entrada.ToString("yyyy-MM-dd")" disabled required />
-                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">calendar_today</span>
+                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl pl-10 h-11 text-slate-800 dark:text-slate-200 opacity-70 cursor-not-allowed font-mono tabular-nums" id="Dt_Entrada" name="Dt_Entrada" type="date" value="@Model.Dt_Entrada.ToString("yyyy-MM-dd")" disabled required />
+                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">calendar_today</span>
                 </div>
             </div>
 
             <!-- Data de Saída -->
             <div>
-                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="Dt_Saida">Data de Saída</label>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400" for="Dt_Saida">Data de Saída</label>
                 <div class="relative">
-                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg pl-10 h-11 text-slate-800 dark:text-slate-200" id="Dt_Saida" name="Dt_Saida" type="date" value="@(Model.Dt_Saida?.ToString("yyyy-MM-dd"))" />
-                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none">event_available</span>
+                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl pl-10 h-11 text-slate-800 dark:text-slate-200 font-mono tabular-nums" id="Dt_Saida" name="Dt_Saida" type="date" value="@(Model.Dt_Saida?.ToString("yyyy-MM-dd"))" />
+                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">event_available</span>
                 </div>
+            </div>
+
+            <!-- Quilometragem (KM) -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400" for="Quilometragem">Quilometragem (KM)</label>
+                <div class="relative">
+                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl pl-10 pr-12 h-11 text-slate-800 dark:text-slate-200 font-mono tabular-nums" id="Quilometragem" name="Quilometragem" type="number" min="0" step="1" placeholder="Ex: 85000" value="@(Model.Quilometragem?.ToString() ?? "")" />
+                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">speed</span>
+                    <span class="absolute top-1/2 right-3.5 -translate-y-1/2 text-xs font-bold text-slate-400 uppercase pointer-events-none">KM</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Relato do Cliente e Diagnóstico Técnico -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 pt-6 border-t border-slate-200/80 dark:border-slate-800">
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400" for="DefeitoReclamado">
+                    <span class="flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-base text-amber-500" aria-hidden="true">record_voice_over</span>
+                        <span>Relato do Cliente (Defeito Reclamado)</span>
+                    </span>
+                </label>
+                <textarea class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl p-3 text-slate-800 dark:text-slate-200 text-sm placeholder:text-slate-400 resize-none h-24" id="DefeitoReclamado" name="DefeitoReclamado" maxlength="1000" placeholder="Ex: Barulho agudo na roda dianteira direita ao frear...">@Model.DefeitoReclamado</textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400" for="Diagnostico">
+                    <span class="flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">build</span>
+                        <span>Diagnóstico Técnico / Observações da Oficina</span>
+                    </span>
+                </label>
+                <textarea class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl p-3 text-slate-800 dark:text-slate-200 text-sm placeholder:text-slate-400 resize-none h-24" id="Diagnostico" name="Diagnostico" maxlength="1000" placeholder="Ex: Pastilhas de freio desgastadas abaixo do limite de segurança...">@Model.Diagnostico</textarea>
             </div>
         </div>
     </div>
 
     <!-- Itens do Serviço Subform -->
-    <div class="p-8 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
-        <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Itens do Serviço</h3>
+    <div class="p-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+        <h2 class="text-lg font-bold font-display tracking-tight text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Itens do Serviço</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-start mb-8">
             <div class="lg:col-span-1">
                 <div class="flex items-center justify-between mb-2 h-5">
-                    <label class="block text-sm font-semibold text-slate-600 dark:text-slate-300" for="item_tipo">Tipo</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" for="item_tipo">Tipo</label>
                 </div>
-                <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-lg px-4 h-11 text-slate-800 dark:text-slate-200 outline-none font-medium cursor-pointer" id="item_tipo" onchange="aoMudarTipoItem()">
+                <select class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl px-4 h-11 text-slate-800 dark:text-slate-200 outline-none font-medium cursor-pointer" id="item_tipo" onchange="aoMudarTipoItem()">
                     <option value="Peça">Peça</option>
                     <option value="Mão de Obra">Mão de Obra</option>
                 </select>
             </div>
             <div class="lg:col-span-1 relative">
                 <div class="flex items-center justify-between mb-2 h-5">
-                    <label class="block text-sm font-semibold text-slate-600 dark:text-slate-300 truncate" for="item_desc">Descrição / Peça</label>
-                    <span id="badge-estoque-disp" class="hidden text-xs font-semibold"></span>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" for="item_desc">Descrição / Peça</label>
+                    <span id="badge-estoque-disp" class="hidden text-xs font-semibold font-mono tabular-nums"></span>
                 </div>
-                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg h-11 px-4 text-slate-800 dark:text-slate-200" id="item_desc" placeholder="Buscar peça ou digitar..." type="text" autocomplete="off" />
+                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl h-11 px-4 text-slate-800 dark:text-slate-200" id="item_desc" placeholder="Buscar peça ou digitar..." type="text" autocomplete="off" />
                 <input type="hidden" id="item_id_peca" value="" />
-                <ul id="options-peca" class="hidden absolute left-0 right-0 z-30 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl max-h-48 overflow-y-auto mt-1 text-xs"></ul>
+                <ul id="options-peca" class="hidden absolute left-0 right-0 z-30 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-48 overflow-y-auto mt-1 text-xs"></ul>
             </div>
             <div>
                 <div class="flex items-center justify-between mb-2 h-5">
-                    <label class="block text-sm font-semibold text-slate-600 dark:text-slate-300" for="item_qtd">Quantidade</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" for="item_qtd">Quantidade</label>
                 </div>
-                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg h-11 px-4 text-slate-800 dark:text-slate-200" id="item_qtd" placeholder="0" type="number" step="1" min="1" value="1" oninput="validarEstoqueDigitado()" />
+                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl h-11 px-4 text-slate-800 dark:text-slate-200 font-mono tabular-nums" id="item_qtd" placeholder="0" type="number" step="1" min="1" value="1" oninput="validarEstoqueDigitado()" />
             </div>
             <div>
                 <div class="flex items-center justify-between mb-2 h-5">
-                    <label class="block text-sm font-semibold text-slate-600 dark:text-slate-300" for="item_valor">Valor Unitário</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" for="item_valor">Valor Unitário</label>
                 </div>
-                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border-transparent focus:border-primary focus:ring-primary rounded-lg h-11 px-4 text-slate-800 dark:text-slate-200" id="item_valor" placeholder="R$ 0,00" type="text" />
+                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl h-11 px-4 text-slate-800 dark:text-slate-200 font-mono tabular-nums" id="item_valor" placeholder="R$ 0,00" type="text" />
             </div>
             <div class="flex flex-col justify-end">
                 <div class="h-5 mb-2 hidden lg:block"></div>
-                <button id="btnAddItem" class="w-full h-11 flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold rounded-lg border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer" type="button">
-                    <span class="material-symbols-outlined text-sm">add</span>
-                    Adicionar Item
+                <button id="btnAddItem" class="w-full h-11 flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold rounded-xl border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer" type="button">
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">add</span>
+                    <span>Adicionar Item</span>
                 </button>
             </div>
         </div>
 
         <!-- Itens Table -->
-        <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
             <table class="w-full text-left border-collapse" id="itensTable">
                 <thead>
-                    <tr class="bg-slate-50 dark:bg-slate-800/50">
-                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Tipo</th>
-                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Descrição</th>
-                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Qtd</th>
-                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">V. Unitário</th>
-                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Total</th>
-                        <th class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400 text-center">Ações</th>
+                    <tr class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tipo</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Descrição</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Qtd</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">V. Unitário</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-center">Ações</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
@@ -139,9 +171,29 @@
                     </tr>
                 </tbody>
                 <tfoot>
-                    <tr class="bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-200 dark:border-slate-800 font-semibold">
-                        <td class="p-4 text-right" colspan="4">Valor Total:</td>
-                        <td class="p-4 text-primary" id="totalServicoVal">R$ 0,00</td>
+                    <tr class="bg-slate-50/50 dark:bg-slate-800/20 border-t border-slate-200 dark:border-slate-800 text-xs">
+                        <td class="p-3 text-right font-semibold text-slate-500 dark:text-slate-400" colspan="4">Subtotal (Itens):</td>
+                        <td class="p-3 text-slate-700 dark:text-slate-300 font-mono text-sm font-semibold tabular-nums" id="subtotalServicoVal">R$ 0,00</td>
+                        <td></td>
+                    </tr>
+                    <tr class="bg-slate-50/30 dark:bg-slate-800/10 text-xs">
+                        <td class="p-3 text-right font-semibold text-slate-500 dark:text-slate-400" colspan="4">
+                            <span class="inline-flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-emerald-600 dark:text-emerald-400">discount</span>
+                                <span>Desconto Especial:</span>
+                            </span>
+                        </td>
+                        <td class="p-2">
+                            <div class="relative max-w-[140px]">
+                                <input type="text" id="input_desconto" value="@(Model.Desconto.HasValue && Model.Desconto.Value > 0 ? Model.Desconto.Value.ToString("N2") : "")" placeholder="R$ 0,00" inputmode="decimal" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-emerald-500 focus:ring-emerald-500 rounded-lg h-8 px-2 text-xs font-mono tabular-nums text-slate-800 dark:text-slate-200" oninput="aoAlterarDesconto()" />
+                                <input type="hidden" id="Desconto" name="Desconto" value="@(Model.Desconto ?? 0)" />
+                            </div>
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr class="bg-slate-100/60 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 font-semibold">
+                        <td class="p-4 text-right font-display text-slate-800 dark:text-slate-100" colspan="4">Valor Total Final (Líquido):</td>
+                        <td class="p-4 text-primary font-mono text-base font-bold tabular-nums" id="totalServicoVal">R$ 0,00</td>
                         <td></td>
                     </tr>
                 </tfoot>
@@ -150,10 +202,10 @@
     </div>
 
     <!-- Actions -->
-    <div class="flex items-center justify-end gap-4 mt-8 pt-6">
-        <button onclick="history.back()" class="px-6 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors" type="button">Cancelar</button>
-        <button id="btnSubmit" class="px-8 py-2.5 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-primary to-sky-400 hover:opacity-90 transition-opacity flex items-center gap-2" type="submit">
-            <svg id="spinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+    <div class="flex items-center justify-end gap-4 mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
+        <button onclick="history.back()" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors cursor-pointer" type="button">Cancelar</button>
+        <button id="btnSubmit" class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-primary hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all flex items-center gap-2 cursor-pointer" type="submit">
+            <svg id="spinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
@@ -173,6 +225,7 @@
 
         // --- MÁSCARA DE MOEDA ---
         aplicarMascaraMoedaInput(document.getElementById('item_valor'));
+        aplicarMascaraMoedaInput(document.getElementById('input_desconto'));
 
         // --- SELECT CUSTOMIZADOS ---
         function setupCustomSelect(inputId, hiddenId, listId, urlSearch, onSelectCallback = null) {
@@ -437,7 +490,7 @@
 
             if (!servicoItens || servicoItens.length === 0) {
                 emptyRow.classList.remove('hidden');
-                document.getElementById('totalServicoVal').textContent = 'R$ 0,00';
+                recalcularTotais();
                 return;
             }
 
@@ -457,9 +510,9 @@
                 tr.innerHTML = `
                     <td class="p-4 text-sm text-slate-700 dark:text-slate-300">${tipo}</td>
                     <td class="p-4 text-sm text-slate-700 dark:text-slate-300 font-medium">${descricao}</td>
-                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300">${quantidade}</td>
-                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300">${valorUnitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                    <td class="p-4 text-sm font-semibold text-slate-900 dark:text-white">${itemTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300 tabular-nums">${quantidade}</td>
+                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300 tabular-nums">${valorUnitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td class="p-4 text-sm font-semibold text-slate-900 dark:text-white tabular-nums">${itemTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                     <td class="p-4 text-center">
                         <button type="button" onclick="removeItem(${index})" class="p-1 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/30 rounded transition-colors">
                             <span class="material-symbols-outlined text-base">delete</span>
@@ -469,7 +522,38 @@
                 tbody.appendChild(tr);
             });
 
-            document.getElementById('totalServicoVal').textContent = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            recalcularTotais();
+        }
+
+        function recalcularTotais() {
+            let subtotal = 0;
+            servicoItens.forEach(item => {
+                const quantidade = Number(item.quantidade ?? item.Quantidade ?? 1);
+                const valorUnitario = Number(item.valorUnitario ?? item.ValorUnitario ?? 0);
+                subtotal += (quantidade * valorUnitario);
+            });
+
+            const subtotalEl = document.getElementById('subtotalServicoVal');
+            if (subtotalEl) {
+                subtotalEl.textContent = subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
+
+            const inputDesc = document.getElementById('input_desconto');
+            const hiddenDesc = document.getElementById('Desconto');
+            const descontoVal = inputDesc ? parseMoedaParaFloat(inputDesc.value) : 0;
+            if (hiddenDesc) {
+                hiddenDesc.value = (isNaN(descontoVal) ? 0 : descontoVal).toFixed(2);
+            }
+
+            const totalLiquido = Math.max(0, subtotal - (isNaN(descontoVal) ? 0 : descontoVal));
+            const totalEl = document.getElementById('totalServicoVal');
+            if (totalEl) {
+                totalEl.textContent = totalLiquido.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
+        }
+
+        function aoAlterarDesconto() {
+            recalcularTotais();
         }
 
         function removeItem(index) {

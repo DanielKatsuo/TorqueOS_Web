@@ -2,35 +2,73 @@
 @{
     ViewData["Title"] = "Cadastrar Serviço";
     ViewData["Subtitle"] = "Registre os detalhes de um novo serviço para clientes e veículos.";
-    var clientes = ViewBag.Clientes as List<Clientes> ?? new List<Clientes>();
-    var veiculos = ViewBag.Veiculos as List<TorqueOS_Domain.Entities.Veiculos> ?? new List<TorqueOS_Domain.Entities.Veiculos>();
+    var clientePreId = ViewBag.ClientePreSelecionadoId as int?;
+    var clientePreNome = ViewBag.ClientePreSelecionadoNome as string ?? "";
+    var veiculoPreId = ViewBag.VeiculoPreSelecionadoId as int?;
+    var veiculoPreDesc = ViewBag.VeiculoPreSelecionadoDesc as string ?? "";
 }
 
 <form id="formServico" method="post" action="/Servicos/Cadastrar" class="space-y-8">
     <input type="hidden" id="ItensJson" name="ItensJson" />
 
     <div class="p-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800">
-        <h2 class="font-display text-lg font-bold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200/80 dark:border-slate-800 pb-4">Dados do Serviço</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6 border-b border-slate-200/80 dark:border-slate-800 pb-4">
+            <div>
+                <h2 class="font-display text-lg font-bold text-slate-800 dark:text-slate-100">Dados do Serviço</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Busque diretamente pela <strong>Placa/Veículo</strong> ou pelo <strong>Cliente</strong> — o vínculo é preenchido automaticamente.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="abrirModalQuickCliente()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-primary/10 hover:text-primary text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                    <span class="material-icons-outlined text-sm" aria-hidden="true">person_add</span>
+                    <span>+ Novo Cliente</span>
+                </button>
+                <button type="button" onclick="abrirModalQuickVeiculo()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-primary/10 hover:text-primary text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                    <span class="material-icons-outlined text-sm" aria-hidden="true">directions_car</span>
+                    <span>+ Novo Veículo</span>
+                </button>
+            </div>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
             <!-- Cliente -->
             <div>
-                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="select-cliente">Cliente</label>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="block text-sm font-semibold text-slate-600 dark:text-slate-300" for="select-cliente">Cliente *</label>
+                    <button type="button" onclick="abrirModalQuickCliente(document.getElementById('select-cliente').value)" class="text-xs font-bold text-primary hover:underline flex items-center gap-0.5 cursor-pointer" title="Cadastrar novo cliente sem sair da O.S.">
+                        <span class="material-icons-outlined text-xs" aria-hidden="true">add</span>
+                        <span>Cadastrar rápido</span>
+                    </button>
+                </div>
                 <div class="relative">
-                    <input type="text" id="select-cliente" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options-cliente" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl pl-10 h-11 text-slate-800 dark:text-slate-200" placeholder="Buscar cliente…" autocomplete="off" required />
-                    <input type="hidden" id="ID_Cliente" name="ID_Cliente" required />
+                    <input type="text" id="select-cliente" value="@clientePreNome" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options-cliente" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl pl-10 pr-9 h-11 text-slate-800 dark:text-slate-200" placeholder="Buscar cliente por nome ou telefone…" autocomplete="off" required />
+                    <input type="hidden" id="ID_Cliente" name="ID_Cliente" value="@(clientePreId?.ToString() ?? "")" required />
                     <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">person</span>
-                    <ul id="options-cliente" role="listbox" aria-label="Lista de clientes" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
+                    <button type="button" id="btn-limpar-cliente" onclick="limparSelecaoCliente()" aria-label="Limpar cliente selecionado" title="Limpar seleção" class="@(clientePreId.HasValue ? "" : "hidden") absolute top-1/2 right-2.5 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition">
+                        <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+                    </button>
+                    <ul id="options-cliente" role="listbox" aria-label="Lista de clientes" class="hidden absolute z-20 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-56 overflow-y-auto mt-1 divide-y divide-slate-100 dark:divide-slate-700/50"></ul>
                 </div>
             </div>
 
-            <!-- Veículo -->
+            <!-- Veículo / Placa -->
             <div>
-                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="select-veiculo">Veículo</label>
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <label class="block text-sm font-semibold text-slate-600 dark:text-slate-300" for="select-veiculo">Veículo / Placa *</label>
+                        <span id="badge-veiculos-cliente" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary"></span>
+                    </div>
+                    <button type="button" onclick="abrirModalQuickVeiculo(document.getElementById('select-veiculo').value)" class="text-xs font-bold text-primary hover:underline flex items-center gap-0.5 cursor-pointer" title="Cadastrar novo veículo sem sair da O.S.">
+                        <span class="material-icons-outlined text-xs" aria-hidden="true">add</span>
+                        <span>Cadastrar rápido</span>
+                    </button>
+                </div>
                 <div class="relative">
-                    <input type="text" id="select-veiculo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options-veiculo" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl pl-10 h-11 text-slate-800 dark:text-slate-200" placeholder="Buscar veículo do cliente…" autocomplete="off" disabled required />
-                    <input type="hidden" id="ID_Veiculo" name="ID_Veiculo" required />
+                    <input type="text" id="select-veiculo" value="@veiculoPreDesc" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options-veiculo" class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl pl-10 pr-9 h-11 text-slate-800 dark:text-slate-200" placeholder="Digite a placa, modelo ou escolha o cliente…" autocomplete="off" required />
+                    <input type="hidden" id="ID_Veiculo" name="ID_Veiculo" value="@(veiculoPreId?.ToString() ?? "")" required />
                     <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">directions_car</span>
-                    <ul id="options-veiculo" role="listbox" aria-label="Lista de veículos" class="hidden absolute z-10 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg max-h-48 overflow-y-auto mt-1"></ul>
+                    <button type="button" id="btn-limpar-veiculo" onclick="limparSelecaoVeiculo()" aria-label="Limpar veículo selecionado" title="Limpar veículo" class="@(veiculoPreId.HasValue ? "" : "hidden") absolute top-1/2 right-2.5 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition">
+                        <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+                    </button>
+                    <ul id="options-veiculo" role="listbox" aria-label="Lista de veículos" class="hidden absolute z-20 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-56 overflow-y-auto mt-1 divide-y divide-slate-100 dark:divide-slate-700/50"></ul>
                 </div>
             </div>
 
@@ -65,6 +103,38 @@
                     <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl pl-10 h-11 text-slate-800 dark:text-slate-200 font-mono tabular-nums" id="Dt_Saida" name="Dt_Saida" type="date" />
                     <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">event_available</span>
                 </div>
+            </div>
+
+            <!-- Quilometragem (KM) -->
+            <div>
+                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="Quilometragem">Quilometragem (KM)</label>
+                <div class="relative">
+                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl pl-10 pr-12 h-11 text-slate-800 dark:text-slate-200 font-mono tabular-nums" id="Quilometragem" name="Quilometragem" type="number" min="0" step="1" placeholder="Ex: 85000" value="@(ViewBag.VeiculoQuilometragem != null ? ViewBag.VeiculoQuilometragem.ToString() : "")" />
+                    <span class="material-symbols-outlined text-slate-400 absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">speed</span>
+                    <span class="absolute top-1/2 right-3.5 -translate-y-1/2 text-xs font-bold text-slate-400 uppercase pointer-events-none">KM</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Relato do Cliente e Diagnóstico Técnico -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 pt-6 border-t border-slate-200/80 dark:border-slate-800">
+            <div>
+                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="DefeitoReclamado">
+                    <span class="flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-base text-amber-500" aria-hidden="true">record_voice_over</span>
+                        <span>Relato do Cliente (Defeito Reclamado)</span>
+                    </span>
+                </label>
+                <textarea class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl p-3 text-slate-800 dark:text-slate-200 text-sm placeholder:text-slate-400 resize-none h-24" id="DefeitoReclamado" name="DefeitoReclamado" maxlength="1000" placeholder="Ex: Barulho agudo na roda dianteira direita ao frear, pedal vibrando levemente..."></textarea>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-2 text-slate-600 dark:text-slate-300" for="Diagnostico">
+                    <span class="flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">build</span>
+                        <span>Diagnóstico Técnico / Observações da Oficina</span>
+                    </span>
+                </label>
+                <textarea class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 focus:border-primary focus:ring-primary rounded-xl p-3 text-slate-800 dark:text-slate-200 text-sm placeholder:text-slate-400 resize-none h-24" id="Diagnostico" name="Diagnostico" maxlength="1000" placeholder="Ex: Pastilhas de freio desgastadas abaixo do limite de segurança. Disco dianteiro necessita passe ou troca..."></textarea>
             </div>
         </div>
     </div>
@@ -113,16 +183,16 @@
         </div>
 
         <!-- Itens Table -->
-        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
             <table class="w-full text-left border-collapse" id="itensTable">
                 <thead>
-                    <tr class="bg-slate-50 dark:bg-slate-800/50">
-                        <th scope="col" class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Tipo</th>
-                        <th scope="col" class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Descrição</th>
-                        <th scope="col" class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Qtd</th>
-                        <th scope="col" class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">V. Unitário</th>
-                        <th scope="col" class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Total</th>
-                        <th scope="col" class="p-4 text-xs font-bold uppercase text-slate-500 dark:text-slate-400 text-center">Ações</th>
+                    <tr class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tipo</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Descrição</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Qtd</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">V. Unitário</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total</th>
+                        <th scope="col" class="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-center">Ações</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
@@ -133,8 +203,28 @@
                     </tr>
                 </tbody>
                 <tfoot>
-                    <tr class="bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-200 dark:border-slate-800 font-semibold">
-                        <td class="p-4 text-right font-display" colspan="4">Valor Total:</td>
+                    <tr class="bg-slate-50/50 dark:bg-slate-800/20 border-t border-slate-200 dark:border-slate-800 text-xs">
+                        <td class="p-3 text-right font-semibold text-slate-500 dark:text-slate-400" colspan="4">Subtotal (Itens):</td>
+                        <td class="p-3 text-slate-700 dark:text-slate-300 font-mono text-sm font-semibold tabular-nums" id="subtotalServicoVal">R$ 0,00</td>
+                        <td></td>
+                    </tr>
+                    <tr class="bg-slate-50/30 dark:bg-slate-800/10 text-xs">
+                        <td class="p-3 text-right font-semibold text-slate-500 dark:text-slate-400" colspan="4">
+                            <span class="inline-flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-emerald-600 dark:text-emerald-400">discount</span>
+                                <span>Desconto Especial:</span>
+                            </span>
+                        </td>
+                        <td class="p-2">
+                            <div class="relative max-w-[140px]">
+                                <input type="text" id="input_desconto" placeholder="R$ 0,00" inputmode="decimal" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-emerald-500 focus:ring-emerald-500 rounded-lg h-8 px-2 text-xs font-mono tabular-nums text-slate-800 dark:text-slate-200" oninput="aoAlterarDesconto()" />
+                                <input type="hidden" id="Desconto" name="Desconto" value="0" />
+                            </div>
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr class="bg-slate-100/60 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 font-semibold">
+                        <td class="p-4 text-right font-display text-slate-800 dark:text-slate-100" colspan="4">Valor Total Final (Líquido):</td>
                         <td class="p-4 text-primary font-mono text-base font-bold tabular-nums" id="totalServicoVal">R$ 0,00</td>
                         <td></td>
                     </tr>
@@ -144,9 +234,9 @@
     </div>
 
     <!-- Actions -->
-    <div class="flex items-center justify-end gap-4 mt-8 pt-6">
+    <div class="flex items-center justify-end gap-4 mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
         <a href="/Servicos" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors inline-flex items-center">Cancelar</a>
-        <button id="btnSubmit" class="px-8 py-2.5 rounded-xl text-sm font-semibold text-white bg-primary hover:bg-[#0052cc] shadow-md shadow-primary/20 active:scale-[0.99] transition-all flex items-center gap-2 cursor-pointer" type="submit">
+        <button id="btnSubmit" class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-primary hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all flex items-center gap-2 cursor-pointer" type="submit">
             <svg id="spinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -156,88 +246,522 @@
     </div>
 </form>
 
+<!-- Modal Rápido: Novo Cliente -->
+<div id="modalQuickCliente" role="dialog" aria-modal="true" aria-labelledby="modalQuickClienteTitulo" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden my-8">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center">
+                    <span class="material-icons-outlined text-xl" aria-hidden="true">person_add</span>
+                </div>
+                <div>
+                    <h3 id="modalQuickClienteTitulo" class="text-base font-bold font-display text-slate-900 dark:text-white">Novo Cliente Rápido</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Cadastre e selecione sem sair da Ordem de Serviço</p>
+                </div>
+            </div>
+            <button type="button" onclick="fecharModalAcessivel('modalQuickCliente')" aria-label="Fechar modal de cliente" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+            </button>
+        </div>
+        <form id="formQuickCliente" onsubmit="salvarQuickCliente(event)" class="p-6 space-y-4">
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="quick_cliente_nome">Nome Completo *</label>
+                <input type="text" id="quick_cliente_nome" name="NomeCliente" required placeholder="Ex: João da Silva" autocomplete="off"
+                       class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="quick_cliente_telefone">Telefone / WhatsApp *</label>
+                <input type="tel" id="quick_cliente_telefone" name="Telefone" required placeholder="(00) 00000-0000" inputmode="tel" autocomplete="off"
+                       class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-mono tabular-nums focus:ring-2 focus:ring-primary focus:outline-none" />
+            </div>
+            <input type="hidden" id="quick_cliente_abrir_veiculo" value="false" />
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-end gap-2">
+                <button type="button" onclick="fecharModalAcessivel('modalQuickCliente')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    Cancelar
+                </button>
+                <button type="submit" onclick="document.getElementById('quick_cliente_abrir_veiculo').value='false'" id="btnSalvarQuickCliente" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition cursor-pointer">
+                    Apenas Salvar
+                </button>
+                <button type="submit" onclick="document.getElementById('quick_cliente_abrir_veiculo').value='true'" id="btnSalvarQuickClienteEVeiculo" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-white transition flex items-center gap-1.5 shadow-lg shadow-primary/20 cursor-pointer">
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">directions_car</span>
+                    <span>Salvar + Cadastrar Veículo</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Rápido: Novo Veículo -->
+<div id="modalQuickVeiculo" role="dialog" aria-modal="true" aria-labelledby="modalQuickVeiculoTitulo" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden my-8">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center">
+                    <span class="material-icons-outlined text-xl" aria-hidden="true">directions_car</span>
+                </div>
+                <div>
+                    <h3 id="modalQuickVeiculoTitulo" class="text-base font-bold font-display text-slate-900 dark:text-white">Novo Veículo Rápido</h3>
+                    <p id="modalQuickVeiculoSubtitulo" class="text-xs text-slate-500 dark:text-slate-400">Vincule um novo veículo diretamente na O.S.</p>
+                </div>
+            </div>
+            <button type="button" onclick="fecharModalAcessivel('modalQuickVeiculo')" aria-label="Fechar modal de veículo" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+            </button>
+        </div>
+        <form id="formQuickVeiculo" onsubmit="salvarQuickVeiculo(event)" class="p-6 space-y-4">
+            <div id="quick_veiculo_cliente_banner" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="material-symbols-outlined text-primary text-lg" aria-hidden="true">person</span>
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Proprietário</span>
+                        <span id="quick_veiculo_cliente_nome" class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate block">Selecione um cliente</span>
+                    </div>
+                </div>
+                <button type="button" onclick="trocarClienteNoModalVeiculo()" class="text-xs font-bold text-primary hover:underline cursor-pointer">
+                    Novo Cliente
+                </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="quick_veiculo_placa">Placa *</label>
+                    <input type="text" id="quick_veiculo_placa" name="Placa" required maxlength="8" placeholder="ABC-1234" autocomplete="off" spellcheck="false"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-mono font-bold uppercase tracking-widest focus:ring-2 focus:ring-primary focus:outline-none" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="quick_veiculo_ano">Ano *</label>
+                    <input type="text" id="quick_veiculo_ano" name="Ano" required maxlength="4" inputmode="numeric" placeholder="Ex: 2022" autocomplete="off"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-mono tabular-nums focus:ring-2 focus:ring-primary focus:outline-none" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="quick_veiculo_marca">Marca *</label>
+                    <input type="text" id="quick_veiculo_marca" name="Marca" required placeholder="Ex: Volkswagen" autocomplete="off"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="quick_veiculo_modelo">Modelo *</label>
+                    <input type="text" id="quick_veiculo_modelo" name="Modelo" required placeholder="Ex: Gol 1.6" autocomplete="off"
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                </div>
+            </div>
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
+                <button type="button" onclick="fecharModalAcessivel('modalQuickVeiculo')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    Cancelar
+                </button>
+                <button type="submit" id="btnSalvarQuickVeiculo" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-white transition flex items-center gap-2 shadow-lg shadow-primary/20 cursor-pointer">
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">check</span>
+                    <span id="btnSalvarQuickVeiculoTexto">Salvar e Selecionar</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 @section Scripts {
     <script>
         let servicoItens = [];
+        let veiculosDoClienteCache = [];
 
-        // --- MÁSCARA DE MOEDA ---
+        // --- MÁSCARAS ---
         aplicarMascaraMoedaInput(document.getElementById('item_valor'));
+        aplicarMascaraMoedaInput(document.getElementById('input_desconto'));
+        initPhoneMask('#quick_cliente_telefone');
 
-        // --- SELECT CUSTOMIZADOS ---
-        function setupCustomSelect(inputId, hiddenId, listId, urlSearch, onSelectCallback = null) {
-            const input = document.getElementById(inputId);
-            const hidden = document.getElementById(hiddenId);
-            const list = document.getElementById(listId);
-            let debounceTimer;
+        const quickPlacaInput = document.getElementById('quick_veiculo_placa');
+        quickPlacaInput.addEventListener('input', function (e) {
+            let value = e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            if (value.length > 3 && value.length <= 7 && /^[0-9]+$/.test(value.charAt(3))) {
+                value = value.substring(0, 3) + '-' + value.substring(3, 7);
+            }
+            e.target.value = value;
+        });
 
-            input.addEventListener('input', function() {
-                const term = this.value;
-                if(term.length < 2) {
-                    list.classList.add('hidden');
-                    return;
-                }
+        const quickAnoInput = document.getElementById('quick_veiculo_ano');
+        quickAnoInput.addEventListener('input', function (e) {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '').substring(0, 4);
+        });
 
-                clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(() => {
-                    let fetchUrl = urlSearch;
-                    if (typeof urlSearch === 'function') {
-                        fetchUrl = urlSearch(term);
-                        if (!fetchUrl) return;
+        // --- ELEMENTOS DE SELEÇÃO DE CLIENTE E VEÍCULO ---
+        const clienteInput = document.getElementById('select-cliente');
+        const clienteHidden = document.getElementById('ID_Cliente');
+        const clienteList = document.getElementById('options-cliente');
+        const btnLimparCliente = document.getElementById('btn-limpar-cliente');
+
+        const veiculoInput = document.getElementById('select-veiculo');
+        const veiculoHidden = document.getElementById('ID_Veiculo');
+        const veiculoList = document.getElementById('options-veiculo');
+        const btnLimparVeiculo = document.getElementById('btn-limpar-veiculo');
+        const badgeVeiculosCliente = document.getElementById('badge-veiculos-cliente');
+
+        let timerBuscaCliente = null;
+        let timerBuscaVeiculo = null;
+
+        function atualizarBotoesLimpar() {
+            if (clienteHidden.value || clienteInput.value) {
+                btnLimparCliente.classList.remove('hidden');
+            } else {
+                btnLimparCliente.classList.add('hidden');
+            }
+
+            if (veiculoHidden.value || veiculoInput.value) {
+                btnLimparVeiculo.classList.remove('hidden');
+            } else {
+                btnLimparVeiculo.classList.add('hidden');
+            }
+        }
+
+        function definirClienteSelecionado(id, nome, carregarVeiculos = true) {
+            clienteHidden.value = id;
+            clienteInput.value = nome;
+            clienteList.classList.add('hidden');
+            atualizarBotoesLimpar();
+
+            if (carregarVeiculos && id) {
+                carregarVeiculosDoCliente(id);
+            }
+        }
+
+        function definirVeiculoSelecionado(veiculo) {
+            veiculoHidden.value = veiculo.id;
+            veiculoInput.value = veiculo.descricao;
+            veiculoList.classList.add('hidden');
+
+            // Preenche Quilometragem se disponível no veículo e o campo estiver vazio
+            const kmInput = document.getElementById('Quilometragem');
+            if (kmInput && veiculo.quilometragem !== undefined && veiculo.quilometragem !== null) {
+                kmInput.value = veiculo.quilometragem;
+            }
+
+            // Se o veículo possui proprietário e o cliente ainda não estava selecionado (ou era outro), preenche automaticamente!
+            if (veiculo.clienteId && String(clienteHidden.value) !== String(veiculo.clienteId)) {
+                clienteHidden.value = veiculo.clienteId;
+                clienteInput.value = veiculo.clienteNome || '';
+                notificacaoInfo(`Cliente "${veiculo.clienteNome}" preenchido automaticamente pela placa.`);
+            }
+            atualizarBotoesLimpar();
+        }
+
+        function limparSelecaoCliente() {
+            clienteHidden.value = '';
+            clienteInput.value = '';
+            veiculoHidden.value = '';
+            veiculoInput.value = '';
+            veiculosDoClienteCache = [];
+            badgeVeiculosCliente.classList.add('hidden');
+            clienteList.classList.add('hidden');
+            veiculoList.classList.add('hidden');
+            atualizarBotoesLimpar();
+            clienteInput.focus();
+        }
+
+        function limparSelecaoVeiculo() {
+            veiculoHidden.value = '';
+            veiculoInput.value = '';
+            veiculoList.classList.add('hidden');
+            atualizarBotoesLimpar();
+            veiculoInput.focus();
+        }
+
+        function carregarVeiculosDoCliente(clienteId) {
+            fetch(`/Veiculos/BuscarVeiculosPorCliente?clienteId=${clienteId}`)
+                .then(r => r.json())
+                .then(data => {
+                    veiculosDoClienteCache = data || [];
+                    if (veiculosDoClienteCache.length === 1) {
+                        // Seleciona automaticamente o único veículo do cliente!
+                        const unico = veiculosDoClienteCache[0];
+                        veiculoHidden.value = unico.id;
+                        veiculoInput.value = unico.descricao;
+                        const kmInput = document.getElementById('Quilometragem');
+                        if (kmInput && unico.quilometragem !== undefined && unico.quilometragem !== null) {
+                            kmInput.value = unico.quilometragem;
+                        }
+                        badgeVeiculosCliente.textContent = "1 veículo vinculado";
+                        badgeVeiculosCliente.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400";
+                        badgeVeiculosCliente.classList.remove('hidden');
+                        atualizarBotoesLimpar();
+                    } else if (veiculosDoClienteCache.length > 1) {
+                        veiculoHidden.value = '';
+                        veiculoInput.value = '';
+                        badgeVeiculosCliente.textContent = `${veiculosDoClienteCache.length} veículos disponíveis`;
+                        badgeVeiculosCliente.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary";
+                        badgeVeiculosCliente.classList.remove('hidden');
+                        atualizarBotoesLimpar();
+                        renderizarOpcoesVeiculo(veiculosDoClienteCache, '', false);
                     } else {
-                        fetchUrl = urlSearch + "?q=" + encodeURIComponent(term);
+                        veiculoHidden.value = '';
+                        veiculoInput.value = '';
+                        badgeVeiculosCliente.textContent = "Sem veículos";
+                        badgeVeiculosCliente.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400";
+                        badgeVeiculosCliente.classList.remove('hidden');
+                        atualizarBotoesLimpar();
+                        renderizarOpcoesVeiculo([], '', false);
                     }
+                })
+                .catch(err => console.error(err));
+        }
 
-                    fetch(fetchUrl)
-                        .then(res => res.json())
-                        .then(data => {
-                            list.innerHTML = '';
-                            if(data.length === 0) {
-                                list.innerHTML = '<li class="p-3 text-sm text-slate-500">Nenhum resultado encontrado</li>';
-                            } else {
-                                data.forEach(item => {
-                                    const li = document.createElement('li');
-                                    li.className = 'p-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer transition-colors';
-                                    li.textContent = item.descricao || item.nome;
-                                    li.onclick = () => {
-                                        input.value = li.textContent;
-                                        hidden.value = item.id || item.iD_Cliente;
-                                        list.classList.add('hidden');
-                                        if(onSelectCallback) onSelectCallback(item);
-                                    };
-                                    list.appendChild(li);
-                                });
-                            }
-                            list.classList.remove('hidden');
-                        })
-                        .catch(err => console.error(err));
-                }, 300);
-            });
+        // Busca de Clientes
+        clienteInput.addEventListener('input', function () {
+            const term = this.value.trim();
+            clienteHidden.value = '';
+            atualizarBotoesLimpar();
 
-            document.addEventListener('click', function(e) {
-                if(!input.contains(e.target) && !list.contains(e.target)) {
-                    list.classList.add('hidden');
+            if (term.length < 1) {
+                clienteList.classList.add('hidden');
+                return;
+            }
+
+            clearTimeout(timerBuscaCliente);
+            timerBuscaCliente = setTimeout(() => {
+                fetch(`/Clientes/BuscarClientesParaSelect?q=${encodeURIComponent(term)}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        clienteList.innerHTML = '';
+                        if (data && data.length > 0) {
+                            data.forEach(item => {
+                                const li = document.createElement('li');
+                                li.className = 'px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-primary/10 cursor-pointer flex items-center justify-between transition-colors';
+                                const telFormatado = item.telefone ? mascaraTelefone(item.telefone) : '';
+                                li.innerHTML = `
+                                    <span class="font-semibold">${item.nome}</span>
+                                    ${telFormatado ? `<span class="text-xs font-mono text-slate-400">${telFormatado}</span>` : ''}
+                                `;
+                                li.onclick = () => definirClienteSelecionado(item.id, item.nome, true);
+                                clienteList.appendChild(li);
+                            });
+                        } else {
+                            const emptyLi = document.createElement('li');
+                            emptyLi.className = 'px-4 py-2.5 text-xs text-slate-400 italic';
+                            emptyLi.textContent = 'Nenhum cliente encontrado com esse termo.';
+                            clienteList.appendChild(emptyLi);
+                        }
+
+                        // Atalho rápido sempre disponível no rodapé da lista
+                        const createLi = document.createElement('li');
+                        createLi.className = 'px-4 py-2.5 text-xs font-bold text-primary bg-primary/5 hover:bg-primary/15 cursor-pointer flex items-center gap-1.5 transition-colors';
+                        createLi.innerHTML = `<span class="material-icons-outlined text-sm">person_add</span><span>+ Cadastrar novo cliente "${term}"</span>`;
+                        createLi.onclick = () => {
+                            clienteList.classList.add('hidden');
+                            abrirModalQuickCliente(term);
+                        };
+                        clienteList.appendChild(createLi);
+                        clienteList.classList.remove('hidden');
+                    })
+                    .catch(err => console.error(err));
+            }, 220);
+        });
+
+        function renderizarOpcoesVeiculo(lista, termoDigitado, mostrarProprietario) {
+            veiculoList.innerHTML = '';
+            if (lista && lista.length > 0) {
+                lista.forEach(v => {
+                    const li = document.createElement('li');
+                    li.className = 'px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-primary/10 cursor-pointer flex items-center justify-between gap-2 transition-colors';
+                    li.innerHTML = `
+                        <div class="min-w-0">
+                            <div class="font-semibold text-slate-800 dark:text-slate-100 truncate">${v.marca || ''} ${v.modelo || ''}</div>
+                            ${mostrarProprietario && v.clienteNome ? `<div class="text-[11px] text-slate-400 truncate">Proprietário: <strong class="text-slate-600 dark:text-slate-300">${v.clienteNome}</strong></div>` : ''}
+                        </div>
+                        ${v.placa ? `<span class="placa-badge text-xs shrink-0">${v.placa}</span>` : ''}
+                    `;
+                    li.onclick = () => definirVeiculoSelecionado(v);
+                    veiculoList.appendChild(li);
+                });
+            } else {
+                const emptyLi = document.createElement('li');
+                emptyLi.className = 'px-4 py-2.5 text-xs text-slate-400 italic';
+                emptyLi.textContent = clienteHidden.value
+                    ? 'Nenhum veículo encontrado para este cliente.'
+                    : 'Nenhum veículo encontrado pela placa/modelo.';
+                veiculoList.appendChild(emptyLi);
+            }
+
+            const createLi = document.createElement('li');
+            createLi.className = 'px-4 py-2.5 text-xs font-bold text-primary bg-primary/5 hover:bg-primary/15 cursor-pointer flex items-center gap-1.5 transition-colors';
+            createLi.innerHTML = `<span class="material-icons-outlined text-sm">add_circle_outline</span><span>+ Cadastrar novo veículo ${termoDigitado ? `"${termoDigitado.toUpperCase()}"` : ''}</span>`;
+            createLi.onclick = () => {
+                veiculoList.classList.add('hidden');
+                abrirModalQuickVeiculo(termoDigitado);
+            };
+            veiculoList.appendChild(createLi);
+            veiculoList.classList.remove('hidden');
+        }
+
+        // Ao focar no campo de veículo: se já tem cliente selecionado e ainda não escolheu veículo, mostra os veículos do cliente imediatamente
+        veiculoInput.addEventListener('focus', function () {
+            if (clienteHidden.value && !veiculoHidden.value && veiculosDoClienteCache.length > 0) {
+                renderizarOpcoesVeiculo(veiculosDoClienteCache, this.value.trim(), false);
+            }
+        });
+
+        // Busca de Veículos (por cliente ou busca global por Placa/Modelo)
+        veiculoInput.addEventListener('input', function () {
+            const term = this.value.trim();
+            veiculoHidden.value = '';
+            atualizarBotoesLimpar();
+
+            const clienteId = clienteHidden.value;
+
+            if (term.length === 0) {
+                if (clienteId && veiculosDoClienteCache.length > 0) {
+                    renderizarOpcoesVeiculo(veiculosDoClienteCache, '', false);
+                } else {
+                    veiculoList.classList.add('hidden');
+                }
+                return;
+            }
+
+            clearTimeout(timerBuscaVeiculo);
+            timerBuscaVeiculo = setTimeout(() => {
+                const url = clienteId
+                    ? `/Veiculos/BuscarVeiculosPorCliente?clienteId=${clienteId}&q=${encodeURIComponent(term)}`
+                    : `/Veiculos/BuscarVeiculosParaSelect?q=${encodeURIComponent(term)}`;
+
+                fetch(url)
+                    .then(r => r.json())
+                    .then(data => {
+                        renderizarOpcoesVeiculo(data || [], term, !clienteId);
+                    })
+                    .catch(err => console.error(err));
+            }, 220);
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!clienteInput.contains(e.target) && !clienteList.contains(e.target)) {
+                clienteList.classList.add('hidden');
+            }
+            if (!veiculoInput.contains(e.target) && !veiculoList.contains(e.target)) {
+                veiculoList.classList.add('hidden');
+            }
+        });
+
+        // Se o cliente veio pré-selecionado pela URL, carrega a lista de veículos dele no cache
+        if (clienteHidden.value && !veiculoHidden.value) {
+            carregarVeiculosDoCliente(clienteHidden.value);
+        }
+
+        // --- MODAIS DE CADASTRO RÁPIDO (CLIENTE & VEÍCULO) ---
+        function abrirModalQuickCliente(nomeSugerido = '') {
+            document.getElementById('formQuickCliente').reset();
+            if (nomeSugerido && !clienteHidden.value) {
+                document.getElementById('quick_cliente_nome').value = nomeSugerido;
+            }
+            abrirModalAcessivel('modalQuickCliente', 'quick_cliente_nome');
+        }
+
+        function salvarQuickCliente(e) {
+            e.preventDefault();
+            const nome = document.getElementById('quick_cliente_nome').value.trim();
+            const telefone = document.getElementById('quick_cliente_telefone').value.trim();
+            const abrirVeiculo = document.getElementById('quick_cliente_abrir_veiculo').value === 'true';
+
+            if (!nome || !telefone) {
+                notificaoAviso("Preencha o nome e o telefone do cliente.");
+                return;
+            }
+
+            const btn1 = document.getElementById('btnSalvarQuickCliente');
+            const btn2 = document.getElementById('btnSalvarQuickClienteEVeiculo');
+            btn1.disabled = true;
+            btn2.disabled = true;
+
+            $.ajax({
+                url: '/Clientes/CadastrarCliente',
+                type: 'POST',
+                data: { NomeCliente: nome, Telefone: telefone },
+                success: function (resp) {
+                    fecharModalAcessivel('modalQuickCliente');
+                    if (resp && resp.id) {
+                        definirClienteSelecionado(resp.id, resp.nome || nome, !abrirVeiculo);
+                    }
+                    notifcacaoSucesso(`Cliente "${nome}" cadastrado e selecionado!`);
+                    if (abrirVeiculo) {
+                        setTimeout(() => abrirModalQuickVeiculo(), 150);
+                    }
+                },
+                error: function (xhr) {
+                    notificacaoErro(xhr.responseText || "Não foi possível cadastrar o cliente.");
+                },
+                complete: function () {
+                    btn1.disabled = false;
+                    btn2.disabled = false;
                 }
             });
         }
 
-        // Setup Cliente Select
-        setupCustomSelect('select-cliente', 'ID_Cliente', 'options-cliente', '/Clientes/BuscarClientesParaSelect', (cliente) => {
-            // Quando selecionar cliente, reseta o veículo
-            const veiculoInput = document.getElementById('select-veiculo');
-            const veiculoHidden = document.getElementById('ID_Veiculo');
-            veiculoInput.value = '';
-            veiculoHidden.value = '';
-            veiculoInput.disabled = false;
-        });
+        function abrirModalQuickVeiculo(termoSugerido = '') {
+            if (!clienteHidden.value) {
+                notificaoAviso("Selecione ou cadastre o Cliente primeiro para vincular o novo veículo.");
+                abrirModalQuickCliente();
+                return;
+            }
 
-        // Setup Veiculo Select
-        setupCustomSelect('select-veiculo', 'ID_Veiculo', 'options-veiculo', (term) => {
-            const clienteId = document.getElementById('ID_Cliente').value;
-            if (!clienteId) return null;
-            // Busca apenas os veículos do cliente logado. O endpoint do VeiculosController filtra os veículos do cliente.
-            // Para não quebrar o padrão, criamos um endpoint que lista os veículos de um cliente.
-            return `/Veiculos/BuscarVeiculosPorCliente?clienteId=${clienteId}`;
-        });
+            document.getElementById('formQuickVeiculo').reset();
+            document.getElementById('quick_veiculo_cliente_nome').textContent = clienteInput.value || `Cliente #${clienteHidden.value}`;
+
+            if (termoSugerido && !veiculoHidden.value) {
+                const limpo = termoSugerido.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+                if (limpo.length >= 6 && limpo.length <= 7) {
+                    document.getElementById('quick_veiculo_placa').value = termoSugerido.toUpperCase();
+                } else {
+                    document.getElementById('quick_veiculo_modelo').value = termoSugerido;
+                }
+            }
+
+            abrirModalAcessivel('modalQuickVeiculo', 'quick_veiculo_placa');
+        }
+
+        function trocarClienteNoModalVeiculo() {
+            fecharModalAcessivel('modalQuickVeiculo');
+            setTimeout(() => abrirModalQuickCliente(), 120);
+        }
+
+        function salvarQuickVeiculo(e) {
+            e.preventDefault();
+            const clienteId = clienteHidden.value;
+            if (!clienteId) {
+                notificaoAviso("Selecione um cliente válido.");
+                return;
+            }
+
+            const placa = document.getElementById('quick_veiculo_placa').value.trim();
+            const marca = document.getElementById('quick_veiculo_marca').value.trim();
+            const modelo = document.getElementById('quick_veiculo_modelo').value.trim();
+            const ano = document.getElementById('quick_veiculo_ano').value.trim();
+
+            const btn = document.getElementById('btnSalvarQuickVeiculo');
+            btn.disabled = true;
+
+            $.ajax({
+                url: '/Veiculos/Cadastrar',
+                type: 'POST',
+                data: {
+                    ID_Cliente: clienteId,
+                    Placa: placa,
+                    Marca: marca,
+                    Modelo: modelo,
+                    Ano: ano
+                },
+                success: function (resp) {
+                    fecharModalAcessivel('modalQuickVeiculo');
+                    if (resp && resp.id) {
+                        definirVeiculoSelecionado(resp);
+                        veiculosDoClienteCache.push(resp);
+                        badgeVeiculosCliente.textContent = `${veiculosDoClienteCache.length} veículo(s) vinculado(s)`;
+                        badgeVeiculosCliente.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400";
+                        badgeVeiculosCliente.classList.remove('hidden');
+                    }
+                    notifcacaoSucesso(`Veículo ${placa.toUpperCase()} cadastrado e selecionado!`);
+                    document.getElementById('item_desc').focus();
+                },
+                error: function (xhr) {
+                    notificacaoErro(xhr.responseText || "Erro ao cadastrar veículo.");
+                },
+                complete: function () {
+                    btn.disabled = false;
+                }
+            });
+        }
         
         // --- AUTOCOMPLETE DE PEÇAS & ESTOQUE ---
         let estoquePecaSelecionada = null;
@@ -428,7 +952,7 @@
 
             if (!servicoItens || servicoItens.length === 0) {
                 emptyRow.classList.remove('hidden');
-                document.getElementById('totalServicoVal').textContent = 'R$ 0,00';
+                recalcularTotais();
                 return;
             }
 
@@ -460,7 +984,38 @@
                 tbody.appendChild(tr);
             });
 
-            document.getElementById('totalServicoVal').textContent = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            recalcularTotais();
+        }
+
+        function recalcularTotais() {
+            let subtotal = 0;
+            servicoItens.forEach(item => {
+                const quantidade = Number(item.quantidade ?? item.Quantidade ?? 1);
+                const valorUnitario = Number(item.valorUnitario ?? item.ValorUnitario ?? 0);
+                subtotal += (quantidade * valorUnitario);
+            });
+
+            const subtotalEl = document.getElementById('subtotalServicoVal');
+            if (subtotalEl) {
+                subtotalEl.textContent = subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
+
+            const inputDesc = document.getElementById('input_desconto');
+            const hiddenDesc = document.getElementById('Desconto');
+            const descontoVal = inputDesc ? parseMoedaParaFloat(inputDesc.value) : 0;
+            if (hiddenDesc) {
+                hiddenDesc.value = (isNaN(descontoVal) ? 0 : descontoVal).toFixed(2);
+            }
+
+            const totalLiquido = Math.max(0, subtotal - (isNaN(descontoVal) ? 0 : descontoVal));
+            const totalEl = document.getElementById('totalServicoVal');
+            if (totalEl) {
+                totalEl.textContent = totalLiquido.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
+        }
+
+        function aoAlterarDesconto() {
+            recalcularTotais();
         }
 
         function removeItem(index) {

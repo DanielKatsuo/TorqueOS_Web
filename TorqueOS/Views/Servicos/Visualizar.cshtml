@@ -107,7 +107,43 @@
                     <span class="font-bold text-slate-800 dark:text-slate-200 font-mono tabular-nums">#@Model.Cod_Pedido</span>
                 </div>
             </div>
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400">Quilometragem (KM)</p>
+                <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/40 px-4 py-3 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <span class="material-symbols-outlined text-slate-400" aria-hidden="true">speed</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-200 font-mono tabular-nums">
+                        @(Model.Quilometragem.HasValue ? $"{Model.Quilometragem.Value:N0} KM" : "Não informado")
+                    </span>
+                </div>
+            </div>
         </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.DefeitoReclamado) || !string.IsNullOrWhiteSpace(Model.Diagnostico))
+        {
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 pt-6 border-t border-slate-200 dark:border-slate-800">
+                @if (!string.IsNullOrWhiteSpace(Model.DefeitoReclamado))
+                {
+                    <div class="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20">
+                        <div class="flex items-center gap-2 mb-2 text-amber-600 dark:text-amber-400 font-semibold text-xs uppercase tracking-wider">
+                            <span class="material-symbols-outlined text-base" aria-hidden="true">record_voice_over</span>
+                            <span>Relato do Cliente (Defeito Reclamado)</span>
+                        </div>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">@Model.DefeitoReclamado</p>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Diagnostico))
+                {
+                    <div class="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                        <div class="flex items-center gap-2 mb-2 text-primary font-semibold text-xs uppercase tracking-wider">
+                            <span class="material-symbols-outlined text-base" aria-hidden="true">build</span>
+                            <span>Diagnóstico Técnico / Observações</span>
+                        </div>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">@Model.Diagnostico</p>
+                    </div>
+                }
+            </div>
+        }
     </div>
 
     <!-- Itens do Serviço -->
@@ -149,14 +185,71 @@
                     }
                 </tbody>
                 <tfoot>
+                    @{
+                        var subtotalCalc = ViewBag.Subtotal as decimal? ?? itens.Sum(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
+                        var descontoCalc = ViewBag.Desconto as decimal? ?? (Model.Desconto ?? 0m);
+                    }
+                    @if (descontoCalc > 0)
+                    {
+                        <tr class="bg-slate-50/50 dark:bg-slate-800/20 border-t border-slate-200 dark:border-slate-800 text-xs">
+                            <td class="p-3 text-right font-semibold text-slate-500 dark:text-slate-400" colspan="4">Subtotal dos Itens:</td>
+                            <td class="p-3 text-right font-mono tabular-nums text-sm font-semibold text-slate-700 dark:text-slate-300">@subtotalCalc.ToString("C2")</td>
+                        </tr>
+                        <tr class="bg-slate-50/30 dark:bg-slate-800/10 text-xs">
+                            <td class="p-3 text-right font-semibold text-emerald-600 dark:text-emerald-400" colspan="4">
+                                <span class="inline-flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-sm">discount</span>
+                                    <span>Desconto Concedido:</span>
+                                </span>
+                            </td>
+                            <td class="p-3 text-right font-mono tabular-nums text-sm font-semibold text-emerald-600 dark:text-emerald-400">- @descontoCalc.ToString("C2")</td>
+                        </tr>
+                    }
                     <tr class="bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-800 text-base">
-                        <td class="p-4 text-right font-display font-bold text-slate-700 dark:text-slate-200" colspan="4">Valor Total do Serviço:</td>
+                        <td class="p-4 text-right font-display font-bold text-slate-700 dark:text-slate-200" colspan="4">Valor Total Final (Líquido):</td>
                         <td class="p-4 text-right font-mono tabular-nums text-lg font-bold text-primary">@valorTotal.ToString("C2")</td>
                     </tr>
                 </tfoot>
             </table>
         </div>
     </div>
+
+    @{
+        // Preparação do link do WhatsApp Inteligente em 1 Clique
+        var foneRaw = Model.ID_Cliente?.Contato ?? "";
+        var foneDigits = System.Text.RegularExpressions.Regex.Replace(foneRaw, @"\D", "");
+        if (foneDigits.Length == 10 || foneDigits.Length == 11)
+        {
+            foneDigits = "55" + foneDigits;
+        }
+
+        var veicTxt = $"{Model.ID_Veiculo?.Marca} {Model.ID_Veiculo?.Modelo} (Placa: {Model.ID_Veiculo?.Placa})".Trim();
+        string waMsg;
+        if (Model.Status == TorqueOS_Domain.Entities.StatusServico.Orcamento)
+        {
+            waMsg = $"Olá, {Model.ID_Cliente?.Nome}! 📋\n\n" +
+                    $"Aqui é da oficina mecânica. Preparamos o *Orçamento da O.S. #{Model.ID_Servico:D5}* para o seu veículo *{veicTxt}*:\n\n" +
+                    $"💰 *Valor Total:* {valorTotal:C2}\n\n" +
+                    $"Poderia nos confirmar a aprovação para iniciarmos os serviços?";
+        }
+        else if (Model.Status == TorqueOS_Domain.Entities.StatusServico.Concluido)
+        {
+            waMsg = $"Olá, {Model.ID_Cliente?.Nome}! 🚗💨\n\n" +
+                    $"Boas notícias! O serviço da *O.S. #{Model.ID_Servico:D5}* no seu veículo *{veicTxt}* foi concluído com sucesso e o carro já está pronto para retirada!\n\n" +
+                    $"💰 *Valor Final:* {valorTotal:C2}\n\n" +
+                    $"Ficamos à disposição e agradecemos pela preferência!";
+        }
+        else
+        {
+            waMsg = $"Olá, {Model.ID_Cliente?.Nome}!\n\n" +
+                    $"Atualização sobre a *O.S. #{Model.ID_Servico:D5}* do seu veículo *{veicTxt}*:\n" +
+                    $"Status atual: *{statusText}*\n" +
+                    $"Valor: *{valorTotal:C2}*\n\n" +
+                    $"Qualquer dúvida estamos à disposição!";
+        }
+
+        var waUrl = !string.IsNullOrEmpty(foneDigits) ? $"https://wa.me/{foneDigits}?text={Uri.EscapeDataString(waMsg)}" : $"https://wa.me/?text={Uri.EscapeDataString(waMsg)}";
+    }
 
     <!-- Actions -->
     <div class="flex items-center justify-between gap-4 mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
@@ -165,6 +258,10 @@
             <span>Voltar para a Lista</span>
         </a>
         <div class="flex items-center gap-3">
+            <a href="@waUrl" target="_blank" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors inline-flex items-center gap-2 cursor-pointer shadow-lg shadow-emerald-600/20" title="Conversar com o cliente no WhatsApp">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">chat</span>
+                <span>WhatsApp @(Model.Status == TorqueOS_Domain.Entities.StatusServico.Orcamento ? "Orçamento" : Model.Status == TorqueOS_Domain.Entities.StatusServico.Concluido ? "Aviso Pronto" : "Mensagem")</span>
+            </a>
             <a href="/Servicos/GerarPdf?id=@Model.ID_Servico" target="_blank" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors inline-flex items-center gap-2 cursor-pointer border border-slate-200 dark:border-slate-700">
                 <span class="material-symbols-outlined text-base" aria-hidden="true">print</span>
                 <span>Imprimir / PDF</span>

@@ -14,6 +14,21 @@ namespace TorqueOS_Infra.Data
             {
                 await context.Database.EnsureCreatedAsync();
 
+                try
+                {
+                    await context.Database.ExecuteSqlRawAsync(@"
+                        ALTER TABLE ""Servico"" ADD COLUMN IF NOT EXISTS ""Quilometragem"" integer NULL;
+                        ALTER TABLE ""Servico"" ADD COLUMN IF NOT EXISTS ""DefeitoReclamado"" text NULL;
+                        ALTER TABLE ""Servico"" ADD COLUMN IF NOT EXISTS ""Diagnostico"" text NULL;
+                        ALTER TABLE ""Servico"" ADD COLUMN IF NOT EXISTS ""Desconto"" numeric(18,2) DEFAULT 0 NULL;
+                        ALTER TABLE ""Veiculo"" ADD COLUMN IF NOT EXISTS ""Quilometragem"" integer NULL;
+                    ");
+                }
+                catch (Exception sqlEx)
+                {
+                    Console.WriteLine($"Aviso schema migration: {sqlEx.Message}");
+                }
+
                 if (!await context.Usuario.AnyAsync())
                 {
                     var admin = new Usuarios

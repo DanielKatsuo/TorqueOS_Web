@@ -1,8 +1,8 @@
 @model TorqueOS.Models.Utils.PaginacaoTabela<TorqueOS.Controllers.ServicoTabelaViewModel>
 
-<div class="overflow-x-auto bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
+<div class="overflow-x-auto bg-white/50 dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
     <table class="w-full text-left text-sm">
-        <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+        <thead class="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
             <tr>
                 <th scope="col" class="p-4">Cliente</th>
                 <th scope="col" class="p-4">Veículo</th>
@@ -72,16 +72,42 @@
                         <td class="p-4 text-slate-800 dark:text-slate-100 font-bold font-mono tabular-nums">@item.ValorTotal.ToString("C2")</td>
                         <td class="p-4 text-right">
                             <div class="inline-flex gap-1">
-                                <a href="/Servicos/Visualizar?id=@item.ID_Servico" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Visualizar ordem de serviço #@item.ID_Servico" title="Visualizar Detalhes">
+                                @{
+                                    var foneTabela = item.ClienteContato ?? "";
+                                    var foneTabelaDigits = System.Text.RegularExpressions.Regex.Replace(foneTabela, @"\D", "");
+                                    if (foneTabelaDigits.Length == 10 || foneTabelaDigits.Length == 11)
+                                    {
+                                        foneTabelaDigits = "55" + foneTabelaDigits;
+                                    }
+                                    var waTabelaMsg = Uri.EscapeDataString(
+                                        $"Olá, {item.ClienteNome}!\n" +
+                                        $"Referente à sua O.S. #{item.ID_Servico:D5} ({item.VeiculoModelo}):\n" +
+                                        $"Status: {statusBadgeColor}\n" +
+                                        $"Valor: {item.ValorTotal:C2}"
+                                    );
+                                    if (item.Status == TorqueOS_Domain.Entities.StatusServico.Orcamento)
+                                    {
+                                        waTabelaMsg = Uri.EscapeDataString($"Olá, {item.ClienteNome}! Segue o orçamento da sua O.S. #{item.ID_Servico:D5} para o veículo {item.VeiculoModelo}: Total {item.ValorTotal:C2}. Aguardamos sua confirmação para prosseguir!");
+                                    }
+                                    else if (item.Status == TorqueOS_Domain.Entities.StatusServico.Concluido)
+                                    {
+                                        waTabelaMsg = Uri.EscapeDataString($"Olá, {item.ClienteNome}! Seu veículo {item.VeiculoModelo} referente à O.S. #{item.ID_Servico:D5} está finalizado e pronto para retirada! Total: {item.ValorTotal:C2}.");
+                                    }
+                                    var waTabelaUrl = !string.IsNullOrEmpty(foneTabelaDigits) ? $"https://wa.me/{foneTabelaDigits}?text={waTabelaMsg}" : $"https://wa.me/?text={waTabelaMsg}";
+                                }
+                                <a href="@waTabelaUrl" target="_blank" class="p-2 rounded-lg text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-600 hover:text-white transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Enviar WhatsApp para @item.ClienteNome" title="Enviar WhatsApp em 1 clique">
+                                    <span class="material-symbols-outlined text-base" aria-hidden="true">chat</span>
+                                </a>
+                                <a href="/Servicos/Visualizar?id=@item.ID_Servico" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Visualizar ordem de serviço #@item.ID_Servico" title="Visualizar Detalhes">
                                     <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
                                 </a>
-                                <a href="/Servicos/GerarPdf?id=@item.ID_Servico" target="_blank" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Imprimir ou gerar PDF da ordem de serviço #@item.ID_Servico" title="Imprimir / PDF">
+                                <a href="/Servicos/GerarPdf?id=@item.ID_Servico" target="_blank" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Imprimir ou gerar PDF da ordem de serviço #@item.ID_Servico" title="Imprimir / PDF">
                                     <span class="material-symbols-outlined text-base" aria-hidden="true">print</span>
                                 </a>
-                                <a href="/Servicos/EditarServico?id=@item.ID_Servico" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Editar ordem de serviço #@item.ID_Servico" title="Editar">
+                                <a href="/Servicos/EditarServico?id=@item.ID_Servico" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Editar ordem de serviço #@item.ID_Servico" title="Editar">
                                     <span class="material-symbols-outlined text-base" aria-hidden="true">edit</span>
                                 </a>
-                                <button onclick="ExcluirServicoId(@item.ID_Servico, '@item.ID_Servico.ToString("D5")')" class="p-2 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-rose-500 transition-colors inline-flex items-center justify-center cursor-pointer" type="button" aria-label="Excluir ordem de serviço #@item.ID_Servico" title="Excluir">
+                                <button onclick="ExcluirServicoId(@item.ID_Servico, '@item.ID_Servico.ToString("D5")')" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-rose-500 transition-colors inline-flex items-center justify-center cursor-pointer" type="button" aria-label="Excluir ordem de serviço #@item.ID_Servico" title="Excluir">
                                     <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
                                 </button>
                             </div>
@@ -112,10 +138,10 @@
         <div class="flex items-center gap-6 text-sm text-slate-500 dark:text-slate-400">
             <span class="tabular-nums">Página @Model.PaginaAtual de @Model.TotalPaginas</span>
             <div class="flex items-center gap-1">
-                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") aria-label="Página anterior" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
+                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") aria-label="Página anterior" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
                     <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_left</span>
                 </button>
-                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") aria-label="Próxima página" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
+                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") aria-label="Próxima página" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
                     <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_right</span>
                 </button>
             </div>

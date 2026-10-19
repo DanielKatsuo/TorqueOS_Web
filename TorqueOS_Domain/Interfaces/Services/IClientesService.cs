@@ -8,7 +8,7 @@ namespace TorqueOS_Domain.Interfaces.Services
 {
     public interface IClientesService
     {
-        Task AdicionarClientes(CadastrarClientesDTO request);
+        Task<int> AdicionarClientes(CadastrarClientesDTO request);
         Task<IEnumerable<VisualizarClientesDTO>> ObterClientesParaGrid(int pagina, int tamanhoPagina, string? termoPesquisa);
         Task<int> GetTotalClientes(string? termoPesquisa);
         Task<VisualizarClientesDTO> ObterClienteUnico(int id);
