@@ -13,75 +13,87 @@
     }
 }
 
-<div class="bg-white/50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-    <table class="w-full text-left">
-        <thead class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
-            <tr>
-                <th scope="col" class="p-4 font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Nome</th>
-                <th scope="col" class="p-4 font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Contato</th>
-                <th scope="col" class="p-4 font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 text-right">Ações</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
-            @if (Model.Itens != null && Model.Itens.Any())
-            {
-                @foreach (var item in Model.Itens)
+<article class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low/70 dark:bg-dark-surface-container-high border-b border-light-outline-variant/40 dark:border-dark-outline-variant">
+                <tr>
+                    <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Nome</th>
+                    <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Contato</th>
+                    <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">Ações</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant/30 dark:divide-dark-outline-variant/60 text-body-md">
+                @if (Model.Itens != null && Model.Itens.Any())
                 {
-                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                        <td class="p-4 text-slate-800 dark:text-slate-100 font-semibold">@item.NomeCliente</td>
-                        <td class="p-4 text-slate-500 dark:text-slate-400 font-mono tabular-nums">@FormatPhone(item.Telefone)</td>
-                        <td class="p-4 text-right">
-                            <div class="inline-flex gap-2">
-                                <a href="/Servicos/Cadastrar?clienteId=@item.IdCliente" class="p-2 rounded-lg text-primary bg-primary/10 hover:bg-primary hover:text-white transition-colors inline-flex items-center" aria-label="Abrir Ordem de Serviço para @item.NomeCliente" title="Abrir Ordem de Serviço">
-                                    <span class="material-symbols-outlined text-base" aria-hidden="true">build_circle</span>
-                                </a>
-                                <a href="/Clientes/Visualizar?id=@item.IdCliente" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary dark:hover:text-primary transition-colors inline-flex items-center" aria-label="Visualizar dados de @item.NomeCliente" title="Visualizar dados de @item.NomeCliente">
-                                    <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
-                                </a>
-                                <a href="/Clientes/EditarCliente?id=@item.IdCliente" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary dark:hover:text-primary transition-colors inline-flex items-center" aria-label="Editar cliente @item.NomeCliente" title="Editar cliente @item.NomeCliente">
-                                    <span class="material-symbols-outlined text-base" aria-hidden="true">edit</span>
-                                </a>
-                                <button type="button" onclick="ExcluirClienteId(@item.IdCliente, '@item.NomeCliente.Replace("'", "\\'")')" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:text-rose-500 dark:hover:text-rose-500 transition-colors inline-flex items-center" aria-label="Excluir cliente @item.NomeCliente" title="Excluir cliente @item.NomeCliente">
-                                    <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
-                                </button>
-                            </div>
+                    @foreach (var item in Model.Itens)
+                    {
+                        var inicial = !string.IsNullOrWhiteSpace(item.NomeCliente) ? item.NomeCliente.Trim()[0].ToString().ToUpper() : "C";
+                        <tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container-high/70 transition-colors duration-state-change">
+                            <td class="px-gutter-lg py-3.5">
+                                <div class="flex items-center gap-gutter-sm">
+                                    <span class="w-9 h-9 rounded-full bg-tint-info dark:bg-dark-surface-container-highest text-light-primary dark:text-dark-primary font-label text-label-sm inline-flex items-center justify-center shrink-0">
+                                        @inicial
+                                    </span>
+                                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">@item.NomeCliente</span>
+                                </div>
+                            </td>
+                            <td class="px-gutter-lg py-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm tabular-nums">@FormatPhone(item.Telefone)</td>
+                            <td class="px-gutter-lg py-3.5 text-right">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <a href="/Servicos/Cadastrar?clienteId=@item.IdCliente" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-tint-success dark:bg-dark-secondary-container/25 text-status-success dark:text-dark-secondary hover:opacity-90 transition-opacity font-label text-label-sm" aria-label="Abrir Ordem de Serviço para @item.NomeCliente" title="Abrir Ordem de Serviço">
+                                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">build</span>
+                                        <span class="hidden sm:inline">Nova O.S.</span>
+                                    </a>
+                                    <a href="/Clientes/Visualizar?id=@item.IdCliente" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest hover:text-light-primary dark:hover:text-dark-primary transition-colors inline-flex items-center" aria-label="Visualizar dados de @item.NomeCliente" title="Visualizar">
+                                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                                    </a>
+                                    <a href="/Clientes/EditarCliente?id=@item.IdCliente" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest hover:text-light-primary dark:hover:text-dark-primary transition-colors inline-flex items-center" aria-label="Editar cliente @item.NomeCliente" title="Editar">
+                                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                                    </a>
+                                    <button type="button" onclick="ExcluirClienteId(@item.IdCliente, '@item.NomeCliente.Replace("'", "\\'")')" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-error-container dark:hover:bg-dark-error-container/40 hover:text-light-error dark:hover:text-dark-error transition-colors inline-flex items-center cursor-pointer" aria-label="Excluir cliente @item.NomeCliente" title="Excluir">
+                                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="3" class="p-gutter-xl text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            Nenhum cliente cadastrado ou encontrado.
                         </td>
                     </tr>
                 }
-            }
-            else
-            {
-                <tr>
-                    <td colspan="3" class="p-8 text-center text-slate-400 italic">
-                        Nenhum cliente cadastrado ou encontrado.
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-    <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/20 border-t border-slate-200 dark:border-slate-800">
-        <div class="flex items-center gap-2">
-            <label for="linhasPorPaginaClientes" class="text-sm text-slate-500 dark:text-slate-400">Linhas por página:</label>
-            <select id="linhasPorPaginaClientes" aria-label="Linhas por página" class="bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm rounded-lg focus:ring-2 focus:ring-primary block py-1.5 px-3 cursor-pointer outline-none font-medium">
-                <option selected="">10</option>
+            </tbody>
+        </table>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-lg py-3.5 bg-light-surface-container-low/50 dark:bg-dark-surface-container-low border-t border-light-outline-variant/40 dark:border-dark-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+            <label for="linhasPorPaginaClientes" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Linhas por página:</label>
+            <select id="linhasPorPaginaClientes" aria-label="Linhas por página" class="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface text-body-sm rounded-sm py-1 px-2.5 cursor-pointer">
+                <option selected>10</option>
                 <option>20</option>
                 <option>50</option>
                 <option>100</option>
             </select>
         </div>
-        <div class="flex items-center gap-6 text-sm text-slate-500 dark:text-slate-400">
+        <div class="flex items-center gap-gutter-md font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
             <span class="tabular-nums">Página @Model.PaginaAtual de @Model.TotalPaginas</span>
             <div class="flex items-center gap-1">
-                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") aria-label="Página anterior" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_left</span>
+                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") aria-label="Página anterior" class="p-1.5 rounded-full hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors disabled:opacity-40 cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
                 </button>
-                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") aria-label="Próxima página" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_right</span>
+                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") aria-label="Próxima página" class="p-1.5 rounded-full hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors disabled:opacity-40 cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
                 </button>
             </div>
         </div>
     </div>
-</div>
+</article>
+
 <script>
     async function ExcluirClienteId(id, nome) {
         if (!id) return;
@@ -90,12 +102,12 @@
             const respDados = await fetch(`/Clientes/ObterDadosParaExclusao?id=${encodeURIComponent(id)}`);
             if (respDados.ok) {
                 const dados = await respDados.json();
-                
+
                 if (dados.veiculosCount > 0 || dados.servicosCount > 0) {
                     let motivos = [];
                     if (dados.veiculosCount > 0) motivos.push(`${dados.veiculosCount} veículo(s)`);
                     if (dados.servicosCount > 0) motivos.push(`${dados.servicosCount} ordem(ns) de serviço`);
-                    
+
                     notificaoAviso(`Não é permitida a exclusão deste cliente pois ele possui ${motivos.join(" e ")} associado(s). Remova os vínculos antes de excluir.`);
                     return;
                 }
@@ -105,7 +117,7 @@
                     `Tem certeza que deseja excluir permanentemente o cliente "${nome || ''}"? Esta ação não pode ser desfeita.`,
                     [],
                     async () => {
-                        return new Promise(async (resolve, reject) => {
+                        return new Promise(async (resolve) => {
                             try {
                                 const respExcluir = await fetch(`/Clientes/ExcluirCliente?id=${encodeURIComponent(id)}`, { method: 'POST' });
                                 if (respExcluir.ok) {

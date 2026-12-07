@@ -62,11 +62,11 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ordem de Serviço #@Model.ID_Servico.ToString("D5") - TorqueOS</title>
+    <title>Ordem de Serviço #@Model.ID_Servico.ToString("D5") — TorqueOS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @@page {
@@ -75,15 +75,15 @@
         }
 
         body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #0f172a;
-            color: #1e293b;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #3DBB5C 0%, #0F6B6E 100%);
+            color: #101D28;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
 
         .font-display {
-            font-family: 'Sora', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
         .document-sheet {
@@ -155,27 +155,27 @@
 <body class="p-4 sm:p-6 antialiased">
 
     <!-- Barra de Ferramentas Superior (No-Print) -->
-    <div class="no-print max-w-[820px] mx-auto mb-6 flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 backdrop-blur border border-slate-800 p-3.5 rounded-2xl shadow-xl text-slate-200">
+    <div class="no-print max-w-[820px] mx-auto mb-6 flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur border border-white/40 p-3.5 rounded-2xl shadow-xl text-[#101D28]">
         <div class="flex items-center gap-2">
-            <a href="/Servicos/Visualizar/@Model.ID_Servico" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer">
-                <span class="material-icons-outlined text-base">arrow_back</span>
-                <span>Voltar para OS</span>
+            <a href="/Servicos/Visualizar/@Model.ID_Servico" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#ECF4FF] hover:bg-[#DCEAF9] text-[#101D28] transition flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-base">arrow_back</span>
+                <span>Voltar para O.S.</span>
             </a>
-            <span class="text-xs text-slate-500">|</span>
-            <span class="text-xs font-medium text-slate-400">OS #@Model.ID_Servico.ToString("D5")</span>
+            <span class="text-xs text-[#BEC9C8]">|</span>
+            <span class="text-xs font-mono font-bold text-[#005154]">O.S. #@Model.ID_Servico.ToString("D5")</span>
         </div>
 
         <div class="flex items-center gap-2.5">
-            <a href="@linkWhatsApp" target="_blank" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600/90 hover:bg-emerald-600 text-white transition flex items-center gap-1.5 shadow-sm shadow-emerald-900/30 cursor-pointer" title="Enviar resumo pelo WhatsApp">
-                <span class="material-icons-outlined text-base">chat</span>
+            <a href="@linkWhatsApp" target="_blank" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#006E2B] hover:opacity-90 text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Enviar resumo pelo WhatsApp">
+                <span class="material-symbols-outlined text-base">chat</span>
                 <span>WhatsApp</span>
             </a>
-            <button onclick="copiarResumo()" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5 cursor-pointer" title="Copiar resumo textual para área de transferência">
-                <span class="material-icons-outlined text-base">content_copy</span>
+            <button onclick="copiarResumo()" type="button" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#ECF4FF] hover:bg-[#DCEAF9] text-[#101D28] transition flex items-center gap-1.5 cursor-pointer" title="Copiar resumo textual para área de transferência">
+                <span class="material-symbols-outlined text-base">content_copy</span>
                 <span id="btn-copiar-text">Copiar</span>
             </button>
-            <button onclick="window.print()" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-white transition flex items-center gap-1.5 shadow-md shadow-sky-900/30 cursor-pointer">
-                <span class="material-icons-outlined text-base">print</span>
+            <button onclick="window.print()" type="button" class="px-4 py-2 rounded-full text-xs font-bold bg-[#005154] hover:bg-[#0F6B6E] text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                <span class="material-symbols-outlined text-base">print</span>
                 <span>Imprimir / Salvar PDF</span>
             </button>
         </div>
@@ -212,7 +212,7 @@
                 <!-- Card Cliente -->
                 <div class="col-span-6 bg-slate-50 border border-slate-200 rounded-xl p-4">
                     <div class="flex items-center gap-2 mb-2">
-                        <span class="material-icons-outlined text-slate-400 text-base">person</span>
+                        <span class="material-symbols-outlined text-slate-400 text-base">person</span>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Dados do Cliente</h2>
                     </div>
                     <p class="font-bold text-base text-slate-900 leading-tight">@(Model.ID_Cliente?.Nome ?? "Cliente Não Informado")</p>
@@ -226,7 +226,7 @@
                 <div class="col-span-6 bg-slate-50 border border-slate-200 rounded-xl p-4 flex justify-between items-center">
                     <div>
                         <div class="flex items-center gap-2 mb-2">
-                            <span class="material-icons-outlined text-slate-400 text-base">directions_car</span>
+                            <span class="material-symbols-outlined text-slate-400 text-base">directions_car</span>
                             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Dados do Veículo</h2>
                         </div>
                         <p class="font-bold text-base text-slate-900 leading-tight">
@@ -262,17 +262,17 @@
                 <!-- Linha de Prazos -->
                 <div class="col-span-12 bg-sky-50/60 border border-sky-200/80 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs text-slate-700">
                     <div class="flex items-center gap-2">
-                        <span class="material-icons-outlined text-sky-600 text-base">event</span>
+                        <span class="material-symbols-outlined text-sky-600 text-base">event</span>
                         <span>Data de Entrada: <strong class="text-slate-900 font-semibold">@Model.Dt_Entrada.ToString("dd/MM/yyyy")</strong></span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="material-icons-outlined text-sky-600 text-base">event_available</span>
+                        <span class="material-symbols-outlined text-sky-600 text-base">event_available</span>
                         <span>Previsão / Saída: <strong class="text-slate-900 font-semibold">@(Model.Dt_Saida.HasValue ? Model.Dt_Saida.Value.ToString("dd/MM/yyyy") : "Em Aberto")</strong></span>
                     </div>
                     @if (Model.Duracao.HasValue)
                     {
                         <div class="flex items-center gap-2">
-                            <span class="material-icons-outlined text-sky-600 text-base">timer</span>
+                            <span class="material-symbols-outlined text-sky-600 text-base">timer</span>
                             <span>Tempo de Execução: <strong class="text-slate-900 font-semibold">@Model.Duracao.Value.ToString("HH:mm") h</strong></span>
                         </div>
                     }
@@ -285,7 +285,7 @@
                         {
                             <div class="@(!string.IsNullOrWhiteSpace(Model.Diagnostico) ? "col-span-6" : "col-span-12") bg-amber-50/70 border border-amber-200/80 rounded-xl p-3">
                                 <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1 mb-1">
-                                    <span class="material-icons-outlined text-xs">record_voice_over</span>
+                                    <span class="material-symbols-outlined text-xs">record_voice_over</span>
                                     Relato do Cliente (Defeito Reclamado)
                                 </span>
                                 <p class="text-xs text-slate-800 leading-relaxed whitespace-pre-line">@Model.DefeitoReclamado</p>
@@ -295,7 +295,7 @@
                         {
                             <div class="@(!string.IsNullOrWhiteSpace(Model.DefeitoReclamado) ? "col-span-6" : "col-span-12") bg-slate-50 border border-slate-200 rounded-xl p-3">
                                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1 mb-1">
-                                    <span class="material-icons-outlined text-xs">build</span>
+                                    <span class="material-symbols-outlined text-xs">build</span>
                                     Diagnóstico Técnico / Observações
                                 </span>
                                 <p class="text-xs text-slate-800 leading-relaxed whitespace-pre-line">@Model.Diagnostico</p>
@@ -309,7 +309,7 @@
             <section class="mb-6 page-break-avoid">
                 <div class="flex items-center justify-between mb-2.5">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                        <span class="material-icons-outlined text-slate-500 text-base">format_list_bulleted</span>
+                        <span class="material-symbols-outlined text-slate-500 text-base">format_list_bulleted</span>
                         Detalhamento de Itens e Mão de Obra
                     </h2>
                     <span class="text-xs text-slate-500 font-medium">@(itens.Count) @(itens.Count == 1 ? "registro" : "registros")</span>
@@ -384,7 +384,7 @@
                 <!-- Observações e Garantia -->
                 <div class="col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600">
                     <h3 class="font-bold text-slate-800 uppercase tracking-wider mb-2 flex items-center gap-1.5 text-[11px]">
-                        <span class="material-icons-outlined text-slate-500 text-sm">verified_user</span>
+                        <span class="material-symbols-outlined text-slate-500 text-sm">verified_user</span>
                         Termos de Garantia e Observações
                     </h3>
                     <ul class="space-y-1.5 text-[11px] leading-relaxed text-slate-600 list-disc list-inside">

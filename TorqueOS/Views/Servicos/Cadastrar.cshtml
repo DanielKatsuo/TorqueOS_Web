@@ -1,12 +1,23 @@
 @using TorqueOS_Domain.Entities
 @{
-    ViewData["Title"] = "Cadastrar Serviço";
-    ViewData["Subtitle"] = "Registre os detalhes de um novo serviço para clientes e veículos.";
+    ViewData["Title"] = "Nova Ordem de Serviço";
+    ViewData["Subtitle"] = "Registre os detalhes de uma nova O.S. para clientes e veículos";
     var clientePreId = ViewBag.ClientePreSelecionadoId as int?;
     var clientePreNome = ViewBag.ClientePreSelecionadoNome as string ?? "";
     var veiculoPreId = ViewBag.VeiculoPreSelecionadoId as int?;
     var veiculoPreDesc = ViewBag.VeiculoPreSelecionadoDesc as string ?? "";
 }
+
+<header class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+    <div>
+        <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Nova Ordem de Serviço</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Registre os detalhes do atendimento, diagnóstico, peças e mão de obra.</p>
+    </div>
+    <a href="/Servicos/Index" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <span>Voltar</span>
+    </a>
+</header>
 
 <form id="formServico" method="post" action="/Servicos/Cadastrar" class="space-y-8">
     <input type="hidden" id="ItensJson" name="ItensJson" />
@@ -19,11 +30,11 @@
             </div>
             <div class="flex items-center gap-2">
                 <button type="button" onclick="abrirModalQuickCliente()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-primary/10 hover:text-primary text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
-                    <span class="material-icons-outlined text-sm" aria-hidden="true">person_add</span>
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">person_add</span>
                     <span>+ Novo Cliente</span>
                 </button>
                 <button type="button" onclick="abrirModalQuickVeiculo()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-primary/10 hover:text-primary text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
-                    <span class="material-icons-outlined text-sm" aria-hidden="true">directions_car</span>
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">directions_car</span>
                     <span>+ Novo Veículo</span>
                 </button>
             </div>
@@ -34,7 +45,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <label class="block text-sm font-semibold text-slate-600 dark:text-slate-300" for="select-cliente">Cliente *</label>
                     <button type="button" onclick="abrirModalQuickCliente(document.getElementById('select-cliente').value)" class="text-xs font-bold text-primary hover:underline flex items-center gap-0.5 cursor-pointer" title="Cadastrar novo cliente sem sair da O.S.">
-                        <span class="material-icons-outlined text-xs" aria-hidden="true">add</span>
+                        <span class="material-symbols-outlined text-xs" aria-hidden="true">add</span>
                         <span>Cadastrar rápido</span>
                     </button>
                 </div>
@@ -57,7 +68,7 @@
                         <span id="badge-veiculos-cliente" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary"></span>
                     </div>
                     <button type="button" onclick="abrirModalQuickVeiculo(document.getElementById('select-veiculo').value)" class="text-xs font-bold text-primary hover:underline flex items-center gap-0.5 cursor-pointer" title="Cadastrar novo veículo sem sair da O.S.">
-                        <span class="material-icons-outlined text-xs" aria-hidden="true">add</span>
+                        <span class="material-symbols-outlined text-xs" aria-hidden="true">add</span>
                         <span>Cadastrar rápido</span>
                     </button>
                 </div>
@@ -252,7 +263,7 @@
         <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center">
-                    <span class="material-icons-outlined text-xl" aria-hidden="true">person_add</span>
+                    <span class="material-symbols-outlined text-xl" aria-hidden="true">person_add</span>
                 </div>
                 <div>
                     <h3 id="modalQuickClienteTitulo" class="text-base font-bold font-display text-slate-900 dark:text-white">Novo Cliente Rápido</h3>
@@ -297,7 +308,7 @@
         <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center">
-                    <span class="material-icons-outlined text-xl" aria-hidden="true">directions_car</span>
+                    <span class="material-symbols-outlined text-xl" aria-hidden="true">directions_car</span>
                 </div>
                 <div>
                     <h3 id="modalQuickVeiculoTitulo" class="text-base font-bold font-display text-slate-900 dark:text-white">Novo Veículo Rápido</h3>
@@ -539,7 +550,7 @@
                         // Atalho rápido sempre disponível no rodapé da lista
                         const createLi = document.createElement('li');
                         createLi.className = 'px-4 py-2.5 text-xs font-bold text-primary bg-primary/5 hover:bg-primary/15 cursor-pointer flex items-center gap-1.5 transition-colors';
-                        createLi.innerHTML = `<span class="material-icons-outlined text-sm">person_add</span><span>+ Cadastrar novo cliente "${term}"</span>`;
+                        createLi.innerHTML = `<span class="material-symbols-outlined text-sm">person_add</span><span>+ Cadastrar novo cliente "${term}"</span>`;
                         createLi.onclick = () => {
                             clienteList.classList.add('hidden');
                             abrirModalQuickCliente(term);
@@ -578,7 +589,7 @@
 
             const createLi = document.createElement('li');
             createLi.className = 'px-4 py-2.5 text-xs font-bold text-primary bg-primary/5 hover:bg-primary/15 cursor-pointer flex items-center gap-1.5 transition-colors';
-            createLi.innerHTML = `<span class="material-icons-outlined text-sm">add_circle_outline</span><span>+ Cadastrar novo veículo ${termoDigitado ? `"${termoDigitado.toUpperCase()}"` : ''}</span>`;
+            createLi.innerHTML = `<span class="material-symbols-outlined text-sm">add_circle_outline</span><span>+ Cadastrar novo veículo ${termoDigitado ? `"${termoDigitado.toUpperCase()}"` : ''}</span>`;
             createLi.onclick = () => {
                 veiculoList.classList.add('hidden');
                 abrirModalQuickVeiculo(termoDigitado);

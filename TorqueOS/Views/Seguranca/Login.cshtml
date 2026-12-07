@@ -3,136 +3,106 @@
     Layout = null;
 }
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
 <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1120" />
-    <title>TorqueOS - Login</title>
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/torqueos.css" asp-append-version="true" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
-    <script>
-        tailwind.config = {
-          darkMode: "class",
-          theme: {
-            extend: {
-              colors: {
-                primary: "#0066FF",
-                "primary-hover": "#0052cc",
-                secondary: "#00D2FF",
-                tertiary: "#FF8A00",
-                "background-dark": "#0B1120",
-              },
-              fontFamily: {
-                sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-                display: ['"Space Grotesk"', 'sans-serif'],
-                mono: ['"JetBrains Mono"', 'monospace'],
-              },
-              borderRadius: {
-                DEFAULT: "0.75rem",
-                'xl': '1rem',
-                '2xl': '1.5rem',
-              },
-            },
-          },
-        };
-    </script>
-    <style>
-        .material-icons-outlined {
-            font-feature-settings: 'liga';
-        }
-
-        .pattern-bg {
-            background-color: #0B1120;
-            background-image: radial-gradient(circle at top left, rgba(0, 102, 255, 0.12), transparent 45%), radial-gradient(circle at bottom right, rgba(0, 210, 255, 0.08), transparent 45%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='72' viewBox='0 0 36 72'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%231e293b' fill-opacity='0.1'%3E%3Cpath d='M2 6h12L8 18 2 6zm18 36h12l-6 12-6-12z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-        }
-    </style>
+    <title>TorqueOS — Login</title>
+    <partial name="_StitchHead" />
 </head>
-<body class="font-sans bg-background-dark text-slate-200 antialiased">
-    <div class="flex items-center justify-center min-h-screen pattern-bg p-4">
-        <div class="w-full max-w-md">
-            <div class="bg-slate-900/60 backdrop-blur-lg border border-slate-700/50 rounded-2xl shadow-2xl shadow-primary/10 p-8">
-                <div class="flex flex-col items-center mb-6">
-                    <div class="mb-3">
-                        <partial name="_Logo" model='"h-12 w-auto text-white"' />
-                    </div>
-                    <p class="text-slate-400 text-center text-sm">Gerencie sua oficina e frota com potência e segurança.</p>
-                </div>
-
-                @if (TempData["Sucesso"] != null)
-                {
-                    <div role="status" aria-live="polite" class="mb-5 p-3.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs flex items-center gap-2.5">
-                        <span class="material-icons-outlined text-emerald-400 text-lg" aria-hidden="true">check_circle</span>
-                        <span>@TempData["Sucesso"]</span>
-                    </div>
-                }
-
-                @if (!ViewData.ModelState.IsValid)
-                {
-                    <div role="alert" aria-live="assertive" class="mb-5 p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl text-xs flex items-start gap-2.5">
-                        <span class="material-icons-outlined text-rose-400 text-lg mt-0.5" aria-hidden="true">error_outline</span>
-                        <div class="flex-1">
-                            <div asp-validation-summary="All" class="space-y-1"></div>
-                        </div>
-                    </div>
-                }
-
-                <form method="post" asp-action="Login" asp-controller="Seguranca" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="space-y-5">
-                    @Html.AntiForgeryToken()
-                    
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="Email">E-mail</label>
-                        <div class="relative">
-                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
-                                alternate_email
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+    <div class="min-h-screen flex bg-light-surface dark:bg-dark-surface">
+        <main class="flex-1 flex flex-col items-center justify-center p-gutter-lg">
+            <div class="w-full max-w-md flex flex-col items-center gap-gutter-md">
+                <article class="w-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-xl shadow-[0_10px_30px_-10px_rgba(16,29,40,0.08)] border border-light-outline-variant/40 dark:border-dark-outline-variant">
+                    <!-- Brand Header -->
+                    <header class="flex flex-col items-center text-center mb-gutter-lg">
+                        <div class="flex items-center gap-gutter-sm mb-gutter-sm">
+                            <span class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-emerald to-brand-teal text-light-on-primary inline-flex items-center justify-center shadow-sm">
+                                <partial name="_Logo" model='"w-5 h-5 text-light-on-primary"' />
                             </span>
-                            <input asp-for="Email" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="seuemail@exemplo.com" type="email" required autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="none" />
+                            <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">TorqueOS</span>
                         </div>
-                        <span asp-validation-for="Email" class="text-rose-400 text-xs mt-1 block"></span>
-                    </div>
+                        <h1 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Acessar Sistema</h1>
+                        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
+                            Gerencie sua oficina e frota com potência e segurança.
+                        </p>
+                    </header>
 
-                    <div>
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label class="text-xs font-semibold uppercase tracking-wider text-slate-300" asp-for="Senha">Senha</label>
-                            <a class="text-xs text-primary hover:text-sky-300 transition-colors" asp-action="EsqueciSenha" asp-controller="Seguranca">
-                                Esqueceu a senha?
-                            </a>
+                    @if (TempData["Sucesso"] != null)
+                    {
+                        <div role="status" aria-live="polite" class="mb-gutter-md p-3.5 bg-tint-success dark:bg-dark-secondary-container/20 border border-status-success/25 text-status-success dark:text-dark-secondary rounded-md text-body-sm flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">check_circle</span>
+                            <span>@TempData["Sucesso"]</span>
                         </div>
-                        <div class="relative">
-                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
-                                lock
-                            </span>
-                            <input asp-for="Senha" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="••••••••••" type="password" required autocomplete="current-password" />
-                        </div>
-                        <span asp-validation-for="Senha" class="text-rose-400 text-xs mt-1 block"></span>
-                    </div>
+                    }
 
-                    <div class="flex items-center">
-                        <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-300 select-none">
-                            <input asp-for="LembrarMe" type="checkbox" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-primary focus:ring-primary focus:ring-offset-slate-900" />
-                            <span>Lembrar meu acesso por 14 dias</span>
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div role="alert" aria-live="assertive" class="mb-gutter-md p-3.5 bg-light-error-container/70 dark:bg-dark-error-container/40 border border-light-error/30 text-light-on-error-container dark:text-dark-error rounded-md text-body-sm flex items-start gap-2.5">
+                            <span class="material-symbols-outlined text-[18px] mt-0.5 shrink-0" aria-hidden="true">error</span>
+                            <div class="flex-1">
+                                <div asp-validation-summary="All" class="space-y-1"></div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Form -->
+                    <form method="post" asp-action="Login" asp-controller="Seguranca" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="flex flex-col gap-gutter-md">
+                        @Html.AntiForgeryToken()
+
+                        <div>
+                            <label asp-for="Email" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">E-mail</label>
+                            <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">alternate_email</span>
+                                <input asp-for="Email" type="email" placeholder="seuemail@exemplo.com" required autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="none" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-gutter-xs">
+                                <label asp-for="Senha" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Senha</label>
+                                <a asp-action="EsqueciSenha" asp-controller="Seguranca" class="font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline">
+                                    Esqueceu a senha?
+                                </a>
+                            </div>
+                            <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">lock</span>
+                                <input asp-for="Senha" id="login-password" type="password" placeholder="••••••••••" required autocomplete="current-password" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                                <button type="button" onclick="toggleLoginPassword()" aria-label="Mostrar senha" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface ml-gutter-xs cursor-pointer">
+                                    <span id="login-password-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Senha" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                        </div>
+
+                        <label class="inline-flex items-center gap-gutter-sm cursor-pointer select-none">
+                            <input asp-for="LembrarMe" type="checkbox" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary bg-light-surface dark:bg-dark-surface-container-low" />
+                            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Lembrar meu acesso por 14 dias</span>
                         </label>
-                    </div>
 
-                    <button class="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 px-4 rounded-xl text-sm transition-all duration-200 shadow-lg shadow-primary/25 cursor-pointer" type="submit">
-                        Acessar Sistema
-                    </button>
-                </form>
-            </div>
-            
-            <div class="text-center mt-6">
-                <p class="text-xs text-slate-500 flex items-center justify-center gap-1.5">
-                    <span class="material-icons-outlined text-sm text-emerald-500" aria-hidden="true">verified_user</span>
-                    Autenticação com proteção criptográfica ponta a ponta.
+                        <button type="submit" class="mt-gutter-xs w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-3 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container cursor-pointer">
+                            Acessar Sistema
+                        </button>
+                    </form>
+                </article>
+
+                <p class="inline-flex items-center gap-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <span class="material-symbols-outlined text-[16px] text-status-success dark:text-dark-secondary" aria-hidden="true">verified_user</span>
+                    <span>Autenticação com proteção criptográfica ponta a ponta.</span>
                 </p>
             </div>
-        </div>
+        </main>
     </div>
+
+    <script>
+        function toggleLoginPassword() {
+            const input = document.getElementById('login-password');
+            const icon = document.getElementById('login-password-icon');
+            if (!input || !icon) return;
+            const isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            icon.textContent = isPass ? 'visibility_off' : 'visibility';
+        }
+    </script>
 </body>
 </html>

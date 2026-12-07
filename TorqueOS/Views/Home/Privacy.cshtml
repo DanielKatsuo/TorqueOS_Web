@@ -1,6 +1,52 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Política de Privacidade";
+    ViewData["Subtitle"] = "Como o TorqueOS protege os dados da sua oficina, clientes e veículos";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="flex flex-col gap-gutter-lg">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Política de Privacidade</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Diretrizes de proteção de dados e segurança operacional do TorqueOS.
+            </p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span>Voltar ao Dashboard</span>
+        </a>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg">
+        <article class="lg:col-span-2 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg md:p-gutter-xl shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant space-y-gutter-lg">
+            <section>
+                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-2">1. Coleta e Uso de Dados</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Os dados cadastrais de clientes, veículos, ordens de serviço, peças e lançamentos financeiros armazenados no TorqueOS são utilizados exclusivamente para a operação e gestão interna da oficina mecânica.
+                </p>
+            </section>
+            <section>
+                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-2">2. Segurança e Acesso</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Todas as credenciais são protegidas por hash criptográfico, sessões via cookies `HttpOnly` e auditoria de acessos. Somente usuários autenticados e autorizados podem consultar ou alterar registros.
+                </p>
+            </section>
+            <section>
+                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-2">3. Retenção e Privacidade</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    As informações não são compartilhadas com terceiros fora das obrigações legais ou operacionais definidas pelo administrador da oficina.
+                </p>
+            </section>
+        </article>
+
+        <aside class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant h-fit space-y-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-tint-success dark:bg-dark-secondary-container/25 text-status-success dark:text-dark-secondary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">verified_user</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Conformidade e Auditoria</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                O sistema mantém registro de tentativas de acesso e controle de bloqueio automático em caso de falhas repetidas de login.
+            </p>
+        </aside>
+    </div>
+</div>

@@ -1,85 +1,187 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <meta name="theme-color" content="#0B1120" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)" />
-    <title>@ViewData["Title"] - TorqueOS</title>
+    <meta name="theme-color" content="#F7F9FF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#07151F" media="(prefers-color-scheme: dark)" />
+    <title>@ViewData["Title"] — TorqueOS</title>
     <script>
-        (function() {
+        (function () {
             var theme = localStorage.getItem('torqueos-theme');
-            if (theme === 'light') {
-                document.documentElement.classList.remove('dark');
-            } else {
+            if (theme === 'dark') {
                 document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
             }
         })();
     </script>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries,typography"></script>
+    <script id="tailwind-config">
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#005154',
+                            hover: '#0F6B6E',
+                            light: '#EBF5FA',
+                            dark: '#87D3D6',
+                        },
+                        secondary: {
+                            DEFAULT: '#006E2B',
+                            dark: '#63DF7B',
+                        },
+                        tertiary: {
+                            DEFAULT: '#6F3B18',
+                            dark: '#FFB68C',
+                        },
+                        'brand-emerald': '#3DBB5C',
+                        'brand-teal': '#0F6B6E',
+                        'tint-info': '#EBF5FA',
+                        'tint-success': '#E7F6EC',
+                        'tint-warning': '#FDF2E3',
+                        'status-warning': '#9A5607',
+                        'status-success': '#14783A',
+                        'light-primary': '#005154',
+                        'light-on-primary': '#FFFFFF',
+                        'light-primary-container': '#0F6B6E',
+                        'light-on-primary-container': '#9CE9EC',
+                        'light-secondary': '#006E2B',
+                        'light-on-secondary': '#FFFFFF',
+                        'light-secondary-container': '#80FC94',
+                        'light-on-secondary-container': '#00742E',
+                        'light-tertiary': '#6F3B18',
+                        'light-on-tertiary': '#FFFFFF',
+                        'light-tertiary-container': '#8C522D',
+                        'light-on-tertiary-container': '#FFD3BB',
+                        'light-error': '#BA1A1A',
+                        'light-on-error': '#FFFFFF',
+                        'light-error-container': '#FFDAD6',
+                        'light-on-error-container': '#93000A',
+                        'light-background': '#F7F9FF',
+                        'light-on-background': '#101D28',
+                        'light-surface': '#F7F9FF',
+                        'light-surface-dim': '#CEDCEB',
+                        'light-surface-bright': '#F7F9FF',
+                        'light-surface-container-lowest': '#FFFFFF',
+                        'light-surface-container-low': '#ECF4FF',
+                        'light-surface-container': '#E2EFFF',
+                        'light-surface-container-high': '#DCEAF9',
+                        'light-surface-container-highest': '#D6E4F3',
+                        'light-on-surface': '#101D28',
+                        'light-surface-variant': '#DAE5E4',
+                        'light-on-surface-variant': '#3F4949',
+                        'light-outline': '#6F7979',
+                        'light-outline-variant': '#BEC9C8',
+                        'light-inverse-surface': '#25323D',
+                        'light-inverse-on-surface': '#E7F2FF',
+                        'light-inverse-primary': '#87D3D6',
+                        'light-shadow': '#000000',
+                        'light-scrim': '#000000',
+                        'dark-primary': '#87D3D6',
+                        'dark-on-primary': '#003738',
+                        'dark-primary-container': '#0F6B6E',
+                        'dark-on-primary-container': '#9CE9EC',
+                        'dark-secondary': '#63DF7B',
+                        'dark-on-secondary': '#003913',
+                        'dark-secondary-container': '#21A64A',
+                        'dark-on-secondary-container': '#00250A',
+                        'dark-tertiary': '#FFB68C',
+                        'dark-on-tertiary': '#512302',
+                        'dark-tertiary-container': '#8C522D',
+                        'dark-on-tertiary-container': '#FFD3BB',
+                        'dark-error': '#FFB4AB',
+                        'dark-on-error': '#690005',
+                        'dark-error-container': '#93000A',
+                        'dark-on-error-container': '#FFDAD6',
+                        'dark-background': '#07151F',
+                        'dark-on-background': '#D6E4F3',
+                        'dark-surface': '#07151F',
+                        'dark-surface-dim': '#07151F',
+                        'dark-surface-bright': '#2E3B46',
+                        'dark-surface-container-lowest': '#030F1A',
+                        'dark-surface-container-low': '#101D28',
+                        'dark-surface-container': '#14212C',
+                        'dark-surface-container-high': '#1E2B37',
+                        'dark-surface-container-highest': '#293642',
+                        'dark-on-surface': '#D6E4F3',
+                        'dark-surface-variant': '#3F4949',
+                        'dark-on-surface-variant': '#BEC9C8',
+                        'dark-outline': '#889393',
+                        'dark-outline-variant': '#3F4949',
+                        'dark-inverse-surface': '#D6E4F3',
+                        'dark-inverse-on-surface': '#25323D',
+                        'dark-inverse-primary': '#0A696C',
+                        'dark-shadow': '#000000',
+                        'dark-scrim': '#000000',
+                    },
+                    borderRadius: {
+                        'sm': '8px',
+                        'DEFAULT': '12px',
+                        'md': '16px',
+                        'lg': '20px',
+                        'xl': '24px',
+                        '2xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '32px',
+                    },
+                    fontFamily: {
+                        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'sans': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'mono': ['"Space Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+                        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+                        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '220ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+    </script>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/torqueos.css" asp-append-version="true" />
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-    <script src="~/js/site.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
     <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
-    <script>
-        tailwind.config = {
-          darkMode: "class",
-          theme: {
-            extend: {
-              colors: {
-                primary: {
-                  DEFAULT: "#0066FF",
-                  hover: "#0052cc",
-                  light: "#e6f0ff",
-                  dark: "#003fa4",
-                },
-                secondary: {
-                  DEFAULT: "#00D2FF",
-                  dark: "#00566a",
-                },
-                tertiary: {
-                  DEFAULT: "#FF8A00",
-                  dark: "#6f3900",
-                },
-                surface: "#F8FAFC",
-                "surface-dim": "#D2D9F4",
-                "surface-container": "#F1F5F9",
-                "background-light": "#F8FAFC",
-                "background-dark": "#0B1120",
-              },
-              fontFamily: {
-                display: ["Space Grotesk", "sans-serif"],
-                sans: ["Plus Jakarta Sans", "sans-serif"],
-                mono: ["JetBrains Mono", "monospace"],
-              },
-              borderRadius: {
-                sm: "0.25rem",
-                DEFAULT: "0.5rem",
-                md: "0.75rem",
-                lg: "1rem",
-                xl: "1.5rem",
-                "2xl": "1.5rem",
-              },
-              backgroundImage: {
-                'pattern': "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231E293B' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
-              }
-            },
-          },
-        };
-    </script>
-    <style>
-        .material-icons-outlined, .material-symbols-outlined {
-            font-feature-settings: 'liga';
-        }
-    </style>
     @functions {
         public bool IsMenuActive(string controllerName)
         {
@@ -89,105 +191,88 @@
             return path.StartsWith("/" + controllerName.ToLower());
         }
 
-        public string GetMenuClass(string controllerName)
+        public string GetRailClass(string controllerName)
         {
-            const string activeClass = "bg-primary text-white shadow-md shadow-primary/20 font-semibold";
-            const string inactiveClass = "hover:bg-slate-200/70 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-400 font-medium transition-colors";
+            const string activeClass = "bg-light-surface-container-lowest text-light-on-surface shadow-sm transition-transform duration-state-change hover:scale-105";
+            const string inactiveClass = "text-light-on-primary/85 hover:text-light-on-primary hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change";
             return IsMenuActive(controllerName) ? activeClass : inactiveClass;
         }
     }
 </head>
-<body class="font-sans bg-background-light dark:bg-background-dark dark:bg-pattern text-slate-800 dark:text-slate-200 antialiased">
-    <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[999] focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded-lg focus:shadow-lg focus:font-semibold">
+<body class="h-screen overflow-hidden bg-brand-teal text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+    <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[999] focus:px-4 focus:py-2 focus:bg-light-primary focus:text-light-on-primary focus:rounded-full focus:shadow-lg focus:font-semibold">
         Pular para o conteúdo principal
     </a>
-    <div class="flex h-screen">
-        <aside class="w-64 flex flex-col bg-white/5 dark:bg-slate-900/30 backdrop-blur-sm border-r border-slate-200/5 dark:border-slate-800/50 p-6" aria-label="Navegação principal">
-            <div class="flex items-center gap-3 mb-10">
-                <a asp-controller="Home" asp-action="Index" class="flex items-center transition-opacity hover:opacity-90" aria-label="Ir para a página inicial TorqueOS">
-                    <partial name="_Logo" model='"h-8 w-auto text-slate-900 dark:text-white"' />
+
+    <div class="h-screen w-screen overflow-hidden flex flex-col lg:flex-row bg-gradient-to-br from-brand-emerald to-brand-teal p-2 lg:p-3 gap-2">
+        <!-- Left Emerald-to-Teal Navigation Rail -->
+        <aside aria-label="Navegação Principal" class="w-full lg:w-[72px] lg:h-full text-light-on-primary flex lg:flex-col items-center justify-between px-3 py-2 lg:px-0 lg:py-3 shrink-0 gap-2 overflow-x-auto lg:overflow-y-auto no-scrollbar">
+            <!-- Brand Mark + Nav Links -->
+            <div class="flex lg:flex-col items-center gap-2 lg:gap-4 shrink-0">
+                <a asp-controller="Home" asp-action="Index" aria-label="TorqueOS Home" title="TorqueOS" class="flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest/15 hover:bg-light-surface-container-lowest/25 transition-colors duration-state-change shrink-0">
+                    <partial name="_Logo" model='"w-5 h-5 text-light-on-primary"' />
                 </a>
+
+                <nav aria-label="Menu do Sistema" class="flex lg:flex-col items-center gap-1.5">
+                    <a asp-controller="Home" asp-action="Index" aria-label="Dashboard" title="Dashboard" aria-current="@(IsMenuActive("Home") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Home")">
+                        <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Home") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">dashboard</span>
+                    </a>
+
+                    <a asp-controller="Clientes" asp-action="Index" aria-label="Clientes" title="Clientes" aria-current="@(IsMenuActive("Clientes") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Clientes")">
+                        <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Clientes") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">group</span>
+                    </a>
+
+                    <a asp-controller="Veiculos" asp-action="Index" aria-label="Veículos" title="Veículos" aria-current="@(IsMenuActive("Veiculos") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Veiculos")">
+                        <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Veiculos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">directions_car</span>
+                    </a>
+
+                    <a asp-controller="Servicos" asp-action="Index" aria-label="Ordens de Serviço" title="Ordens de Serviço" aria-current="@(IsMenuActive("Servicos") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Servicos")">
+                        <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Servicos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">build</span>
+                    </a>
+
+                    <a asp-controller="Financeiro" asp-action="Index" aria-label="Financeiro" title="Financeiro" aria-current="@(IsMenuActive("Financeiro") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Financeiro")">
+                        <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Financeiro") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">account_balance_wallet</span>
+                    </a>
+
+                    <a asp-controller="Estoque" asp-action="Index" aria-label="Estoque" title="Estoque" aria-current="@(IsMenuActive("Estoque") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Estoque")">
+                        <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Estoque") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">inventory_2</span>
+                    </a>
+                </nav>
             </div>
-            <nav class="flex flex-col space-y-2" aria-label="Menu do sistema">
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl @GetMenuClass("Home")" asp-controller="Home" asp-action="Index" aria-current="@(IsMenuActive("Home") ? "page" : null)">
-                    <span class="material-icons-outlined" aria-hidden="true">dashboard</span>
-                    <span>Dashboard</span>
+
+            <!-- Bottom Utility Controls -->
+            <div class="flex lg:flex-col items-center gap-1.5 lg:gap-2 shrink-0">
+                <button type="button" onclick="abrirBuscaGlobal()" aria-label="Busca Global (Ctrl + K)" title="Busca Global (Ctrl + K)" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/90 hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change cursor-pointer">
+                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">search</span>
+                </button>
+
+                <button type="button" id="theme-toggle" aria-label="Alternar tema" title="Alternar tema" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/90 hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change cursor-pointer">
+                    <span class="material-symbols-outlined text-[19px] hidden dark:inline-block" aria-hidden="true">light_mode</span>
+                    <span class="material-symbols-outlined text-[19px] inline-block dark:hidden" aria-hidden="true">dark_mode</span>
+                </button>
+
+                <a asp-controller="Seguranca" asp-action="AlterarSenha" aria-label="Alterar Senha" title="Alterar Senha" class="flex items-center justify-center w-9 h-9 rounded-full @(IsMenuActive("Seguranca") ? "bg-light-surface-container-lowest text-light-on-surface shadow-sm" : "text-light-on-primary/85 hover:bg-light-surface-container-lowest/15") transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">tune</span>
                 </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl @GetMenuClass("Clientes")" asp-controller="Clientes" asp-action="Index" aria-current="@(IsMenuActive("Clientes") ? "page" : null)">
-                    <span class="material-icons-outlined" aria-hidden="true">group</span>
-                    <span>Clientes</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl @GetMenuClass("Veiculos")" asp-controller="Veiculos" asp-action="Index" aria-current="@(IsMenuActive("Veiculos") ? "page" : null)">
-                    <span class="material-icons-outlined" aria-hidden="true">directions_car</span>
-                    <span>Veículos</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl @GetMenuClass("Servicos")" asp-controller="Servicos" asp-action="Index" aria-current="@(IsMenuActive("Servicos") ? "page" : null)">
-                    <span class="material-icons-outlined" aria-hidden="true">miscellaneous_services</span>
-                    <span>Serviços</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl @GetMenuClass("Financeiro")" asp-controller="Financeiro" asp-action="Index" aria-current="@(IsMenuActive("Financeiro") ? "page" : null)">
-                    <span class="material-icons-outlined" aria-hidden="true">payments</span>
-                    <span>Financeiro</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl @GetMenuClass("Estoque")" asp-controller="Estoque" asp-action="Index" aria-current="@(IsMenuActive("Estoque") ? "page" : null)">
-                    <span class="material-icons-outlined" aria-hidden="true">inventory_2</span>
-                    <span>Estoque</span>
-                </a>
-            </nav>
-            <div class="mt-auto flex flex-col space-y-2 border-t border-slate-200/10 dark:border-slate-800/50 pt-4">
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 font-medium transition-colors" asp-controller="Seguranca" asp-action="AlterarSenha">
-                    <span class="material-icons-outlined" aria-hidden="true">lock</span>
-                    <span>Alterar Senha</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-rose-500/10 text-rose-500 font-medium transition-colors" asp-controller="Seguranca" asp-action="Logout">
-                    <span class="material-icons-outlined" aria-hidden="true">logout</span>
-                    <span>Sair</span>
+
+                <div title="@(User.Identity?.Name ?? "Administrador")" class="flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-primary font-headline text-label-lg shadow-sm select-none">
+                    @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "A")
+                </div>
+
+                <a asp-controller="Seguranca" asp-action="Logout" aria-label="Sair do sistema" title="Sair" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/85 hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">logout</span>
                 </a>
             </div>
         </aside>
-        <div class="flex-1 flex flex-col overflow-hidden">
-            <header class="h-20 bg-white/5 dark:bg-slate-900/30 backdrop-blur-sm border-b border-slate-200/5 dark:border-slate-800/50 flex items-center justify-between px-8 gap-4">
-                <div class="shrink-0">
-                    <h1 class="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">@ViewData["Title"]</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 font-sans">@ViewData["Subtitle"]</p>
-                </div>
 
-                <!-- Barra de Busca Global Instantânea (Ctrl + K) -->
-                <div class="flex-1 max-w-md hidden md:block">
-                    <button type="button" onclick="abrirBuscaGlobal()" class="w-full flex items-center justify-between px-4 py-2 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-xl text-xs text-slate-400 transition-colors cursor-pointer group shadow-xs">
-                        <span class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-base text-slate-400 group-hover:text-primary transition-colors" aria-hidden="true">search</span>
-                            <span class="text-slate-500 dark:text-slate-400 font-medium">Buscar placa, cliente ou #OS…</span>
-                        </span>
-                        <kbd class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[10px] text-slate-500 dark:text-slate-400 font-semibold shadow-2xs">Ctrl K</kbd>
-                    </button>
-                </div>
-
-                <div class="flex items-center gap-4">
-                    <button type="button" onclick="abrirBuscaGlobal()" class="md:hidden p-2 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors" aria-label="Abrir busca global">
-                        <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
-                    </button>
-                    <button type="button" class="p-2 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors" id="theme-toggle" aria-label="Alternar tema de cor">
-                        <span class="material-icons-outlined hidden dark:block" aria-hidden="true">light_mode</span>
-                        <span class="material-icons-outlined block dark:hidden" aria-hidden="true">dark_mode</span>
-                    </button>
-                    <div class="w-px h-6 bg-slate-200/20 dark:bg-slate-800/50" aria-hidden="true"></div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm" aria-hidden="true">
-                            @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
-                        </div>
-                        <div class="hidden md:block text-left">
-                            <div class="text-sm font-semibold text-slate-800 dark:text-slate-200">@(User.Identity?.Name ?? "Usuário")</div>
-                            <div class="text-xs text-slate-500 dark:text-slate-400">Administrador</div>
-                        </div>
-                    </div>
-                </div>
-            </header>
-            <main id="conteudo" tabindex="-1" class="flex-1 overflow-y-auto p-8 outline-none">
+        <!-- Main Workspace (only this inner container scrolls; green frame stays always visible) -->
+        <main id="conteudo" tabindex="-1" class="flex-1 min-h-0 min-w-0 bg-light-surface dark:bg-dark-surface rounded-xl p-gutter-md md:p-gutter-lg lg:p-gutter-xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.18)] outline-none overflow-y-auto overflow-x-hidden workspace-scroll">
+            <div class="max-w-[1440px] mx-auto">
                 @RenderBody()
-            </main>
-        </div>
+            </div>
+        </main>
     </div>
+
     <partial name="_ModalExclusao" />
     <partial name="_ModalSucesso" />
     <partial name="_ModalBuscaGlobal" />

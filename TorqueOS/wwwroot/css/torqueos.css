@@ -1,9 +1,8 @@
 /* ==========================================================================
    TorqueOS - Global Accessibility & Interface Design Standards
-   Torque Precision Workshop Design System (DESIGN.md)
+   Stitch Emerald-to-Teal Material 3 Design System
    ========================================================================== */
 
-/* Dark mode nativo e scrollbars consistentes */
 html.dark {
     color-scheme: dark;
 }
@@ -17,22 +16,36 @@ body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-.font-display {
-    font-family: 'Space Grotesk', sans-serif !important;
-}
-
-.font-sans {
+.font-display, .font-headline, .font-title, .font-body, .font-label, .font-sans {
     font-family: 'Plus Jakarta Sans', sans-serif !important;
 }
 
 .font-mono, .mono-metric {
-    font-family: 'JetBrains Mono', monospace !important;
+    font-family: 'Space Mono', monospace !important;
 }
 
-/* Foco visível global em elementos interativos via teclado (Cobalt Electric #0066FF) */
+/* Alinhamento consistente de Material Symbols */
+.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons, .material-icons-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+    font-feature-settings: 'liga';
+}
+
+/* Foco visível global em elementos interativos via teclado (Teal Primary) */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid #0066FF !important;
+    outline: 2px solid #005154 !important;
     outline-offset: 2px !important;
+}
+
+.dark :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: #87D3D6 !important;
 }
 
 /* Otimização de toque em telas móveis e híbridas */
@@ -47,24 +60,25 @@ table, .tabular-nums {
 
 /* Badge de Placa Automotiva Padrão Mercosul / Oficina */
 .placa-badge {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'Space Mono', monospace;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     display: inline-flex;
     align-items: center;
-    padding: 0.2rem 0.55rem;
-    border-radius: 0.5rem;
-    border: 1px solid rgba(148, 163, 184, 0.4);
-    background: rgba(241, 245, 249, 0.8);
-    color: #0f172a;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    padding: 0.2rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid #BEC9C8;
+    background: #ECF4FF;
+    color: #101D28;
+    font-size: 12px;
+    line-height: 16px;
 }
 
 .dark .placa-badge {
-    border-color: rgba(51, 65, 85, 0.8);
-    background: rgba(15, 23, 42, 0.8);
-    color: #f1f5f9;
+    border-color: #3F4949;
+    background: #1E2B37;
+    color: #D6E4F3;
 }
 
 /* Contenção de rolagem em modais e gavetas */
@@ -88,7 +102,7 @@ select {
     appearance: none !important;
     -webkit-appearance: none !important;
     -moz-appearance: none !important;
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%233F4949' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
     background-position: right 0.75rem center !important;
     background-repeat: no-repeat !important;
     background-size: 1.25em 1.25em !important;
@@ -96,38 +110,38 @@ select {
 }
 
 .dark select {
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23BEC9C8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
 }
 
 select option {
-    background-color: #ffffff;
-    color: #0f172a;
+    background-color: #FFFFFF;
+    color: #101D28;
     font-family: 'Plus Jakarta Sans', sans-serif;
     padding: 8px 12px;
 }
 
 .dark select option {
-    background-color: #0f172a;
-    color: #f8fafc;
+    background-color: #14212C;
+    color: #D6E4F3;
 }
 
-/* Select2 customizado */
+/* Select2 customizado para o Design System Teal/Emerald */
 .select2-container--default .select2-selection--single {
-    background-color: #f8fafc !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 0.75rem !important;
+    background-color: #F7F9FF !important;
+    border: 1px solid #BEC9C8 !important;
+    border-radius: 16px !important;
     height: 2.75rem !important;
     display: flex !important;
     align-items: center !important;
 }
 
 .dark .select2-container--default .select2-selection--single {
-    background-color: rgba(30, 41, 59, 0.6) !important;
-    border-color: #334155 !important;
+    background-color: #101D28 !important;
+    border-color: #3F4949 !important;
 }
 
 .select2-container--default .select2-selection--single .select2-selection__rendered {
-    color: #1e293b !important;
+    color: #101D28 !important;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
     font-size: 0.875rem !important;
     padding-left: 0.875rem !important;
@@ -135,7 +149,7 @@ select option {
 }
 
 .dark .select2-container--default .select2-selection--single .select2-selection__rendered {
-    color: #e2e8f0 !important;
+    color: #D6E4F3 !important;
 }
 
 .select2-container--default .select2-selection--single .select2-selection__arrow {
@@ -144,10 +158,10 @@ select option {
 }
 
 .select2-dropdown {
-    background-color: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 0.75rem !important;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid #BEC9C8 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 10px 30px -10px rgba(16, 29, 40, 0.14) !important;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
     font-size: 0.875rem !important;
     overflow: hidden !important;
@@ -155,36 +169,59 @@ select option {
 }
 
 .dark .select2-dropdown {
-    background-color: #1e293b !important;
-    border-color: #334155 !important;
-    color: #f8fafc !important;
+    background-color: #14212C !important;
+    border-color: #3F4949 !important;
+    color: #D6E4F3 !important;
 }
 
 .select2-search--dropdown .select2-search__field {
-    background-color: #f8fafc !important;
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 0.5rem !important;
-    color: #0f172a !important;
+    background-color: #F7F9FF !important;
+    border: 1px solid #BEC9C8 !important;
+    border-radius: 12px !important;
+    color: #101D28 !important;
     padding: 0.5rem 0.75rem !important;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
 }
 
 .dark .select2-search--dropdown .select2-search__field {
-    background-color: #0f172a !important;
-    border-color: #334155 !important;
-    color: #f8fafc !important;
+    background-color: #101D28 !important;
+    border-color: #3F4949 !important;
+    color: #D6E4F3 !important;
 }
 
 .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
-    background-color: #0066FF !important;
-    color: #ffffff !important;
+    background-color: #005154 !important;
+    color: #FFFFFF !important;
 }
 
 .select2-container--default .select2-results__option--selected {
-    background-color: rgba(0, 102, 255, 0.12) !important;
-    color: #0066FF !important;
+    background-color: #EBF5FA !important;
+    color: #005154 !important;
+}
+
+.dark .select2-container--default .select2-results__option--selected {
+    background-color: rgba(135, 211, 214, 0.16) !important;
+    color: #87D3D6 !important;
 }
 
 .select2-container--default .select2-results__option {
     padding: 8px 12px !important;
+}
+
+/* Scrollbar discreta no workspace interno e oculta na rail */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.workspace-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 81, 84, 0.25) transparent;
+}
+
+.dark .workspace-scroll {
+    scrollbar-color: rgba(135, 211, 214, 0.25) transparent;
 }

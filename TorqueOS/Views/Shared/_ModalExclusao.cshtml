@@ -1,21 +1,20 @@
-<div id="modalExclusaoGenerico" role="dialog" aria-modal="true" aria-labelledby="modalExclusaoTitulo" aria-describedby="modalExclusaoMensagem" class="modal-overlay fixed inset-0 z-[100] items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden transition-opacity duration-300 p-4">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 rounded-2xl transform scale-100 transition-transform duration-300">
-        <div id="modalConfirmacaoHeader" class="flex items-center gap-3 mb-4 text-rose-500">
-            <span id="modalExclusaoIcone" class="material-symbols-outlined text-3xl" aria-hidden="true">warning</span>
-            <h3 id="modalExclusaoTitulo" class="text-lg font-bold font-display tracking-tight text-slate-900 dark:text-white">Confirmar Exclusão</h3>
+<div id="modalExclusaoGenerico" role="dialog" aria-modal="true" aria-labelledby="modalExclusaoTitulo" aria-describedby="modalExclusaoMensagem" class="modal-overlay fixed inset-0 z-[100] items-center justify-center bg-light-scrim/50 backdrop-blur-sm hidden transition-opacity duration-surface-enter p-4">
+    <div class="w-full max-w-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant shadow-[0_20px_50px_-12px_rgba(16,29,40,0.22)] p-gutter-lg rounded-xl transform scale-100 transition-transform duration-surface-enter">
+        <div id="modalConfirmacaoHeader" class="flex items-center gap-gutter-sm mb-gutter-md text-light-error dark:text-dark-error">
+            <span id="modalExclusaoIcone" class="material-symbols-outlined text-[26px]" aria-hidden="true">warning</span>
+            <h3 id="modalExclusaoTitulo" class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Confirmar Exclusão</h3>
         </div>
-        <p id="modalExclusaoMensagem" class="text-slate-600 dark:text-slate-300 mb-6 text-sm">Você está prestes a excluir este registro. Esta ação não pode ser desfeita.</p>
-        
-        <div id="modalExclusaoDetalhesContainer" class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 mb-6 space-y-2 hidden border border-slate-100 dark:border-slate-800 text-xs">
-            <!-- Detalhes serão injetados com segurança via JS -->
+        <p id="modalExclusaoMensagem" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-lg">Você está prestes a excluir este registro. Esta ação não pode ser desfeita.</p>
+
+        <div id="modalExclusaoDetalhesContainer" class="bg-light-surface-container-low dark:bg-dark-surface-container-high rounded-md p-gutter-md mb-gutter-lg space-y-2 hidden border border-light-outline-variant/50 dark:border-dark-outline-variant text-body-sm">
         </div>
 
-        <div class="flex gap-3">
-            <button type="button" onclick="fecharModalExclusao()" class="flex-1 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors font-semibold uppercase text-xs tracking-wider cursor-pointer focus-visible:ring-2 focus-visible:ring-primary">
+        <div class="flex gap-gutter-sm">
+            <button type="button" onclick="fecharModalExclusao()" class="flex-1 py-2.5 px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-highest transition-colors font-label text-label-lg cursor-pointer">
                 Cancelar
             </button>
-            <button type="button" id="btnConfirmarExclusao" class="flex-1 py-2.5 rounded-xl bg-rose-500 text-white hover:bg-rose-600 transition-colors font-semibold uppercase text-xs tracking-wider flex justify-center items-center gap-2 cursor-pointer shadow-lg shadow-rose-500/20 focus-visible:ring-2 focus-visible:ring-primary">
-                <span id="btnConfirmarIcone" class="material-symbols-outlined text-sm" aria-hidden="true">check</span> 
+            <button type="button" id="btnConfirmarExclusao" class="flex-1 py-2.5 px-gutter-md rounded-full bg-light-error text-light-on-error hover:opacity-90 transition-opacity font-label text-label-lg flex justify-center items-center gap-2 cursor-pointer">
+                <span id="btnConfirmarIcone" class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
                 <span id="btnConfirmarTexto">Confirmar</span>
             </button>
         </div>
@@ -48,35 +47,35 @@
         btnIcone.textContent = btnIconeNome;
         btnTexto.textContent = textoBotao;
 
-        header.className = 'flex items-center gap-3 mb-4';
-        btn.className = 'flex-1 py-2.5 rounded-xl text-white font-semibold uppercase text-xs tracking-wider flex justify-center items-center gap-2 cursor-pointer transition-colors focus-visible:ring-2 focus-visible:ring-primary';
+        header.className = 'flex items-center gap-gutter-sm mb-gutter-md';
+        btn.className = 'flex-1 py-2.5 px-gutter-md rounded-full font-label text-label-lg flex justify-center items-center gap-2 cursor-pointer transition-colors';
 
         if (tipo === 'danger') {
-            header.classList.add('text-rose-500');
-            btn.classList.add('bg-rose-500', 'hover:bg-rose-600', 'shadow-lg', 'shadow-rose-500/20');
+            header.classList.add('text-light-error', 'dark:text-dark-error');
+            btn.classList.add('bg-light-error', 'text-light-on-error', 'hover:opacity-90');
         } else if (tipo === 'warning') {
-            header.classList.add('text-amber-500');
-            btn.classList.add('bg-amber-500', 'hover:bg-amber-600', 'shadow-lg', 'shadow-amber-500/20');
+            header.classList.add('text-status-warning', 'dark:text-dark-tertiary');
+            btn.classList.add('bg-status-warning', 'text-white', 'hover:opacity-90');
         } else if (tipo === 'emerald') {
-            header.classList.add('text-emerald-500');
-            btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500', 'shadow-lg', 'shadow-emerald-600/20');
+            header.classList.add('text-status-success', 'dark:text-dark-secondary');
+            btn.classList.add('bg-light-secondary', 'text-light-on-secondary', 'hover:opacity-90');
         } else {
-            header.classList.add('text-primary');
-            btn.classList.add('bg-primary', 'hover:bg-sky-500', 'shadow-lg', 'shadow-sky-500/20');
+            header.classList.add('text-light-primary', 'dark:text-dark-primary');
+            btn.classList.add('bg-light-primary', 'text-light-on-primary', 'hover:bg-light-primary-container');
         }
 
         detalhesContainer.innerHTML = '';
         if (detalhesArray && detalhesArray.length > 0) {
             detalhesArray.forEach(item => {
                 const div = document.createElement('div');
-                div.className = "flex justify-between text-xs";
+                div.className = "flex justify-between text-body-sm";
 
                 const labelSpan = document.createElement('span');
-                labelSpan.className = "text-slate-500 dark:text-slate-400";
+                labelSpan.className = "text-light-on-surface-variant dark:text-dark-on-surface-variant";
                 labelSpan.textContent = item.label + ":";
 
                 const valueSpan = document.createElement('span');
-                valueSpan.className = "font-semibold text-slate-900 dark:text-slate-200 tabular-nums";
+                valueSpan.className = "font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums";
                 valueSpan.textContent = item.value;
 
                 div.appendChild(labelSpan);
@@ -119,17 +118,17 @@
         _confirmacaoCallback = null;
     }
 
-    document.getElementById('btnConfirmarExclusao')?.addEventListener('click', async function() {
+    document.getElementById('btnConfirmarExclusao')?.addEventListener('click', async function () {
         if (_confirmacaoCallback) {
             const btn = document.getElementById('btnConfirmarExclusao');
             const originalContent = btn.innerHTML;
-            
+
             btn.disabled = true;
-            btn.innerHTML = `<span class="material-symbols-outlined animate-spin text-sm" aria-hidden="true">progress_activity</span> Processando…`;
-            
+            btn.innerHTML = `<span class="material-symbols-outlined animate-spin text-[18px]" aria-hidden="true">progress_activity</span> Processando…`;
+
             try {
                 await _confirmacaoCallback();
-            } catch(e) {
+            } catch (e) {
                 console.error(e);
             } finally {
                 btn.disabled = false;

@@ -1,7 +1,8 @@
 @using TorqueOS_Domain.Entities
+@model TorqueOS.Controllers.ServicoCadastroViewModel
 @{
-    ViewData["Title"] = "Serviços";
-    ViewData["Subtitle"] = "Editar Ordem de Serviço";
+    ViewData["Title"] = "Editar Ordem de Serviço";
+    ViewData["Subtitle"] = "Atualize os dados, diagnóstico, itens e status da O.S.";
     
     var clientes = ViewBag.Clientes as IEnumerable<TorqueOS_Domain.Entities.Clientes>;
     var veiculos = ViewBag.Veiculos as IEnumerable<TorqueOS_Domain.Entities.Veiculos>;
@@ -11,6 +12,20 @@
     var clienteAtual = clientes?.FirstOrDefault(c => c.ID_Cliente == Model.ID_Cliente);
     var veiculoAtual = veiculos?.FirstOrDefault(v => v.ID_Veiculo == Model.ID_Veiculo);
 }
+
+<header class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+    <div>
+        <div class="flex items-center gap-gutter-sm mb-1">
+            <span class="px-2.5 py-0.5 rounded-full bg-tint-info dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary font-mono text-mono-sm">O.S. #@idServico</span>
+        </div>
+        <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Editar Ordem de Serviço</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Atualize status, diagnóstico técnico, peças, serviços e valores.</p>
+    </div>
+    <a href="/Servicos/Index" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <span>Voltar</span>
+    </a>
+</header>
 
 <form id="formServico" method="post" action="/Servicos/SalvarAlteracaoServico/@idServico" class="space-y-8">
     <input type="hidden" id="ItensJson" name="ItensJson" />

@@ -2,17 +2,19 @@
     ViewData["Title"] = "Acesso Negado";
 }
 
-<div class="flex flex-col items-center justify-center min-h-[60vh] text-center p-4">
-    <div class="w-20 h-20 bg-rose-500/10 text-rose-500 rounded-3xl flex items-center justify-center mb-6 border border-rose-500/20 shadow-xl">
-        <span class="material-icons-outlined text-4xl" aria-hidden="true">block</span>
-    </div>
-    <h1 class="text-3xl font-bold font-display tracking-tight text-slate-900 dark:text-white mb-2">Acesso Não Autorizado</h1>
-    <p class="text-slate-500 dark:text-slate-400 max-w-md mb-8">
-        Você não possui as permissões necessárias para acessar este recurso. Caso acredite que isso é um erro, contate o administrador do sistema.
-    </p>
-    <div class="flex gap-4">
-        <a asp-controller="Home" asp-action="Index" class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm transition shadow-lg shadow-primary/20">
-            Ir para a Página Inicial
+<div class="flex flex-col items-center justify-center min-h-[65vh] text-center p-gutter-lg">
+    <article class="w-full max-w-md rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-xl shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant flex flex-col items-center">
+        <div class="w-16 h-16 rounded-full bg-light-error-container dark:bg-dark-error-container/40 text-light-error dark:text-dark-error flex items-center justify-center mb-gutter-md">
+            <span class="material-symbols-outlined text-[32px]" aria-hidden="true">block</span>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-light-error-container/70 dark:bg-dark-error-container/30 text-light-on-error-container dark:text-dark-error font-mono text-mono-sm mb-gutter-sm">403 · ACESSO RESTRITO</span>
+        <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface mb-2">Acesso Não Autorizado</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-lg">
+            Você não possui as permissões necessárias para acessar este recurso. Caso acredite que isso é um erro, contate o administrador do sistema.
+        </p>
+        <a asp-controller="Home" asp-action="Index" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+            <span>Ir para o Dashboard</span>
         </a>
-    </div>
+    </article>
 </div>

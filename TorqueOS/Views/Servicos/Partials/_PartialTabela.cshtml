@@ -1,150 +1,149 @@
 @model TorqueOS.Models.Utils.PaginacaoTabela<TorqueOS.Controllers.ServicoTabelaViewModel>
 
-<div class="overflow-x-auto bg-white/50 dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-    <table class="w-full text-left text-sm">
-        <thead class="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
-            <tr>
-                <th scope="col" class="p-4">Cliente</th>
-                <th scope="col" class="p-4">Veículo</th>
-                <th scope="col" class="p-4">Status</th>
-                <th scope="col" class="p-4">Data Entrada</th>
-                <th scope="col" class="p-4">Data Saída</th>
-                <th scope="col" class="p-4">Valor Total</th>
-                <th scope="col" class="p-4 text-right">Ações</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-            @if (Model.Itens != null && Model.Itens.Any())
-            {
-                @foreach (var item in Model.Itens)
+<article class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-body-md">
+            <thead class="bg-light-surface-container-low/70 dark:bg-dark-surface-container-high border-b border-light-outline-variant/40 dark:border-dark-outline-variant">
+                <tr>
+                    <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Cliente</th>
+                    <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Veículo</th>
+                    <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Status</th>
+                    <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Entrada</th>
+                    <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Saída</th>
+                    <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Valor Total</th>
+                    <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">Ações</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant/30 dark:divide-dark-outline-variant/60">
+                @if (Model.Itens != null && Model.Itens.Any())
                 {
-                    string statusBadgeColor = "";
-                    switch (item.Status)
+                    @foreach (var item in Model.Itens)
                     {
-                        case TorqueOS_Domain.Entities.StatusServico.Orcamento:
-                            statusBadgeColor = "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 border-purple-300 dark:border-purple-800";
-                            break;
-                        case TorqueOS_Domain.Entities.StatusServico.NaFila:
-                            statusBadgeColor = "bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400 border-sky-300 dark:border-sky-800";
-                            break;
-                        case TorqueOS_Domain.Entities.StatusServico.EmAndamento:
-                            statusBadgeColor = "bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-800";
-                            break;
-                        case TorqueOS_Domain.Entities.StatusServico.Concluido:
-                            statusBadgeColor = "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800";
-                            break;
-                        case TorqueOS_Domain.Entities.StatusServico.Cancelado:
-                            statusBadgeColor = "bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-800";
-                            break;
-                        default:
-                            statusBadgeColor = "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700";
-                            break;
-                    }
+                        string statusBadgeColor = item.Status switch
+                        {
+                            TorqueOS_Domain.Entities.StatusServico.Orcamento => "bg-light-surface-container text-light-primary border-light-outline-variant dark:bg-dark-surface-container-high dark:text-dark-primary dark:border-dark-outline-variant",
+                            TorqueOS_Domain.Entities.StatusServico.NaFila => "bg-tint-warning text-status-warning border-status-warning/20 dark:bg-dark-tertiary-container/30 dark:text-dark-tertiary dark:border-dark-tertiary/30",
+                            TorqueOS_Domain.Entities.StatusServico.EmAndamento => "bg-tint-info text-light-primary border-light-primary/20 dark:bg-dark-surface-container-highest dark:text-dark-primary dark:border-dark-primary/30",
+                            TorqueOS_Domain.Entities.StatusServico.Concluido => "bg-tint-success text-status-success border-status-success/20 dark:bg-dark-secondary-container/25 dark:text-dark-secondary dark:border-dark-secondary/30",
+                            TorqueOS_Domain.Entities.StatusServico.Cancelado => "bg-light-error-container text-light-on-error-container border-light-error/20 dark:bg-dark-error-container/40 dark:text-dark-error dark:border-dark-error/30",
+                            _ => "bg-light-surface-container-low text-light-on-surface-variant border-light-outline-variant"
+                        };
 
-                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                        <td class="p-4 text-slate-800 dark:text-slate-100 font-semibold">@item.ClienteNome</td>
-                        <td class="p-4">
-                            <div class="flex flex-col">
-                                <span class="text-slate-800 dark:text-slate-100 font-medium">@item.VeiculoModelo</span>
-                                @if (!string.IsNullOrEmpty(item.VeiculoPlaca))
-                                {
-                                    <span class="placa-badge text-[10px] mt-1 w-fit">@item.VeiculoPlaca</span>
-                                }
-                            </div>
-                        </td>
-                        <td class="p-4">
-                            <div class="relative inline-block w-40">
-                                <select onchange="atualizarStatusServico(this, @item.ID_Servico)" aria-label="Atualizar status da ordem de serviço #@item.ID_Servico" class="w-full border rounded-full py-1 pl-3 pr-7 text-xs font-semibold uppercase cursor-pointer outline-none transition-all shadow-sm @statusBadgeColor">
-                                    <option value="4" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Orcamento ? "selected" : null)">Orçamento</option>
-                                    <option value="0" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.NaFila ? "selected" : null)">Na Fila</option>
-                                    <option value="1" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.EmAndamento ? "selected" : null)">Em Manutenção</option>
-                                    <option value="2" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Concluido ? "selected" : null)">Finalizado</option>
-                                    <option value="3" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Cancelado ? "selected" : null)">Cancelado</option>
-                                </select>
-                                <svg class="hidden animate-spin h-3.5 w-3.5 text-primary status-spinner absolute right-7 top-1/2 -translate-y-1/2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                            </div>
-                        </td>
-                        <td class="p-4 text-slate-500 dark:text-slate-400 font-mono tabular-nums text-xs">@item.Dt_Entrada.ToString("dd/MM/yyyy")</td>
-                        <td class="p-4 text-slate-500 dark:text-slate-400 font-mono tabular-nums text-xs">@(item.Dt_Saida.HasValue ? item.Dt_Saida.Value.ToString("dd/MM/yyyy") : "—")</td>
-                        <td class="p-4 text-slate-800 dark:text-slate-100 font-bold font-mono tabular-nums">@item.ValorTotal.ToString("C2")</td>
-                        <td class="p-4 text-right">
-                            <div class="inline-flex gap-1">
-                                @{
-                                    var foneTabela = item.ClienteContato ?? "";
-                                    var foneTabelaDigits = System.Text.RegularExpressions.Regex.Replace(foneTabela, @"\D", "");
-                                    if (foneTabelaDigits.Length == 10 || foneTabelaDigits.Length == 11)
+                        string statusLabel = item.Status switch
+                        {
+                            TorqueOS_Domain.Entities.StatusServico.Orcamento => "Orçamento",
+                            TorqueOS_Domain.Entities.StatusServico.NaFila => "Na Fila",
+                            TorqueOS_Domain.Entities.StatusServico.EmAndamento => "Em Manutenção",
+                            TorqueOS_Domain.Entities.StatusServico.Concluido => "Finalizado",
+                            TorqueOS_Domain.Entities.StatusServico.Cancelado => "Cancelado",
+                            _ => "Registrado"
+                        };
+
+                        <tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container-high/70 transition-colors duration-state-change">
+                            <td class="px-gutter-lg py-3.5 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">@item.ClienteNome</td>
+                            <td class="px-gutter-lg py-3.5">
+                                <div class="flex flex-col">
+                                    <span class="font-medium text-light-on-surface dark:text-dark-on-surface">@item.VeiculoModelo</span>
+                                    @if (!string.IsNullOrEmpty(item.VeiculoPlaca))
                                     {
-                                        foneTabelaDigits = "55" + foneTabelaDigits;
+                                        <span class="placa-badge text-[11px] mt-1 w-fit">@item.VeiculoPlaca</span>
                                     }
-                                    var waTabelaMsg = Uri.EscapeDataString(
-                                        $"Olá, {item.ClienteNome}!\n" +
-                                        $"Referente à sua O.S. #{item.ID_Servico:D5} ({item.VeiculoModelo}):\n" +
-                                        $"Status: {statusBadgeColor}\n" +
-                                        $"Valor: {item.ValorTotal:C2}"
-                                    );
-                                    if (item.Status == TorqueOS_Domain.Entities.StatusServico.Orcamento)
-                                    {
-                                        waTabelaMsg = Uri.EscapeDataString($"Olá, {item.ClienteNome}! Segue o orçamento da sua O.S. #{item.ID_Servico:D5} para o veículo {item.VeiculoModelo}: Total {item.ValorTotal:C2}. Aguardamos sua confirmação para prosseguir!");
+                                </div>
+                            </td>
+                            <td class="px-gutter-lg py-3.5">
+                                <div class="relative inline-block w-44">
+                                    <select onchange="atualizarStatusServico(this, @item.ID_Servico)" aria-label="Atualizar status da ordem de serviço #@item.ID_Servico" class="w-full border rounded-full py-1 pl-3 pr-7 font-label text-label-sm cursor-pointer outline-none transition-all @statusBadgeColor">
+                                        <option value="4" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Orcamento ? "selected" : null)">Orçamento</option>
+                                        <option value="0" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.NaFila ? "selected" : null)">Na Fila</option>
+                                        <option value="1" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.EmAndamento ? "selected" : null)">Em Manutenção</option>
+                                        <option value="2" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Concluido ? "selected" : null)">Finalizado</option>
+                                        <option value="3" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Cancelado ? "selected" : null)">Cancelado</option>
+                                    </select>
+                                    <svg class="hidden animate-spin h-3.5 w-3.5 text-light-primary status-spinner absolute right-7 top-1/2 -translate-y-1/2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                </div>
+                            </td>
+                            <td class="px-gutter-lg py-3.5 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">@item.Dt_Entrada.ToString("dd/MM/yyyy")</td>
+                            <td class="px-gutter-lg py-3.5 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">@(item.Dt_Saida.HasValue ? item.Dt_Saida.Value.ToString("dd/MM/yyyy") : "—")</td>
+                            <td class="px-gutter-lg py-3.5 font-mono text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">@item.ValorTotal.ToString("C2")</td>
+                            <td class="px-gutter-lg py-3.5 text-right">
+                                <div class="inline-flex items-center gap-1">
+                                    @{
+                                        var foneTabela = item.ClienteContato ?? "";
+                                        var foneTabelaDigits = System.Text.RegularExpressions.Regex.Replace(foneTabela, @"\D", "");
+                                        if (foneTabelaDigits.Length == 10 || foneTabelaDigits.Length == 11)
+                                        {
+                                            foneTabelaDigits = "55" + foneTabelaDigits;
+                                        }
+                                        var waTabelaMsg = Uri.EscapeDataString(
+                                            $"Olá, {item.ClienteNome}!\n" +
+                                            $"Referente à sua O.S. #{item.ID_Servico:D5} ({item.VeiculoModelo}):\n" +
+                                            $"Status: {statusLabel}\n" +
+                                            $"Valor: {item.ValorTotal:C2}"
+                                        );
+                                        if (item.Status == TorqueOS_Domain.Entities.StatusServico.Orcamento)
+                                        {
+                                            waTabelaMsg = Uri.EscapeDataString($"Olá, {item.ClienteNome}! Segue o orçamento da sua O.S. #{item.ID_Servico:D5} para o veículo {item.VeiculoModelo}: Total {item.ValorTotal:C2}. Aguardamos sua confirmação para prosseguir!");
+                                        }
+                                        else if (item.Status == TorqueOS_Domain.Entities.StatusServico.Concluido)
+                                        {
+                                            waTabelaMsg = Uri.EscapeDataString($"Olá, {item.ClienteNome}! Seu veículo {item.VeiculoModelo} referente à O.S. #{item.ID_Servico:D5} está finalizado e pronto para retirada! Total: {item.ValorTotal:C2}.");
+                                        }
+                                        var waTabelaUrl = !string.IsNullOrEmpty(foneTabelaDigits) ? $"https://wa.me/{foneTabelaDigits}?text={waTabelaMsg}" : $"https://wa.me/?text={waTabelaMsg}";
                                     }
-                                    else if (item.Status == TorqueOS_Domain.Entities.StatusServico.Concluido)
-                                    {
-                                        waTabelaMsg = Uri.EscapeDataString($"Olá, {item.ClienteNome}! Seu veículo {item.VeiculoModelo} referente à O.S. #{item.ID_Servico:D5} está finalizado e pronto para retirada! Total: {item.ValorTotal:C2}.");
-                                    }
-                                    var waTabelaUrl = !string.IsNullOrEmpty(foneTabelaDigits) ? $"https://wa.me/{foneTabelaDigits}?text={waTabelaMsg}" : $"https://wa.me/?text={waTabelaMsg}";
-                                }
-                                <a href="@waTabelaUrl" target="_blank" class="p-2 rounded-lg text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-600 hover:text-white transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Enviar WhatsApp para @item.ClienteNome" title="Enviar WhatsApp em 1 clique">
-                                    <span class="material-symbols-outlined text-base" aria-hidden="true">chat</span>
-                                </a>
-                                <a href="/Servicos/Visualizar?id=@item.ID_Servico" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Visualizar ordem de serviço #@item.ID_Servico" title="Visualizar Detalhes">
-                                    <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
-                                </a>
-                                <a href="/Servicos/GerarPdf?id=@item.ID_Servico" target="_blank" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Imprimir ou gerar PDF da ordem de serviço #@item.ID_Servico" title="Imprimir / PDF">
-                                    <span class="material-symbols-outlined text-base" aria-hidden="true">print</span>
-                                </a>
-                                <a href="/Servicos/EditarServico?id=@item.ID_Servico" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-primary transition-colors inline-flex items-center justify-center cursor-pointer" aria-label="Editar ordem de serviço #@item.ID_Servico" title="Editar">
-                                    <span class="material-symbols-outlined text-base" aria-hidden="true">edit</span>
-                                </a>
-                                <button onclick="ExcluirServicoId(@item.ID_Servico, '@item.ID_Servico.ToString("D5")')" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-rose-500 transition-colors inline-flex items-center justify-center cursor-pointer" type="button" aria-label="Excluir ordem de serviço #@item.ID_Servico" title="Excluir">
-                                    <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
-                                </button>
-                            </div>
+                                    <a href="@waTabelaUrl" target="_blank" class="p-2 rounded-full text-status-success dark:text-dark-secondary bg-tint-success dark:bg-dark-secondary-container/25 hover:opacity-85 transition-opacity inline-flex items-center justify-center" aria-label="Enviar WhatsApp para @item.ClienteNome" title="Enviar WhatsApp">
+                                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+                                    </a>
+                                    <a href="/Servicos/Visualizar?id=@item.ID_Servico" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest hover:text-light-primary dark:hover:text-dark-primary transition-colors inline-flex items-center justify-center" aria-label="Visualizar ordem de serviço #@item.ID_Servico" title="Visualizar">
+                                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                                    </a>
+                                    <a href="/Servicos/GerarPdf?id=@item.ID_Servico" target="_blank" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest hover:text-light-primary dark:hover:text-dark-primary transition-colors inline-flex items-center justify-center" aria-label="Imprimir ou gerar PDF da ordem de serviço #@item.ID_Servico" title="Imprimir / PDF">
+                                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+                                    </a>
+                                    <a href="/Servicos/EditarServico?id=@item.ID_Servico" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest hover:text-light-primary dark:hover:text-dark-primary transition-colors inline-flex items-center justify-center" aria-label="Editar ordem de serviço #@item.ID_Servico" title="Editar">
+                                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                                    </a>
+                                    <button onclick="ExcluirServicoId(@item.ID_Servico, '@item.ID_Servico.ToString("D5")')" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-error-container dark:hover:bg-dark-error-container/40 hover:text-light-error dark:hover:text-dark-error transition-colors inline-flex items-center justify-center cursor-pointer" type="button" aria-label="Excluir ordem de serviço #@item.ID_Servico" title="Excluir">
+                                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center p-gutter-xl font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            Nenhum serviço encontrado.
                         </td>
                     </tr>
                 }
-            }
-            else
-            {
-                <tr>
-                    <td colspan="7" class="text-center p-8 text-slate-500 dark:text-slate-400 italic">
-                        Nenhum serviço encontrado.
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-    <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/20 border-t border-slate-200 dark:border-slate-800">
-        <div class="flex items-center gap-2">
-            <label for="linhasPorPaginaServicos" class="text-sm text-slate-500 dark:text-slate-400">Linhas por página:</label>
-            <select id="linhasPorPaginaServicos" aria-label="Linhas por página" class="bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm rounded-lg focus:ring-2 focus:ring-primary block py-1.5 px-3 cursor-pointer outline-none font-medium">
-                <option selected="">10</option>
+            </tbody>
+        </table>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-lg py-3.5 bg-light-surface-container-low/50 dark:bg-dark-surface-container-low border-t border-light-outline-variant/40 dark:border-dark-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+            <label for="linhasPorPaginaServicos" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Linhas por página:</label>
+            <select id="linhasPorPaginaServicos" aria-label="Linhas por página" class="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface text-body-sm rounded-sm py-1 px-2.5 cursor-pointer">
+                <option selected>10</option>
                 <option>20</option>
                 <option>50</option>
                 <option>100</option>
             </select>
         </div>
-        <div class="flex items-center gap-6 text-sm text-slate-500 dark:text-slate-400">
+        <div class="flex items-center gap-gutter-md font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
             <span class="tabular-nums">Página @Model.PaginaAtual de @Model.TotalPaginas</span>
             <div class="flex items-center gap-1">
-                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") aria-label="Página anterior" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_left</span>
+                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual - 1))" @(Model.TemPaginaAnterior ? "" : "disabled") aria-label="Página anterior" class="p-1.5 rounded-full hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors disabled:opacity-40 cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
                 </button>
-                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") aria-label="Próxima página" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_right</span>
+                <button type="button" onclick="carregarGrid(@(Model.PaginaAtual + 1))" @(Model.TemProximaPagina ? "" : "disabled") aria-label="Próxima página" class="p-1.5 rounded-full hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors disabled:opacity-40 cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
                 </button>
             </div>
         </div>
     </div>
-</div>
+</article>

@@ -62,27 +62,63 @@ namespace TorqueOS.Controllers
             ViewBag.TicketMedio = ticketMedio;
 
             // 4. Serviços Ativos / Prioritários no Pátio
-            var servicosAtivos = await _context.Servico
+            var servicosAtivosRaw = await _context.Servico
                 .Include(s => s.ID_Cliente)
                 .Include(s => s.ID_Veiculo)
                 .Where(s => s.Status == StatusServico.Orcamento || s.Status == StatusServico.NaFila || s.Status == StatusServico.EmAndamento)
                 .OrderBy(s => s.Status == StatusServico.EmAndamento ? 0 : (s.Status == StatusServico.NaFila ? 1 : 2))
                 .ThenBy(s => s.Dt_Entrada)
                 .Take(5)
-                .Select(s => new ServicoAtivoViewModel
-                {
-                    ID_Servico = s.ID_Servico,
-                    ClienteNome = s.ID_Cliente != null ? s.ID_Cliente.Nome : "Cliente Não Informado",
-                    VeiculoDescricao = s.ID_Veiculo != null ? $"{s.ID_Veiculo.Marca} {s.ID_Veiculo.Modelo}" : "Veículo",
-                    Placa = s.ID_Veiculo != null ? s.ID_Veiculo.Placa : "",
-                    Status = s.Status ?? StatusServico.NaFila,
-                    Dt_Entrada = s.Dt_Entrada.ToString("dd/MM/yyyy")
-                })
                 .ToListAsync();
+
+            var idsAtivos = servicosAtivosRaw.Select(s => s.ID_Servico).ToList();
+            var itensAtivos = await _context.ItemServico
+                .Where(i => i.ID_Servico != null && idsAtivos.Contains(i.ID_Servico.ID_Servico))
+                .Select(i => new { ServicoId = i.ID_Servico!.ID_Servico, Subtotal = (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0) })
+                .ToListAsync();
+
+            var totaisPorServico = itensAtivos
+                .GroupBy(i => i.ServicoId)
+                .ToDictionary(g => g.Key, g => g.Sum(x => x.Subtotal));
+
+            var servicosAtivos = servicosAtivosRaw.Select(s => new ServicoAtivoViewModel
+            {
+                ID_Servico = s.ID_Servico,
+                ClienteNome = s.ID_Cliente != null ? s.ID_Cliente.Nome : "Cliente Não Informado",
+                VeiculoDescricao = s.ID_Veiculo != null ? $"{s.ID_Veiculo.Marca} {s.ID_Veiculo.Modelo}" : "Veículo",
+                Placa = s.ID_Veiculo != null ? s.ID_Veiculo.Placa : "",
+                Status = s.Status ?? StatusServico.NaFila,
+                Dt_Entrada = s.Dt_Entrada.ToString("dd/MM/yyyy"),
+                ValorTotal = Math.Max(0, (totaisPorServico.TryGetValue(s.ID_Servico, out var sub) ? sub : 0m) - (s.Desconto ?? 0m))
+            }).ToList();
 
             ViewBag.ServicosAtivos = servicosAtivos;
 
-            // 5. Serviços por categoria
+            // 5. Receita por Categoria (Mão de Obra vs Peças) e Alertas de Estoque
+            var todosItens = await _context.ItemServico
+                .Select(i => new { i.Tipo, i.ID_Peca, Total = (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0) })
+                .ToListAsync();
+
+            var receitaPecas = todosItens
+                .Where(i => i.ID_Peca.HasValue || (i.Tipo != null && i.Tipo.Contains("Peça", StringComparison.OrdinalIgnoreCase)))
+                .Sum(i => i.Total);
+            var receitaServicos = todosItens
+                .Where(i => !i.ID_Peca.HasValue && (i.Tipo == null || !i.Tipo.Contains("Peça", StringComparison.OrdinalIgnoreCase)))
+                .Sum(i => i.Total);
+
+            ViewBag.ReceitaServicos = receitaServicos;
+            ViewBag.ReceitaPecas = receitaPecas;
+
+            var pecasBaixas = await _context.Peca
+                .Where(p => p.Ativo && p.QuantidadeAtual <= p.QuantidadeMinima)
+                .OrderBy(p => p.QuantidadeAtual)
+                .Select(p => p.Nome)
+                .ToListAsync();
+
+            ViewBag.QtdPecasBaixas = pecasBaixas.Count;
+            ViewBag.ResumoPecasBaixas = pecasBaixas.Any() ? string.Join(" • ", pecasBaixas.Take(2)) : "";
+
+            // 5b. Serviços por categoria
             var servicosPorCategoria = await _context.ItemServico
                 .GroupBy(i => i.Tipo)
                 .Select(g => new CategoriaServicoViewModel { Categoria = g.Key ?? "Outros", Quantidade = g.Count() })
@@ -261,5 +297,6 @@ namespace TorqueOS.Controllers
         public string Placa { get; set; } = "";
         public TorqueOS_Domain.Entities.StatusServico Status { get; set; }
         public string Dt_Entrada { get; set; } = "";
+        public decimal ValorTotal { get; set; }
     }
 }

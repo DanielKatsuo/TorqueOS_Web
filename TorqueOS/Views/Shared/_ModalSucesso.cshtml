@@ -1,12 +1,12 @@
-<div id="modalSucessoGenerico" role="dialog" aria-modal="true" aria-labelledby="modalSucessoTitulo" aria-describedby="modalSucessoMensagem" class="modal-overlay fixed inset-0 z-[100] items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden transition-opacity duration-300 p-4">
-    <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 rounded-2xl transform scale-100 transition-transform duration-300 text-center">
-        <div class="w-16 h-16 bg-emerald-100 dark:bg-emerald-950/60 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-500/20">
-            <span class="material-symbols-outlined text-4xl text-emerald-500" aria-hidden="true">check_circle</span>
+<div id="modalSucessoGenerico" role="dialog" aria-modal="true" aria-labelledby="modalSucessoTitulo" aria-describedby="modalSucessoMensagem" class="modal-overlay fixed inset-0 z-[100] items-center justify-center bg-light-scrim/50 backdrop-blur-sm hidden transition-opacity duration-surface-enter p-4">
+    <div class="w-full max-w-sm bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant shadow-[0_20px_50px_-12px_rgba(16,29,40,0.22)] p-gutter-lg rounded-xl transform scale-100 transition-transform duration-surface-enter text-center">
+        <div class="w-16 h-16 bg-tint-success dark:bg-dark-secondary-container/25 rounded-full flex items-center justify-center mx-auto mb-gutter-md">
+            <span class="material-symbols-outlined text-[36px] text-status-success dark:text-dark-secondary" aria-hidden="true">check_circle</span>
         </div>
-        <h3 id="modalSucessoTitulo" class="text-xl font-bold font-display uppercase tracking-tight text-slate-900 dark:text-white mb-2">Sucesso!</h3>
-        <p id="modalSucessoMensagem" class="text-slate-600 dark:text-slate-300 mb-6 text-sm">Ação realizada com sucesso.</p>
-        
-        <button type="button" id="btnSucessoContinuar" onclick="fecharModalSucesso()" class="w-full py-2.5 rounded-xl bg-primary text-white hover:bg-primary-hover transition-colors font-bold uppercase text-xs tracking-wider focus-visible:ring-2 focus-visible:ring-primary shadow-lg shadow-primary/20 cursor-pointer">
+        <h3 id="modalSucessoTitulo" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface mb-2">Sucesso!</h3>
+        <p id="modalSucessoMensagem" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-lg">Ação realizada com sucesso.</p>
+
+        <button type="button" id="btnSucessoContinuar" onclick="fecharModalSucesso()" class="w-full py-2.5 px-gutter-lg rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors font-label text-label-lg cursor-pointer">
             Ok, Continuar
         </button>
     </div>
@@ -18,7 +18,7 @@
     function abrirModalSucesso(titulo, mensagem, redirectOrAction) {
         if (titulo) document.getElementById('modalSucessoTitulo').textContent = titulo;
         if (mensagem) document.getElementById('modalSucessoMensagem').textContent = mensagem;
-        
+
         _modalSucessoAction = redirectOrAction;
 
         if (typeof abrirModalAcessivel === 'function') {

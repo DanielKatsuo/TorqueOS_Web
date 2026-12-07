@@ -19,21 +19,41 @@
     };
 }
 
-<!-- Seletor de Período & Ações Rápidas -->
-<div class="mb-8 flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-    <form method="get" asp-controller="Financeiro" asp-action="Index" class="flex flex-wrap items-center gap-3">
+<!-- Header -->
+<header class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+    <div>
+        <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Financeiro</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Fluxo de caixa, contas a pagar, a receber e demonstrativo de resultados
+        </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-gutter-sm">
+        <button onclick="abrirModalNovo(1)" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full font-label text-label-lg bg-light-secondary hover:opacity-90 text-light-on-secondary transition-opacity shadow-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>Nova Receita</span>
+        </button>
+        <button onclick="abrirModalNovo(2)" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full font-label text-label-lg bg-light-error hover:opacity-90 text-light-on-error transition-opacity shadow-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+            <span>Nova Despesa</span>
+        </button>
+    </div>
+</header>
+
+<!-- Seletor de Período -->
+<div class="mb-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-md rounded-xl border border-light-outline-variant/40 dark:border-dark-outline-variant shadow-[0_6px_20px_-8px_rgba(16,29,40,0.06)]">
+    <form method="get" asp-controller="Financeiro" asp-action="Index" class="flex flex-wrap items-center gap-gutter-sm">
         <input type="hidden" name="aba" value="@Model.AbaAtiva" />
-        <div class="flex items-center gap-2">
-            <span class="material-icons-outlined text-slate-400" aria-hidden="true">calendar_month</span>
+        <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary dark:text-dark-primary text-[20px]" aria-hidden="true">calendar_month</span>
             <label for="mesReferencia" class="sr-only">Mês de referência</label>
-            <select id="mesReferencia" name="mes" aria-label="Mês de referência" onchange="this.form.submit()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm focus:ring-2 focus:ring-primary focus:outline-none">
+            <select id="mesReferencia" name="mes" aria-label="Mês de referência" onchange="this.form.submit()" class="px-3.5 py-2 rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg focus:ring-1 focus:ring-light-primary">
                 @foreach (var m in meses)
                 {
                     <option value="@m.Num" selected="@(m.Num == Model.MesAtual)">@m.Nome</option>
                 }
             </select>
             <label for="anoReferencia" class="sr-only">Ano de referência</label>
-            <select id="anoReferencia" name="ano" aria-label="Ano de referência" onchange="this.form.submit()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm focus:ring-2 focus:ring-primary focus:outline-none">
+            <select id="anoReferencia" name="ano" aria-label="Ano de referência" onchange="this.form.submit()" class="px-3.5 py-2 rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg focus:ring-1 focus:ring-light-primary">
                 @for (int y = DateTime.Today.Year - 2; y <= DateTime.Today.Year + 1; y++)
                 {
                     <option value="@y" selected="@(y == Model.AnoAtual)">@y</option>
@@ -41,18 +61,6 @@
             </select>
         </div>
     </form>
-
-    <!-- Botões de Lançamento -->
-    <div class="flex items-center gap-3">
-        <button onclick="abrirModalNovo(1)" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shadow-sm shadow-emerald-900/20 cursor-pointer">
-            <span class="material-icons-outlined text-base" aria-hidden="true">add</span>
-            <span>Nova Receita</span>
-        </button>
-        <button onclick="abrirModalNovo(2)" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition flex items-center gap-1.5 shadow-sm shadow-rose-900/20 cursor-pointer">
-            <span class="material-icons-outlined text-base" aria-hidden="true">remove</span>
-            <span>Nova Despesa</span>
-        </button>
-    </div>
 </div>
 
 <!-- Cards de KPIs Financeiros -->
@@ -62,7 +70,7 @@
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo em Caixa</span>
             <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center" aria-hidden="true">
-                <span class="material-icons-outlined">account_balance_wallet</span>
+                <span class="material-symbols-outlined">account_balance_wallet</span>
             </div>
         </div>
         <div>
@@ -78,7 +86,7 @@
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">A Receber no Mês</span>
             <div class="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-500 flex items-center justify-center" aria-hidden="true">
-                <span class="material-icons-outlined">trending_up</span>
+                <span class="material-symbols-outlined">trending_up</span>
             </div>
         </div>
         <div>
@@ -97,7 +105,7 @@
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">A Pagar no Mês</span>
             <div class="w-10 h-10 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center" aria-hidden="true">
-                <span class="material-icons-outlined">trending_down</span>
+                <span class="material-symbols-outlined">trending_down</span>
             </div>
         </div>
         <div>
@@ -116,7 +124,7 @@
         <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Títulos Atrasados</span>
             <div class="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-500 flex items-center justify-center" aria-hidden="true">
-                <span class="material-icons-outlined">warning</span>
+                <span class="material-symbols-outlined">warning</span>
             </div>
         </div>
         <div>
@@ -131,19 +139,19 @@
 <!-- Abas de Navegação -->
 <nav class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 mb-6" aria-label="Abas financeiras">
     <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=todos" @(Model.AbaAtiva == "todos" ? "aria-current=\"page\"" : "") class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "todos" ? "border-primary text-primary" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
-        <span class="material-icons-outlined text-lg" aria-hidden="true">receipt_long</span>
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">receipt_long</span>
         <span>Todos os Lançamentos</span>
     </a>
     <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=receber" @(Model.AbaAtiva == "receber" ? "aria-current=\"page\"" : "") class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "receber" ? "border-emerald-500 text-emerald-600 dark:text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
-        <span class="material-icons-outlined text-lg" aria-hidden="true">arrow_downward</span>
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_downward</span>
         <span>Contas a Receber</span>
     </a>
     <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=pagar" @(Model.AbaAtiva == "pagar" ? "aria-current=\"page\"" : "") class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "pagar" ? "border-rose-500 text-rose-600 dark:text-rose-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
-        <span class="material-icons-outlined text-lg" aria-hidden="true">arrow_upward</span>
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_upward</span>
         <span>Contas a Pagar</span>
     </a>
     <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=dre" @(Model.AbaAtiva == "dre" ? "aria-current=\"page\"" : "") class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "dre" ? "border-purple-500 text-purple-600 dark:text-purple-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
-        <span class="material-icons-outlined text-lg" aria-hidden="true">analytics</span>
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">analytics</span>
         <span>Demonstrativo DRE</span>
     </a>
 </nav>

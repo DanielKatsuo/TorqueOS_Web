@@ -1,20 +1,30 @@
 @{
-    ViewData["Title"] = "Lista de Clientes";
-    ViewData["Subtitle"] = "Gerencie os clientes cadastrados.";
+    ViewData["Title"] = "Clientes";
+    ViewData["Subtitle"] = "Gerencie os proprietários cadastrados e seus veículos vinculados";
 }
 
-<div class="space-y-6">
-    <div class="flex items-center justify-between gap-4 flex-wrap">
-        <div class="relative w-full max-w-sm">
-            <label for="searchInput" class="sr-only">Pesquisar por nome</label>
-            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" aria-hidden="true">search</span>
-            <input id="searchInput" class="w-full pl-10 pr-4 h-11 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-200 font-medium focus:ring-2 focus:ring-primary focus:border-transparent transition-all" placeholder="Pesquisar por nome…" type="search" />
+<div class="flex flex-col gap-gutter-lg">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Clientes</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Gerencie os proprietários cadastrados e seus veículos vinculados
+            </p>
         </div>
-        <a href="/Clientes/Cadastrar" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-primary hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all flex items-center gap-2 cursor-pointer">
-            <span class="material-symbols-outlined text-base" aria-hidden="true">add_circle</span>
-            <span>Adicionar Novo Cliente</span>
+        <a href="/Clientes/Cadastrar" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-2.5 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>Adicionar Cliente</span>
         </a>
+    </header>
+
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+        <div role="search" class="relative flex items-center w-full md:max-w-md rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container shadow-[0_6px_20px_-8px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+            <label for="searchInput" class="sr-only">Pesquisar por nome ou telefone</label>
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm pointer-events-none" aria-hidden="true">search</span>
+            <input id="searchInput" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" placeholder="Pesquisar por nome ou telefone…" type="search" />
+        </div>
     </div>
+
     <div id="gridContainer" aria-live="polite"></div>
 </div>
 
@@ -24,8 +34,7 @@
 
         function carregarGrid(pagina = 1) {
             const busca = $("#searchInput").val() || "";
-            
-            // Sync with URL query parameters without reloading
+
             const url = new URL(window.location);
             if (busca) {
                 url.searchParams.set("busca", busca);
@@ -68,12 +77,8 @@
         });
 
         function EditarClienteId(id) {
-            if (!id) {
-                console.error("ID inválido");
-                return;
-            }
-            const url = `/Clientes/EditarCliente?id=${encodeURIComponent(id)}`;
-            window.location.assign(url);
+            if (!id) return;
+            window.location.assign(`/Clientes/EditarCliente?id=${encodeURIComponent(id)}`);
         }
     </script>
 }

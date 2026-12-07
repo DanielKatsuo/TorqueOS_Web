@@ -555,15 +555,13 @@ document.addEventListener('click', (e) => {
 // ==========================================
 function initTheme() {
     const savedTheme = localStorage.getItem('torqueos-theme');
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = savedTheme === 'dark' || (!savedTheme && prefersDark) || (!savedTheme && !prefersDark);
 
-    if (savedTheme === 'light') {
-        document.documentElement.classList.remove('dark');
-        updateThemeToggleUI(false);
-    } else {
+    if (savedTheme === 'dark') {
         document.documentElement.classList.add('dark');
         updateThemeToggleUI(true);
+    } else {
+        document.documentElement.classList.remove('dark');
+        updateThemeToggleUI(false);
     }
 
     const btn = document.getElementById('theme-toggle');

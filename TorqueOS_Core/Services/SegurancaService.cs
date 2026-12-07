@@ -65,9 +65,9 @@ namespace TorqueOS_Services.Services
                 }
 
                 // Verificar bloqueio temporário de conta por excesso de tentativas
-                if (usuario.BloqueioAte.HasValue && usuario.BloqueioAte.Value > DateTime.UtcNow)
+                if (usuario.BloqueioAte.HasValue && usuario.BloqueioAte.Value.ToUniversalTime() > DateTime.UtcNow)
                 {
-                    var tempoRestante = Math.Ceiling((usuario.BloqueioAte.Value - DateTime.UtcNow).TotalMinutes);
+                    var tempoRestante = Math.Ceiling((usuario.BloqueioAte.Value.ToUniversalTime() - DateTime.UtcNow).TotalMinutes);
                     try
                     {
                         await _usuarioRepo.RegistrarLogAcessoAsync(
@@ -268,7 +268,7 @@ namespace TorqueOS_Services.Services
                     return (false, "Link de redefinição inválido ou já utilizado.");
                 }
 
-                if (!usuario.TokenRecuperacaoExpiracao.HasValue || usuario.TokenRecuperacaoExpiracao.Value < DateTime.UtcNow)
+                if (!usuario.TokenRecuperacaoExpiracao.HasValue || usuario.TokenRecuperacaoExpiracao.Value.ToUniversalTime() < DateTime.UtcNow)
                 {
                     await _usuarioRepo.LimparTokenRecuperacaoAsync(usuario.ID_Usuario);
                     return (false, "O link de redefinição expirou. Solicite um novo link.");

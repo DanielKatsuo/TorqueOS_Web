@@ -1,68 +1,37 @@
 @{
     Layout = null;
 }
-
 <!DOCTYPE html>
-<html class="dark" lang="pt-BR">
+<html lang="pt-BR">
 <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <meta name="theme-color" content="#0B1120" />
-    <title>Erro - TorqueOS</title>
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
-    <link rel="stylesheet" href="~/css/torqueos.css" />
-    <script>
-        tailwind.config = {
-          darkMode: "class",
-          theme: {
-            extend: {
-              colors: {
-                primary: {
-                  DEFAULT: "#0EA5E9",
-                  light: "#38BDF8",
-                },
-                "background-light": "#F1F5F9",
-                "background-dark": "#0B1120",
-              },
-              fontFamily: {
-                display: ["Sora", "sans-serif"],
-              },
-              borderRadius: {
-                DEFAULT: "0.75rem",
-              },
-              backgroundImage: {
-                'pattern': "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231E293B' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
-              }
-            },
-          },
-        };
-    </script>
-    <style>
-        .material-icons-outlined {
-            font-feature-settings: 'liga';
-        }
-    </style>
+    <title>TorqueOS — Página não encontrada</title>
+    <partial name="_StitchHead" />
 </head>
-<body class="font-display bg-background-light dark:bg-background-dark dark:bg-pattern text-slate-800 dark:text-slate-200">
-    <div class="flex h-screen w-screen items-center justify-center p-6">
-        <div class="w-full max-w-md text-center">
-            <div class="flex justify-center mb-6">
-                <partial name="_Logo" model='"h-10 w-auto text-slate-900 dark:text-white"' />
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+    <div class="min-h-screen flex items-center justify-center p-gutter-lg">
+        <article class="w-full max-w-md rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-xl shadow-[0_10px_30px_-10px_rgba(16,29,40,0.08)] border border-light-outline-variant/40 dark:border-dark-outline-variant text-center flex flex-col items-center">
+            <div class="flex items-center gap-gutter-sm mb-gutter-lg">
+                <span class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-emerald to-brand-teal text-light-on-primary inline-flex items-center justify-center shadow-sm">
+                    <partial name="_Logo" model='"w-5 h-5 text-light-on-primary"' />
+                </span>
+                <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">TorqueOS</span>
             </div>
-            <div class="mb-6 inline-flex h-24 w-24 items-center justify-center rounded-full bg-slate-800/40 border border-slate-700/50">
-                <span class="material-icons-outlined text-5xl text-rose-500" aria-hidden="true">error_outline</span>
+
+            <div class="w-16 h-16 rounded-full bg-tint-warning dark:bg-dark-tertiary-container/30 text-status-warning dark:text-dark-tertiary flex items-center justify-center mb-gutter-md">
+                <span class="material-symbols-outlined text-[34px]" aria-hidden="true">search_off</span>
             </div>
-            <h1 class="text-4xl font-bold text-slate-100 mb-2">Página não encontrada</h1>
-            <p class="text-slate-400 mb-8">A página que você está procurando não existe ou foi movida permanentemente.</p>
-            <a class="inline-block rounded-xl bg-gradient-to-br from-primary to-primary-light px-8 py-3 text-base font-semibold text-white shadow-lg shadow-primary/30 transition-transform duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:ring-primary" href="/Home">
-                Voltar para o Dashboard
+
+            <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary px-3 py-1 rounded-full bg-tint-info dark:bg-dark-surface-container-high mb-gutter-sm">ERRO 404</span>
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mb-2">Página não encontrada</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-lg">
+                A página que você está procurando não existe ou foi movida permanentemente.
+            </p>
+
+            <a href="/Home" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-lg py-3 font-label text-label-lg transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+                <span>Voltar para o Dashboard</span>
             </a>
-        </div>
+        </article>
     </div>
 </body>
 </html>

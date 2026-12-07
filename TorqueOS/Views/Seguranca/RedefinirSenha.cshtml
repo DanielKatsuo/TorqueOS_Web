@@ -3,131 +3,84 @@
     Layout = null;
 }
 <!DOCTYPE html>
-<html class="dark" lang="pt-BR">
+<html lang="pt-BR">
 <head>
-    <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1120" />
-    <title>TorqueOS - Redefinir Senha</title>
-    <link href="https://fonts.googleapis.com" rel="preconnect"/>
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/torqueos.css" asp-append-version="true" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
-    <script>
-        tailwind.config = {
-          darkMode: "class",
-          theme: {
-            extend: {
-              colors: {
-                primary: "#0066FF",
-                "primary-hover": "#0052cc",
-                secondary: "#00D2FF",
-                tertiary: "#FF8A00",
-                "background-dark": "#0B1120",
-              },
-              fontFamily: {
-                sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-                display: ['"Space Grotesk"', 'sans-serif'],
-                mono: ['"JetBrains Mono"', 'monospace'],
-              },
-              borderRadius: {
-                DEFAULT: "0.75rem",
-                'xl': '1rem',
-                '2xl': '1.5rem',
-              },
-            },
-          },
-        };
-    </script>
-    <style>
-        .material-icons-outlined {
-          font-feature-settings: 'liga';
-        }
-        .pattern-bg {
-            background-color: #0B1120;
-            background-image:
-                radial-gradient(circle at top left, rgba(0, 102, 255, 0.12), transparent 45%),
-                radial-gradient(circle at bottom right, rgba(0, 210, 255, 0.08), transparent 45%),
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='72' viewBox='0 0 36 72'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%231e293b' fill-opacity='0.1'%3E%3Cpath d='M2 6h12L8 18 2 6zm18 36h12l-6 12-6-12z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-        }
-    </style>
+    <title>TorqueOS — Criar Nova Senha</title>
+    <partial name="_StitchHead" />
 </head>
-<body class="font-sans bg-background-dark text-slate-200 antialiased">
-    <div class="flex items-center justify-center min-h-screen pattern-bg p-4">
-        <div class="w-full max-w-md">
-            <div class="bg-slate-900/60 backdrop-blur-lg border border-slate-700/50 rounded-2xl shadow-2xl shadow-primary/10 p-8">
-                <div class="flex flex-col items-center mb-6">
-                    <div class="mb-3">
-                        <partial name="_Logo" model='"h-10 w-auto text-white"' />
-                    </div>
-                    <h1 class="text-2xl font-bold font-display text-white tracking-tight">Criar Nova Senha</h1>
-                    <p class="text-slate-400 mt-1 text-center text-xs">Defina uma nova senha para sua conta.</p>
-                </div>
-
-                @if (!ViewData.ModelState.IsValid)
-                {
-                    <div role="alert" aria-live="assertive" class="mb-5 p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl text-xs flex items-start gap-2.5">
-                        <span class="material-icons-outlined text-rose-400 text-lg mt-0.5" aria-hidden="true">error_outline</span>
-                        <div class="flex-1">
-                            <div asp-validation-summary="All" class="space-y-1"></div>
-                        </div>
-                    </div>
-                }
-
-                <form method="post" asp-action="RedefinirSenha" asp-controller="Seguranca" class="space-y-4">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" asp-for="Token" />
-
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="Email">E-mail</label>
-                        <div class="relative">
-                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
-                                alternate_email
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+    <div class="min-h-screen flex bg-light-surface dark:bg-dark-surface">
+        <main class="flex-1 flex flex-col items-center justify-center p-gutter-lg">
+            <div class="w-full max-w-md flex flex-col items-center gap-gutter-md">
+                <article class="w-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-xl shadow-[0_10px_30px_-10px_rgba(16,29,40,0.08)] border border-light-outline-variant/40 dark:border-dark-outline-variant">
+                    <header class="flex flex-col items-center text-center mb-gutter-lg">
+                        <div class="flex items-center gap-gutter-sm mb-gutter-sm">
+                            <span class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-emerald to-brand-teal text-light-on-primary inline-flex items-center justify-center shadow-sm">
+                                <partial name="_Logo" model='"w-5 h-5 text-light-on-primary"' />
                             </span>
-                            <input asp-for="Email" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="seuemail@exemplo.com" type="email" required readonly autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="none" />
+                            <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">TorqueOS</span>
                         </div>
-                        <span asp-validation-for="Email" class="text-rose-400 text-xs mt-1 block"></span>
-                    </div>
+                        <h1 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Criar Nova Senha</h1>
+                        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
+                            Defina uma nova senha segura para acessar sua conta.
+                        </p>
+                    </header>
 
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="NovaSenha">Nova Senha</label>
-                        <div class="relative">
-                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
-                                lock_outline
-                            </span>
-                            <input asp-for="NovaSenha" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="••••••••••" type="password" required autocomplete="new-password" />
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div role="alert" aria-live="assertive" class="mb-gutter-md p-3.5 bg-light-error-container/70 dark:bg-dark-error-container/40 border border-light-error/30 text-light-on-error-container dark:text-dark-error rounded-md text-body-sm flex items-start gap-2.5">
+                            <span class="material-symbols-outlined text-[18px] mt-0.5 shrink-0" aria-hidden="true">error</span>
+                            <div class="flex-1">
+                                <div asp-validation-summary="All" class="space-y-1"></div>
+                            </div>
                         </div>
-                        <span asp-validation-for="NovaSenha" class="text-rose-400 text-xs mt-1 block"></span>
-                        <p class="text-[11px] text-slate-400 mt-1">Mín. 8 caracteres com maiúscula, minúscula, número e símbolo.</p>
-                    </div>
+                    }
 
-                    <div>
-                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 block" asp-for="ConfirmarNovaSenha">Confirmar Nova Senha</label>
-                        <div class="relative">
-                            <span class="material-icons-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true">
-                                lock
-                            </span>
-                            <input asp-for="ConfirmarNovaSenha" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-primary transition text-sm" placeholder="••••••••••" type="password" required autocomplete="new-password" />
+                    <form method="post" asp-action="RedefinirSenha" asp-controller="Seguranca" class="flex flex-col gap-gutter-md">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Token" />
+
+                        <div>
+                            <label asp-for="Email" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">E-mail</label>
+                            <div class="relative flex items-center rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5">
+                                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">alternate_email</span>
+                                <input asp-for="Email" type="email" required readonly autocomplete="username" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant focus:ring-0" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
                         </div>
-                        <span asp-validation-for="ConfirmarNovaSenha" class="text-rose-400 text-xs mt-1 block"></span>
+
+                        <div>
+                            <label asp-for="NovaSenha" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Nova Senha</label>
+                            <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">lock</span>
+                                <input asp-for="NovaSenha" type="password" placeholder="••••••••••" required autocomplete="new-password" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant focus:ring-0" />
+                            </div>
+                            <span asp-validation-for="NovaSenha" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                            <p class="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Mín. 8 caracteres com maiúscula, minúscula, número e símbolo.</p>
+                        </div>
+
+                        <div>
+                            <label asp-for="ConfirmarNovaSenha" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Confirmar Nova Senha</label>
+                            <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">lock_reset</span>
+                                <input asp-for="ConfirmarNovaSenha" type="password" placeholder="••••••••••" required autocomplete="new-password" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant focus:ring-0" />
+                            </div>
+                            <span asp-validation-for="ConfirmarNovaSenha" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                        </div>
+
+                        <button type="submit" class="mt-gutter-xs w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-3 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container cursor-pointer">
+                            Salvar Nova Senha
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-gutter-lg pt-gutter-md border-t border-light-outline-variant/40 dark:border-dark-outline-variant">
+                        <a asp-action="Login" asp-controller="Seguranca" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors">
+                            Voltar para o <span class="font-semibold text-light-primary dark:text-dark-primary underline">Login</span>
+                        </a>
                     </div>
-
-                    <button class="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 px-4 rounded-xl text-sm transition-all duration-200 shadow-lg shadow-primary/25 cursor-pointer mt-4" type="submit">
-                        Salvar Nova Senha
-                    </button>
-                </form>
-
-                <div class="text-center mt-6 pt-5 border-t border-slate-800">
-                    <a class="text-xs text-slate-400 hover:text-primary transition-colors" asp-action="Login" asp-controller="Seguranca">
-                        Voltar para o <span class="font-semibold text-primary underline decoration-primary/30 underline-offset-4">Login</span>
-                    </a>
-                </div>
+                </article>
             </div>
-        </div>
+        </main>
     </div>
 </body>
 </html>
