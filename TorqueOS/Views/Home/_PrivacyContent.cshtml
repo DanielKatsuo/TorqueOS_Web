@@ -1,114 +1,65 @@
 @{
     var estaAutenticado = User.Identity?.IsAuthenticated == true;
 }
-<div class="flex flex-col gap-gutter-lg">
-    <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+
+<div class="flex flex-col gap-gutter-md">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
         <div>
-            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Política de Privacidade e Proteção de Dados (LGPD)</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Em conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018). Última atualização: @DateTime.UtcNow.ToString("MM/yyyy").
+            <h1 class="font-headline text-headline-md md:text-headline-lg text-light-on-surface dark:text-dark-on-surface">
+                Política de Privacidade e Proteção de Dados (LGPD)
+            </h1>
+            <p class="font-body text-body-sm md:text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
+                Transparência, bases legais, retenção e direitos dos titulares — Lei nº 13.709/2018.
             </p>
         </div>
-        @if (estaAutenticado)
-        {
-            <a asp-controller="Home" asp-action="Index" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-                <span>Voltar ao Dashboard</span>
-            </a>
-        }
-        else
-        {
-            <a asp-controller="Seguranca" asp-action="Login" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
-                <span>Voltar ao Login</span>
-            </a>
-        }
-    </header>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg">
-        <article class="lg:col-span-2 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg md:p-gutter-xl shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant space-y-gutter-lg">
-            <section>
-                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-2">1. Identificação do Controlador e do Encarregado (DPO) — Arts. 9º e 41</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    <strong>Controlador dos Dados:</strong> [Razão Social da Oficina / Responsável Legal] — CNPJ [00.000.000/0001-00], sediada em [Endereço Completo da Oficina].<br />
-                    <strong>Encarregado pelo Tratamento de Dados Pessoais (DPO):</strong> [Nome do Responsável pela Privacidade / DPO]<br />
-                    <strong>Canal de Atendimento ao Titular:</strong> <span class="font-mono">privacidade@suaoficina.com.br</span> (prazo legal de resposta de até 15 dias, conforme Art. 19, II da LGPD).
-                </p>
-            </section>
-
-            <section>
-                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-2">2. Dados Pessoais Tratados e Princípio da Minimização — Art. 6º, III</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    O TorqueOS coleta estritamente os dados necessários à prestação dos serviços automotivos:
-                </p>
-                <ul class="list-disc pl-5 mt-2 space-y-1 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    <li><strong>Clientes:</strong> Nome completo e número de telefone de contato.</li>
-                    <li><strong>Veículos e Ordens de Serviço:</strong> Placa, marca, modelo, ano, quilometragem, defeito reclamado, diagnóstico e histórico de serviços/peças e lançamentos financeiros vinculados.</li>
-                    <li><strong>Operadores/Usuários do Sistema:</strong> Nome, e-mail corporativo, perfil de acesso (Admin/Operador) e hash criptográfico da senha.</li>
-                    <li><strong>Registros de Segurança (Logs de Acesso):</strong> E-mail informado na tentativa de autenticação, endereço IP, User-Agent do navegador e data/hora.</li>
-                </ul>
-                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-2">
-                    <strong>Dados Sensíveis:</strong> O sistema <strong>não</strong> coleta dados pessoais sensíveis (Art. 5º, II da LGPD), CPF/RG ou endereço residencial.
-                </p>
-            </section>
-
-            <section>
-                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-2">3. Finalidades e Bases Legais — Art. 7º</h2>
-                <ul class="list-disc pl-5 space-y-1 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    <li><strong>Execução de Contrato (Art. 7º, V):</strong> Cadastro de clientes e veículos, emissão de orçamentos, execução de ordens de serviço, controle de estoque e faturamento.</li>
-                    <li><strong>Cumprimento de Obrigação Legal ou Regulatória (Art. 7º, II):</strong> Cumprimento da garantia legal de serviços (Art. 26 do Código de Defesa do Consumidor) e registros fiscais/contábeis.</li>
-                    <li><strong>Legítimo Interesse e Segurança (Art. 7º, IX e Art. 46):</strong> Auditoria de autenticação, prevenção contra acessos não autorizados e bloqueio contra força bruta.</li>
-                </ul>
-            </section>
-
-            <section>
-                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-2">4. Prazos de Retenção e Eliminação — Arts. 15 e 16</h2>
-                <ul class="list-disc pl-5 space-y-1 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    <li><strong>Logs de Acesso (Tabela Acesso):</strong> Retidos por <strong>14 (quatorze) dias</strong> corridos e expurgados automaticamente após esse período.</li>
-                    <li><strong>Dados de Clientes e Veículos:</strong> Mantidos enquanto durar o relacionamento comercial ou prazos legais de garantia/obrigações fiscais. Mediante solicitação do titular, os dados sem vínculos ativos são eliminados; quando houver obrigação legal de guarda da O.S. ou lançamento financeiro, aplica-se <strong>anonimização irreversível</strong> dos dados pessoais.</li>
-                    <li><strong>Usuários/Colaboradores:</strong> Contas desligadas são desativadas com revogação imediata de sessões e podem ser anonimizadas pelo administrador.</li>
-                </ul>
-            </section>
-
-            <section>
-                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-2">5. Compartilhamento com Terceiros e Transferência Internacional — Arts. 9º, V e 33</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    Os dados pessoais não são comercializados. O compartilhamento técnico ocorre apenas com os seguintes operadores/terceiros estritamente necessários:
-                </p>
-                <ul class="list-disc pl-5 mt-2 space-y-1 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    <li><strong>Infraestrutura de Banco de Dados (Supabase / AWS — Região São Paulo, Brasil):</strong> Armazenamento seguro com criptografia em trânsito (TLS) e Row Level Security (RLS).</li>
-                    <li><strong>WhatsApp (Meta Platforms):</strong> Apenas quando o operador aciona voluntariamente o envio de resumo/orçamento da O.S. ao número informado pelo cliente.</li>
-                    <li><strong>Provedores de Recursos de Interface (Google Fonts, jsDelivr, Tailwind CDN):</strong> Carregamento de fontes e estilos no navegador (recebem metadados técnicos padrão como IP e User-Agent).</li>
-                </ul>
-            </section>
-
-            <section>
-                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-2">6. Direitos do Titular — Art. 18 da LGPD</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    O titular pode solicitar a qualquer momento, através do canal do Encarregado (DPO): (i) confirmação da existência de tratamento; (ii) acesso integral aos seus dados (incluindo histórico de veículos, serviços e lançamentos financeiros); (iii) correção de dados incompletos ou desatualizados; (iv) anonimização, bloqueio ou eliminação de dados desnecessários; (v) portabilidade em formato estruturado (JSON); e (vi) informações sobre compartilhamento.
-                </p>
-            </section>
-
-            <section>
-                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-2">7. Medidas Técnicas de Segurança — Art. 46</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    O TorqueOS adota hash PBKDF2-HMAC-SHA256 (600.000 iterações), controle de acesso baseado em papéis (RBAC), revogação de sessão em tempo real (<code class="font-mono">SecurityStamp</code>), cookies <code class="font-mono">HttpOnly</code>/<code class="font-mono">Secure</code>, proteção anti-CSRF global, cabeçalhos CSP e anti-clickjacking, bloqueio automático contra força bruta e comunicação criptografada TLS com validação de certificado.
-                </p>
-            </section>
-        </article>
-
-        <aside class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant h-fit space-y-gutter-md">
-            <div class="w-11 h-11 rounded-md bg-tint-success dark:bg-dark-secondary-container/25 text-status-success dark:text-dark-secondary flex items-center justify-center">
-                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">verified_user</span>
-            </div>
-            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Resumo de Governança</h3>
-            <ul class="space-y-2 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                <li><strong>Retenção de Logs:</strong> 14 dias (expurgo automático)</li>
-                <li><strong>Dados Sensíveis:</strong> Não coletados</li>
-                <li><strong>Portabilidade:</strong> Exportação JSON sob demanda (Admin)</li>
-                <li><strong>Anonimização:</strong> Disponível preservando histórico fiscal</li>
-                <li><strong>Contato DPO:</strong> <span class="font-mono">privacidade@suaoficina.com.br</span></li>
-            </ul>
-        </aside>
+        <div class="flex items-center gap-2 shrink-0">
+            <span class="inline-flex items-center rounded-full bg-tint-info dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary px-3 py-1 font-label text-label-sm">
+                Atualizado em Dezembro/2026
+            </span>
+            @if (!estaAutenticado)
+            {
+                <a asp-controller="Seguranca" asp-action="Login" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary text-light-on-primary px-4 py-1.5 font-label text-label-sm hover:bg-light-primary-container transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                    Voltar ao Login
+                </a>
+            }
+        </div>
     </div>
+
+    <article class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-md md:p-gutter-lg shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+        <section class="flex flex-col gap-1.5">
+            <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">1. Finalidade e Princípios (Arts. 6º e 9º)</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                O TorqueOS coleta e trata exclusivamente os dados estritamente necessários para a gestão operacional da oficina mecânica: cadastro de proprietários (nome e telefone), identificação de veículos (placa, marca, modelo, ano e quilometragem), histórico de ordens de serviço e registros financeiros vinculados.
+            </p>
+        </section>
+
+        <section class="flex flex-col gap-1.5">
+            <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">2. Bases Legais do Tratamento (Art. 7º)</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                O tratamento ocorre para execução de contrato de prestação de serviços mecânicos (Art. 7º, V), cumprimento de obrigações legais e fiscais (Art. 7º, II) e legítimo interesse para garantia técnica e segurança operacional (Art. 7º, IX).
+            </p>
+        </section>
+
+        <section class="flex flex-col gap-1.5">
+            <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">3. Retenção e Eliminação de Dados (Arts. 15 e 16)</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Logs de acesso e auditoria técnica são expurgados automaticamente após 14 dias de retenção. Dados cadastrais de clientes permanecem ativos durante a relação de atendimento e podem ser anonimizados de forma irreversível mediante solicitação do titular, preservando-se apenas registros contábeis exigidos por lei.
+            </p>
+        </section>
+
+        <section class="flex flex-col gap-1.5">
+            <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">4. Direitos dos Titulares (Art. 18)</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                O titular pode solicitar a confirmação do tratamento, acesso, correção de dados incompletos, portabilidade em formato estruturado (JSON) e anonimização ou eliminação de seus dados pessoais diretamente junto à administração da oficina.
+            </p>
+        </section>
+
+        <section class="flex flex-col gap-1.5">
+            <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">5. Segurança, Incidentes e Encarregado (Arts. 33, 41 e 46)</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Adotamos autenticação segura com hash PBKDF2-HMAC-SHA256, controle de acesso baseado em perfis (RBAC), proteção contra CSRF e XSS, comunicação criptografada e revogação imediata de sessões. Em caso de incidente de segurança ou dúvidas sobre proteção de dados, contate o Encarregado pelo Tratamento de Dados Pessoais (DPO) da oficina.
+            </p>
+        </section>
+    </article>
 </div>

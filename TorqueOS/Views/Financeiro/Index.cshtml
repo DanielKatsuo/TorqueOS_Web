@@ -27,12 +27,12 @@
             Fluxo de caixa, contas a pagar, a receber e demonstrativo de resultados
         </p>
     </div>
-    <div class="flex flex-wrap items-center gap-gutter-sm">
-        <button onclick="abrirModalNovo(1)" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full font-label text-label-lg bg-light-secondary hover:opacity-90 text-light-on-secondary transition-opacity shadow-sm cursor-pointer">
+    <div class="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-gutter-sm">
+        <button onclick="abrirModalNovo(1)" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-4 md:px-gutter-lg py-2.5 rounded-full font-label text-label-sm md:text-label-lg bg-light-secondary hover:opacity-90 text-light-on-secondary transition-opacity shadow-sm cursor-pointer">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
             <span>Nova Receita</span>
         </button>
-        <button onclick="abrirModalNovo(2)" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full font-label text-label-lg bg-light-error hover:opacity-90 text-light-on-error transition-opacity shadow-sm cursor-pointer">
+        <button onclick="abrirModalNovo(2)" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-4 md:px-gutter-lg py-2.5 rounded-full font-label text-label-sm md:text-label-lg bg-light-error hover:opacity-90 text-light-on-error transition-opacity shadow-sm cursor-pointer">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
             <span>Nova Despesa</span>
         </button>
@@ -137,22 +137,22 @@
 </section>
 
 <!-- Abas de Navegação -->
-<nav class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 mb-6" aria-label="Abas financeiras">
-    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=todos" @(Model.AbaAtiva == "todos" ? "aria-current=\"page\"" : "") class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "todos" ? "border-primary text-primary" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
+<nav class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 mb-6 overflow-x-auto no-scrollbar" aria-label="Abas financeiras">
+    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=todos" @(Model.AbaAtiva == "todos" ? "aria-current=\"page\"" : "") class="px-3.5 md:px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 @(Model.AbaAtiva == "todos" ? "border-primary text-primary" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">receipt_long</span>
-        <span>Todos os Lançamentos</span>
+        <span>Todos</span>
     </a>
-    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=receber" @(Model.AbaAtiva == "receber" ? "aria-current=\"page\"" : "") class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "receber" ? "border-emerald-500 text-emerald-600 dark:text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
+    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=receber" @(Model.AbaAtiva == "receber" ? "aria-current=\"page\"" : "") class="px-3.5 md:px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 @(Model.AbaAtiva == "receber" ? "border-emerald-500 text-emerald-600 dark:text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_downward</span>
-        <span>Contas a Receber</span>
+        <span>A Receber</span>
     </a>
-    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=pagar" @(Model.AbaAtiva == "pagar" ? "aria-current=\"page\"" : "") class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "pagar" ? "border-rose-500 text-rose-600 dark:text-rose-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
+    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=pagar" @(Model.AbaAtiva == "pagar" ? "aria-current=\"page\"" : "") class="px-3.5 md:px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 @(Model.AbaAtiva == "pagar" ? "border-rose-500 text-rose-600 dark:text-rose-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_upward</span>
-        <span>Contas a Pagar</span>
+        <span>A Pagar</span>
     </a>
-    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=dre" @(Model.AbaAtiva == "dre" ? "aria-current=\"page\"" : "") class="px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 @(Model.AbaAtiva == "dre" ? "border-purple-500 text-purple-600 dark:text-purple-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
+    <a href="/Financeiro?mes=@Model.MesAtual&ano=@Model.AnoAtual&aba=dre" @(Model.AbaAtiva == "dre" ? "aria-current=\"page\"" : "") class="px-3.5 md:px-4 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 @(Model.AbaAtiva == "dre" ? "border-purple-500 text-purple-600 dark:text-purple-400" : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")">
         <span class="material-symbols-outlined text-lg" aria-hidden="true">analytics</span>
-        <span>Demonstrativo DRE</span>
+        <span>DRE</span>
     </a>
 </nav>
 

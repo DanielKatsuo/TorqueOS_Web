@@ -1,0 +1,39 @@
+@model TorqueOS.Models.ErrorViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <title>TorqueOS — Erro Interno</title>
+    <partial name="_StitchHead" />
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+    <main class="min-h-[100dvh] flex flex-col items-center justify-center p-gutter-md">
+        <article class="w-full max-w-md rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg md:p-gutter-xl shadow-[0_10px_30px_-10px_rgba(16,29,40,0.08)] border border-light-outline-variant/40 dark:border-dark-outline-variant text-center flex flex-col items-center gap-gutter-md">
+            <span class="w-14 h-14 rounded-full bg-light-error-container dark:bg-dark-error-container/40 text-light-error dark:text-dark-error inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[28px]" aria-hidden="true">error</span>
+            </span>
+
+            <div class="space-y-1">
+                <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Ops! Algo deu errado</h1>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Ocorreu um erro inesperado ao processar sua solicitação. Tente novamente em instantes.
+                </p>
+            </div>
+
+            @if (Model?.ShowRequestId == true)
+            {
+                <p class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high px-3 py-1.5 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant break-all">
+                    ID: @Model.RequestId
+                </p>
+            }
+
+            <a asp-controller="Home" asp-action="Index" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-3 font-label text-label-lg hover:bg-light-primary-container transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+                Voltar ao Início
+            </a>
+        </article>
+    </main>
+</body>
+</html>

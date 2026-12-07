@@ -1,5 +1,5 @@
 <meta charset="utf-8" />
-<meta content="width=device-width, initial-scale=1.0" name="viewport" />
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
 <meta name="theme-color" content="#F7F9FF" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#07151F" media="(prefers-color-scheme: dark)" />
 <script>
@@ -24,7 +24,20 @@
         theme: {
             extend: {
                 colors: {
-                    primary: { DEFAULT: '#005154', hover: '#0F6B6E', light: '#EBF5FA', dark: '#87D3D6' },
+                    primary: {
+                        DEFAULT: '#005154',
+                        hover: '#0F6B6E',
+                        light: '#EBF5FA',
+                        dark: '#87D3D6',
+                    },
+                    secondary: {
+                        DEFAULT: '#006E2B',
+                        dark: '#63DF7B',
+                    },
+                    tertiary: {
+                        DEFAULT: '#6F3B18',
+                        dark: '#FFB68C',
+                    },
                     'brand-emerald': '#3DBB5C',
                     'brand-teal': '#0F6B6E',
                     'tint-info': '#EBF5FA',
@@ -63,6 +76,11 @@
                     'light-on-surface-variant': '#3F4949',
                     'light-outline': '#6F7979',
                     'light-outline-variant': '#BEC9C8',
+                    'light-inverse-surface': '#25323D',
+                    'light-inverse-on-surface': '#E7F2FF',
+                    'light-inverse-primary': '#87D3D6',
+                    'light-shadow': '#000000',
+                    'light-scrim': '#000000',
                     'dark-primary': '#87D3D6',
                     'dark-on-primary': '#003738',
                     'dark-primary-container': '#0F6B6E',
@@ -73,6 +91,8 @@
                     'dark-on-secondary-container': '#00250A',
                     'dark-tertiary': '#FFB68C',
                     'dark-on-tertiary': '#512302',
+                    'dark-tertiary-container': '#8C522D',
+                    'dark-on-tertiary-container': '#FFD3BB',
                     'dark-error': '#FFB4AB',
                     'dark-on-error': '#690005',
                     'dark-error-container': '#93000A',
@@ -80,21 +100,41 @@
                     'dark-background': '#07151F',
                     'dark-on-background': '#D6E4F3',
                     'dark-surface': '#07151F',
+                    'dark-surface-dim': '#07151F',
+                    'dark-surface-bright': '#2E3B46',
                     'dark-surface-container-lowest': '#030F1A',
                     'dark-surface-container-low': '#101D28',
                     'dark-surface-container': '#14212C',
                     'dark-surface-container-high': '#1E2B37',
                     'dark-surface-container-highest': '#293642',
                     'dark-on-surface': '#D6E4F3',
+                    'dark-surface-variant': '#3F4949',
                     'dark-on-surface-variant': '#BEC9C8',
                     'dark-outline': '#889393',
                     'dark-outline-variant': '#3F4949',
+                    'dark-inverse-surface': '#D6E4F3',
+                    'dark-inverse-on-surface': '#25323D',
+                    'dark-inverse-primary': '#0A696C',
+                    'dark-shadow': '#000000',
+                    'dark-scrim': '#000000',
                 },
                 borderRadius: {
-                    'sm': '8px', 'DEFAULT': '12px', 'md': '16px', 'lg': '20px', 'xl': '24px', '2xl': '24px', 'full': '9999px',
+                    'sm': '8px',
+                    'DEFAULT': '12px',
+                    'md': '16px',
+                    'lg': '20px',
+                    'xl': '24px',
+                    '2xl': '24px',
+                    'full': '9999px',
                 },
                 spacing: {
-                    'gutter-xs': '4px', 'gutter-sm': '8px', 'gutter-md': '16px', 'gutter-lg': '24px', 'gutter-xl': '32px', 'section': '40px',
+                    'gutter-xs': '4px',
+                    'gutter-sm': '8px',
+                    'gutter-md': '16px',
+                    'gutter-lg': '24px',
+                    'gutter-xl': '32px',
+                    'section': '40px',
+                    'page-margin': '32px',
                 },
                 fontFamily: {
                     'display': ['"Plus Jakarta Sans"', 'sans-serif'],
@@ -107,6 +147,7 @@
                 },
                 fontSize: {
                     'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                    'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
                     'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
                     'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
                     'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
@@ -115,6 +156,16 @@
                     'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
                     'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
                     'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+                },
+                transitionDuration: {
+                    'state-change': '120ms',
+                    'surface-enter': '220ms',
+                    'surface-exit': '150ms',
+                },
+                transitionTimingFunction: {
+                    'state-change': 'ease-out',
+                    'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                    'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
                 },
             },
         },

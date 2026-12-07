@@ -14,7 +14,63 @@
 }
 
 <article class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant overflow-hidden">
-    <div class="overflow-x-auto">
+    <!-- Mobile Cards (< md) -->
+    <div class="md:hidden divide-y divide-light-outline-variant/30 dark:divide-dark-outline-variant/60">
+        @if (Model.Itens != null && Model.Itens.Any())
+        {
+            @foreach (var item in Model.Itens)
+            {
+                var inicial = !string.IsNullOrWhiteSpace(item.NomeCliente) ? item.NomeCliente.Trim()[0].ToString().ToUpper() : "C";
+                var foneDigits = new string((item.Telefone ?? "").Where(char.IsDigit).ToArray());
+                if (foneDigits.Length == 10 || foneDigits.Length == 11) { foneDigits = "55" + foneDigits; }
+                <div class="p-gutter-md flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-gutter-sm">
+                        <div class="flex items-center gap-gutter-sm min-w-0">
+                            <span class="w-10 h-10 rounded-full bg-tint-info dark:bg-dark-surface-container-highest text-light-primary dark:text-dark-primary font-label text-label-sm inline-flex items-center justify-center shrink-0">
+                                @inicial
+                            </span>
+                            <div class="min-w-0">
+                                <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">@item.NomeCliente</p>
+                                <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">@FormatPhone(item.Telefone)</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/30 dark:border-dark-outline-variant/60">
+                        <a href="/Servicos/Cadastrar?clienteId=@item.IdCliente" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-tint-success dark:bg-dark-secondary-container/25 text-status-success dark:text-dark-secondary font-label text-label-sm">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">build</span>
+                            <span>Nova O.S.</span>
+                        </a>
+                        <div class="flex items-center gap-1.5">
+                            @if (!string.IsNullOrEmpty(foneDigits))
+                            {
+                                <a href="https://wa.me/@foneDigits" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp de @item.NomeCliente" class="w-9 h-9 rounded-full bg-tint-success dark:bg-dark-secondary-container/25 text-status-success dark:text-dark-secondary inline-flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+                                </a>
+                            }
+                            <a href="/Clientes/Visualizar?id=@item.IdCliente" aria-label="Visualizar dados de @item.NomeCliente" class="w-9 h-9 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                            </a>
+                            <a href="/Clientes/EditarCliente?id=@item.IdCliente" aria-label="Editar cliente @item.NomeCliente" class="w-9 h-9 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                            </a>
+                            <button type="button" data-nome="@item.NomeCliente" onclick="ExcluirClienteId(@item.IdCliente, this.dataset.nome)" aria-label="Excluir cliente @item.NomeCliente" class="w-9 h-9 rounded-full bg-light-error-container/60 dark:bg-dark-error-container/30 text-light-error dark:text-dark-error inline-flex items-center justify-center cursor-pointer">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="p-gutter-xl text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Nenhum cliente cadastrado ou encontrado.
+            </div>
+        }
+    </div>
+
+    <!-- Desktop Table (>= md) -->
+    <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-left border-collapse">
             <thead class="bg-light-surface-container-low/70 dark:bg-dark-surface-container-high border-b border-light-outline-variant/40 dark:border-dark-outline-variant">
                 <tr>

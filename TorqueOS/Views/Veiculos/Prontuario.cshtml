@@ -1,0 +1,167 @@
+@using TorqueOS_Domain.Entities
+@model TorqueOS_Domain.Entities.Veiculos
+@{
+    var servicos = ViewBag.Servicos as List<TorqueOS_Domain.Entities.Servicos> ?? new List<TorqueOS_Domain.Entities.Servicos>();
+    var totais = ViewBag.TotaisPorServico as Dictionary<int, decimal> ?? new Dictionary<int, decimal>();
+    var totalGasto = servicos.Sum(s =>
+    {
+        var subtotal = totais.TryGetValue(s.ID_Servico, out var v) ? v : 0m;
+        return Math.Max(0m, subtotal - (s.Desconto ?? 0m));
+    });
+}
+
+<div class="flex flex-col gap-gutter-md">
+    <!-- Cabeçalho -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+        <div class="flex items-start gap-3 min-w-0">
+            <a asp-controller="Veiculos" asp-action="Index" aria-label="Voltar para Veículos" class="mt-0.5 w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant inline-flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+            </a>
+            <div class="min-w-0">
+                <h1 class="font-headline text-headline-md md:text-headline-lg text-light-on-surface dark:text-dark-on-surface truncate">
+                    Prontuário do Veículo
+                </h1>
+                <p class="font-body text-body-sm md:text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                    @Model.Marca @Model.Modelo @(string.IsNullOrWhiteSpace(Model.Ano) ? "" : $"({Model.Ano})")
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="/Veiculos/EditarVeiculo?id=@Model.ID_Veiculo" class="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface px-4 py-2 font-label text-label-sm hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                Editar Veículo
+            </a>
+            <a href="/Servicos/Cadastrar?veiculoId=@Model.ID_Veiculo&amp;clienteId=@(Model.ID_Cliente?.ID_Cliente)" class="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-primary text-light-on-primary px-4 py-2 font-label text-label-sm shadow-sm hover:bg-light-primary-container transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                Nova O.S.
+            </a>
+        </div>
+    </div>
+
+    <!-- Resumo do Veículo -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <article class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-md shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+                <span class="placa-badge">@(Model.Placa ?? "SEM PLACA")</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ano: @(Model.Ano ?? "—")</span>
+            </div>
+            <div>
+                <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">@Model.Marca @Model.Modelo</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-0.5">
+                    Quilometragem atual: @(Model.Quilometragem.HasValue ? $"{Model.Quilometragem.Value:N0} km" : "Não informada")
+                </p>
+            </div>
+        </article>
+
+        <article class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-md shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant flex flex-col justify-between gap-2">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Proprietário</span>
+            @if (Model.ID_Cliente != null)
+            {
+                <div>
+                    <a href="/Clientes/Visualizar?id=@Model.ID_Cliente.ID_Cliente" class="font-title text-title-md text-light-primary dark:text-dark-primary hover:underline">
+                        @Model.ID_Cliente.Nome
+                    </a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-0.5">
+                        @(Model.ID_Cliente.Contato ?? "Sem telefone")
+                    </p>
+                </div>
+            }
+            else
+            {
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Não vinculado</p>
+            }
+        </article>
+
+        <article class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-md shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant grid grid-cols-2 gap-3 items-center">
+            <div>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total de O.S.</p>
+                <p class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">@servicos.Count</p>
+            </div>
+            <div>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Investimento</p>
+                <p class="font-headline text-title-md md:text-headline-md text-light-primary dark:text-dark-primary tabular-nums">@totalGasto.ToString("C")</p>
+            </div>
+        </article>
+    </section>
+
+    <!-- Histórico de Ordens de Serviço -->
+    <section class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-md shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+            Histórico Técnico de Manutenções
+        </h2>
+
+        @if (!servicos.Any())
+        {
+            <div class="py-10 text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[36px] opacity-40 mb-2" aria-hidden="true">build_circle</span>
+                <p class="font-body text-body-md">Nenhuma ordem de serviço registrada para este veículo.</p>
+            </div>
+        }
+        else
+        {
+            <div class="flex flex-col gap-gutter-sm">
+                @foreach (var os in servicos)
+                {
+                    var subtotal = totais.TryGetValue(os.ID_Servico, out var v) ? v : 0m;
+                    var liquido = Math.Max(0m, subtotal - (os.Desconto ?? 0m));
+                    var codigo = os.Cod_Pedido.HasValue ? os.Cod_Pedido.Value.ToString() : os.ID_Servico.ToString("D5");
+                    var (statusTexto, statusClasse) = os.Status switch
+                    {
+                        TorqueOS_Domain.Entities.StatusServico.Concluido => ("Concluído", "bg-tint-success text-status-success dark:bg-dark-secondary-container/25 dark:text-dark-secondary"),
+                        TorqueOS_Domain.Entities.StatusServico.EmAndamento => ("No Box", "bg-tint-info text-light-primary dark:bg-dark-primary/20 dark:text-dark-primary"),
+                        TorqueOS_Domain.Entities.StatusServico.Cancelado => ("Cancelado", "bg-light-error-container text-light-on-error-container dark:bg-dark-error-container/40 dark:text-dark-error"),
+                        TorqueOS_Domain.Entities.StatusServico.Orcamento => ("Orçamento", "bg-light-surface-container-high text-light-on-surface-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface-variant"),
+                        _ => ("Na Fila", "bg-tint-warning text-status-warning dark:bg-dark-tertiary-container/30 dark:text-dark-tertiary")
+                    };
+
+                    <article class="rounded-lg bg-light-surface dark:bg-dark-surface-container-low p-gutter-md border border-light-outline-variant/40 dark:border-dark-outline-variant flex flex-col gap-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">#@codigo</span>
+                                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                                        Entrada: @os.Dt_Entrada.ToString("dd/MM/yyyy")
+                                    </span>
+                                    @if (os.Quilometragem.HasValue)
+                                    {
+                                        <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                                            · @os.Quilometragem.Value.ToString("N0") km
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                            <span class="rounded-full px-2.5 py-0.5 font-label text-label-sm shrink-0 @statusClasse">@statusTexto</span>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(os.DefeitoReclamado))
+                        {
+                            <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                                <strong class="font-label">Relato:</strong> @os.DefeitoReclamado
+                            </p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(os.Diagnostico))
+                        {
+                            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                                <strong class="font-label text-light-on-surface dark:text-dark-on-surface">Diagnóstico:</strong> @os.Diagnostico
+                            </p>
+                        }
+
+                        <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant/30 dark:border-dark-outline-variant/60">
+                            <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">@liquido.ToString("C")</span>
+                            <div class="flex items-center gap-1.5">
+                                <a href="/Servicos/Visualizar?id=@os.ID_Servico" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low">
+                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+                                    Detalhes
+                                </a>
+                                <a href="/Servicos/GerarPdf?id=@os.ID_Servico" target="_blank" rel="noopener noreferrer" aria-label="Gerar PDF da O.S. #@codigo" class="w-9 h-9 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant inline-flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>

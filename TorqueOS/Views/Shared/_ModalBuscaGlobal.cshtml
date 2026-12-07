@@ -1,23 +1,26 @@
-<div id="modalBuscaGlobal" role="dialog" aria-modal="true" aria-labelledby="modalBuscaGlobalTitulo" class="modal-overlay fixed inset-0 z-[110] items-start justify-center bg-light-scrim/50 backdrop-blur-sm hidden transition-opacity duration-surface-enter p-4 pt-[10vh]">
-    <div class="w-full max-w-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant shadow-[0_20px_50px_-12px_rgba(16,29,40,0.22)] rounded-xl overflow-hidden flex flex-col max-h-[75vh]">
-        <div class="flex items-center gap-gutter-sm px-gutter-md py-3.5 border-b border-light-outline-variant/50 dark:border-dark-outline-variant">
+<div id="modalBuscaGlobal" role="dialog" aria-modal="true" aria-labelledby="tituloBuscaGlobal" class="hidden fixed inset-0 z-[120] bg-light-scrim/55 backdrop-blur-sm items-start justify-center pt-4 sm:pt-16 px-3 sm:px-4">
+    <div class="w-full max-w-2xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant shadow-[0_24px_60px_-15px_rgba(16,29,40,0.35)] overflow-hidden flex flex-col max-h-[85dvh]">
+        <div class="flex items-center gap-2.5 px-4 py-3.5 border-b border-light-outline-variant/40 dark:border-dark-outline-variant">
             <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">search</span>
-            <h2 id="modalBuscaGlobalTitulo" class="sr-only">Busca Global</h2>
-            <input id="inputBuscaGlobal"
-                   type="text"
+            <h2 id="tituloBuscaGlobal" class="sr-only">Busca Global</h2>
+            <input type="search"
+                   id="inputBuscaGlobal"
                    autocomplete="off"
                    spellcheck="false"
-                   placeholder="Buscar por placa, cliente, telefone ou #OS…"
-                   class="flex-1 bg-transparent border-0 focus:ring-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant p-0" />
-            <span id="buscaGlobalSpinner" class="material-symbols-outlined animate-spin text-[18px] text-light-primary dark:text-dark-primary hidden" aria-hidden="true">progress_activity</span>
-            <button type="button" onclick="fecharBuscaGlobal()" class="px-2.5 py-1 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant font-mono text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer" aria-label="Fechar busca global">
-                ESC
+                   placeholder="Buscar placa, cliente, telefone ou #OS…"
+                   aria-label="Buscar placa, cliente, telefone ou número da ordem de serviço"
+                   class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+            <kbd class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-high font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">ESC</kbd>
+            <button type="button" onclick="fecharBuscaGlobal()" aria-label="Fechar busca global" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors cursor-pointer shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
             </button>
         </div>
 
-        <div id="buscaGlobalResultados" class="overflow-y-auto p-gutter-sm space-y-gutter-md text-body-md">
-            <div class="py-10 text-center text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Digite um nome, placa ou número de O.S. para buscar.
+        <div id="resultadosBuscaGlobal" class="overflow-y-auto p-3 sm:p-4 space-y-4 workspace-scroll">
+            <div class="py-8 text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[32px] opacity-50 mb-2" aria-hidden="true">manage_search</span>
+                <p class="font-body text-body-md">Digite ao menos 2 caracteres para buscar.</p>
+                <p class="font-body text-body-sm opacity-75 mt-1">Clientes, placas de veículos e ordens de serviço.</p>
             </div>
         </div>
     </div>
@@ -25,182 +28,206 @@
 
 <script>
     (function () {
-        let buscaTimeout = null;
-        let buscaController = null;
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text ?? '';
-            return div.innerHTML;
-        }
+        let buscaTimer = null;
 
         window.abrirBuscaGlobal = function () {
-            const modal = document.getElementById('modalBuscaGlobal');
-            const input = document.getElementById('inputBuscaGlobal');
-            if (!modal) return;
-
-            if (typeof abrirModalAcessivel === 'function') {
-                abrirModalAcessivel('modalBuscaGlobal', 'inputBuscaGlobal');
-            } else {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-
-            if (input) {
-                setTimeout(() => {
-                    input.focus();
-                    input.select();
-                }, 20);
-            }
+            abrirModalAcessivel('modalBuscaGlobal', 'inputBuscaGlobal');
         };
 
         window.fecharBuscaGlobal = function () {
-            const modal = document.getElementById('modalBuscaGlobal');
-            if (!modal) return;
-
-            if (typeof fecharModalAcessivel === 'function') {
-                fecharModalAcessivel('modalBuscaGlobal');
-            } else {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
+            fecharModalAcessivel('modalBuscaGlobal');
         };
-
-        function renderizarResultados(data, termo) {
-            const container = document.getElementById('buscaGlobalResultados');
-            if (!container) return;
-
-            const clientes = data.clientes || [];
-            const veiculos = data.veiculos || [];
-            const servicos = data.servicos || [];
-
-            if (clientes.length === 0 && veiculos.length === 0 && servicos.length === 0) {
-                container.innerHTML = `<div class="py-10 text-center text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Nenhum resultado encontrado para <span class="font-semibold text-light-on-surface dark:text-dark-on-surface">"${escapeHtml(termo)}"</span>.</div>`;
-                return;
-            }
-
-            let html = '';
-
-            if (servicos.length > 0) {
-                html += `
-                    <div>
-                        <div class="px-2 mb-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Ordens de Serviço</div>
-                        <div class="space-y-1">
-                            ${servicos.map(s => `
-                                <a href="${escapeHtml(s.link)}" class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
-                                    <div class="min-w-0">
-                                        <div class="font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
-                                            <span class="font-mono text-light-primary dark:text-dark-primary">#${escapeHtml(s.codPedido)}</span> — ${escapeHtml(s.clienteNome)}
-                                        </div>
-                                        <div class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${escapeHtml(s.veiculo)} · ${escapeHtml(s.dtEntrada)}</div>
-                                    </div>
-                                    <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-tint-info dark:bg-dark-surface-container-highest text-label-sm text-light-primary dark:text-dark-primary">${escapeHtml(s.statusNome)}</span>
-                                </a>
-                            `).join('')}
-                        </div>
-                    </div>`;
-            }
-
-            if (veiculos.length > 0) {
-                html += `
-                    <div>
-                        <div class="px-2 mb-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Veículos</div>
-                        <div class="space-y-1">
-                            ${veiculos.map(v => `
-                                <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
-                                    <a href="${escapeHtml(v.linkProntuario)}" class="min-w-0 flex-1">
-                                        <div class="font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
-                                            <span class="font-mono uppercase text-light-primary dark:text-dark-primary">${escapeHtml(v.placa)}</span> — ${escapeHtml(v.marca)} ${escapeHtml(v.modelo)}
-                                        </div>
-                                        <div class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${escapeHtml(v.clienteNome || 'Sem cliente vinculado')}</div>
-                                    </a>
-                                    <a href="${escapeHtml(v.linkNovaOS)}" class="shrink-0 px-3 py-1 rounded-full bg-tint-success dark:bg-dark-secondary-container/25 text-status-success dark:text-dark-secondary text-label-sm hover:opacity-90 transition-opacity">
-                                        + Nova O.S.
-                                    </a>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>`;
-            }
-
-            if (clientes.length > 0) {
-                html += `
-                    <div>
-                        <div class="px-2 mb-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Clientes</div>
-                        <div class="space-y-1">
-                            ${clientes.map(c => `
-                                <a href="${escapeHtml(c.link)}" class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
-                                    <div class="min-w-0">
-                                        <div class="font-semibold text-light-on-surface dark:text-dark-on-surface truncate">${escapeHtml(c.nome)}</div>
-                                        <div class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${escapeHtml(c.contato || 'Sem contato')}</div>
-                                    </div>
-                                    <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
-                                </a>
-                            `).join('')}
-                        </div>
-                    </div>`;
-            }
-
-            container.innerHTML = html;
-        }
-
-        async function executarBusca(termo) {
-            const container = document.getElementById('buscaGlobalResultados');
-            const spinner = document.getElementById('buscaGlobalSpinner');
-            if (!container) return;
-
-            const q = (termo || '').trim();
-            if (!q) {
-                container.innerHTML = '<div class="py-10 text-center text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Digite um nome, placa ou número de O.S. para buscar.</div>';
-                spinner?.classList.add('hidden');
-                return;
-            }
-
-            if (buscaController) {
-                buscaController.abort();
-            }
-            buscaController = new AbortController();
-            spinner?.classList.remove('hidden');
-
-            try {
-                const resp = await fetch(`/Home/BuscaGlobal?q=${encodeURIComponent(q)}`, { signal: buscaController.signal });
-                if (!resp.ok) throw new Error('Erro na busca');
-                const data = await resp.json();
-                renderizarResultados(data, q);
-            } catch (err) {
-                if (err.name !== 'AbortError') {
-                    container.innerHTML = '<div class="py-8 text-center text-body-sm text-light-error dark:text-dark-error">Não foi possível realizar a busca agora.</div>';
-                }
-            } finally {
-                spinner?.classList.add('hidden');
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            const modal = document.getElementById('modalBuscaGlobal');
-            const input = document.getElementById('inputBuscaGlobal');
-
-            modal?.addEventListener('click', function (e) {
-                if (e.target === modal) fecharBuscaGlobal();
-            });
-
-            input?.addEventListener('input', function (e) {
-                clearTimeout(buscaTimeout);
-                const valor = e.target.value;
-                buscaTimeout = setTimeout(() => executarBusca(valor), 220);
-            });
-        });
 
         document.addEventListener('keydown', function (e) {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
-                abrirBuscaGlobal();
-            } else if (e.key === 'Escape') {
                 const modal = document.getElementById('modalBuscaGlobal');
                 if (modal && !modal.classList.contains('hidden')) {
                     fecharBuscaGlobal();
+                } else {
+                    abrirBuscaGlobal();
                 }
             }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const modal = document.getElementById('modalBuscaGlobal');
+            const input = document.getElementById('inputBuscaGlobal');
+            const container = document.getElementById('resultadosBuscaGlobal');
+            if (!modal || !input || !container) return;
+
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) fecharBuscaGlobal();
+            });
+
+            function renderMensagem(icone, texto, subtexto) {
+                container.textContent = '';
+                const wrap = document.createElement('div');
+                wrap.className = 'py-8 text-center text-light-on-surface-variant dark:text-dark-on-surface-variant';
+
+                const iconEl = document.createElement('span');
+                iconEl.className = 'material-symbols-outlined text-[32px] opacity-50 mb-2';
+                iconEl.setAttribute('aria-hidden', 'true');
+                iconEl.textContent = icone;
+
+                const p = document.createElement('p');
+                p.className = 'font-body text-body-md';
+                p.textContent = texto;
+
+                wrap.appendChild(iconEl);
+                wrap.appendChild(p);
+
+                if (subtexto) {
+                    const sub = document.createElement('p');
+                    sub.className = 'font-body text-body-sm opacity-75 mt-1';
+                    sub.textContent = subtexto;
+                    wrap.appendChild(sub);
+                }
+                container.appendChild(wrap);
+            }
+
+            function criarSecao(titulo) {
+                const sec = document.createElement('section');
+                sec.className = 'space-y-1.5';
+                const h3 = document.createElement('h3');
+                h3.className = 'px-2 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant';
+                h3.textContent = titulo;
+                sec.appendChild(h3);
+                return sec;
+            }
+
+            input.addEventListener('input', function () {
+                const termo = this.value.trim();
+                clearTimeout(buscaTimer);
+
+                if (termo.length < 2) {
+                    renderMensagem('manage_search', 'Digite ao menos 2 caracteres para buscar.', 'Clientes, placas de veículos e ordens de serviço.');
+                    return;
+                }
+
+                renderMensagem('progress_activity', 'Buscando…', '');
+
+                buscaTimer = setTimeout(function () {
+                    fetch('/Home/BuscaGlobal?q=' + encodeURIComponent(termo))
+                        .then(function (res) {
+                            if (!res.ok) throw new Error('Erro na busca');
+                            return res.json();
+                        })
+                        .then(function (data) {
+                            const clientes = data.clientes || [];
+                            const veiculos = data.veiculos || [];
+                            const servicos = data.servicos || [];
+
+                            if (clientes.length === 0 && veiculos.length === 0 && servicos.length === 0) {
+                                renderMensagem('search_off', 'Nenhum resultado encontrado.', 'Tente outro nome, placa ou número de O.S.');
+                                return;
+                            }
+
+                            container.textContent = '';
+
+                            if (servicos.length > 0) {
+                                const sec = criarSecao('Ordens de Serviço');
+                                servicos.forEach(function (s) {
+                                    const a = document.createElement('a');
+                                    a.href = s.link || '#';
+                                    a.className = 'flex items-center justify-between gap-3 p-2.5 rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors';
+
+                                    const left = document.createElement('div');
+                                    left.className = 'min-w-0';
+                                    const title = document.createElement('p');
+                                    title.className = 'font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate';
+                                    title.textContent = '#' + s.codPedido + ' · ' + s.clienteNome;
+                                    const sub = document.createElement('p');
+                                    sub.className = 'font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate';
+                                    sub.textContent = s.veiculo + ' · ' + s.dtEntrada;
+                                    left.appendChild(title);
+                                    left.appendChild(sub);
+
+                                    const badge = document.createElement('span');
+                                    badge.className = 'rounded-full bg-tint-info dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary px-2.5 py-0.5 font-label text-label-sm shrink-0';
+                                    badge.textContent = s.statusNome;
+
+                                    a.appendChild(left);
+                                    a.appendChild(badge);
+                                    sec.appendChild(a);
+                                });
+                                container.appendChild(sec);
+                            }
+
+                            if (veiculos.length > 0) {
+                                const sec = criarSecao('Veículos');
+                                veiculos.forEach(function (v) {
+                                    const row = document.createElement('div');
+                                    row.className = 'flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors';
+
+                                    const left = document.createElement('div');
+                                    left.className = 'min-w-0';
+                                    const title = document.createElement('p');
+                                    title.className = 'font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate';
+                                    title.textContent = (v.marca + ' ' + v.modelo).trim() + (v.placa ? ' (' + v.placa + ')' : '');
+                                    const sub = document.createElement('p');
+                                    sub.className = 'font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate';
+                                    sub.textContent = v.clienteNome || 'Sem proprietário vinculado';
+                                    left.appendChild(title);
+                                    left.appendChild(sub);
+
+                                    const actions = document.createElement('div');
+                                    actions.className = 'flex items-center gap-1.5 shrink-0';
+
+                                    const aPront = document.createElement('a');
+                                    aPront.href = v.linkProntuario || '#';
+                                    aPront.className = 'px-2.5 py-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:opacity-85';
+                                    aPront.textContent = 'Prontuário';
+
+                                    const aOs = document.createElement('a');
+                                    aOs.href = v.linkNovaOS || '#';
+                                    aOs.className = 'px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container';
+                                    aOs.textContent = '+ O.S.';
+
+                                    actions.appendChild(aPront);
+                                    actions.appendChild(aOs);
+                                    row.appendChild(left);
+                                    row.appendChild(actions);
+                                    sec.appendChild(row);
+                                });
+                                container.appendChild(sec);
+                            }
+
+                            if (clientes.length > 0) {
+                                const sec = criarSecao('Clientes');
+                                clientes.forEach(function (c) {
+                                    const a = document.createElement('a');
+                                    a.href = c.link || '#';
+                                    a.className = 'flex items-center justify-between gap-3 p-2.5 rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors';
+
+                                    const left = document.createElement('div');
+                                    left.className = 'min-w-0';
+                                    const title = document.createElement('p');
+                                    title.className = 'font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate';
+                                    title.textContent = c.nome;
+                                    const sub = document.createElement('p');
+                                    sub.className = 'font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate';
+                                    sub.textContent = c.contato || 'Sem telefone';
+                                    left.appendChild(title);
+                                    left.appendChild(sub);
+
+                                    const icon = document.createElement('span');
+                                    icon.className = 'material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0';
+                                    icon.setAttribute('aria-hidden', 'true');
+                                    icon.textContent = 'chevron_right';
+
+                                    a.appendChild(left);
+                                    a.appendChild(icon);
+                                    sec.appendChild(a);
+                                });
+                                container.appendChild(sec);
+                            }
+                        })
+                        .catch(function () {
+                            renderMensagem('error', 'Não foi possível concluir a busca.', 'Tente novamente em instantes.');
+                        });
+                }, 250);
+            });
         });
     })();
 </script>

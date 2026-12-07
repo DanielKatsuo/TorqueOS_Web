@@ -2,7 +2,75 @@
 @using TorqueOS.Models.Utils
 @model PaginacaoTabela<PecaTabelaViewModel>
 
-<div class="overflow-x-auto">
+<!-- Mobile Stock Cards (< md) -->
+<div class="md:hidden divide-y divide-slate-200 dark:divide-slate-800">
+    @if (Model.Itens != null && Model.Itens.Any())
+    {
+        @foreach (var peca in Model.Itens)
+        {
+            <div class="p-4 flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-mono text-xs text-light-primary dark:text-dark-primary tabular-nums">@peca.CodigoSKU</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">@peca.Categoria</span>
+                        </div>
+                        <p class="font-semibold text-base text-slate-900 dark:text-white mt-0.5 truncate">@peca.Nome</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                            Custo: @peca.PrecoCusto.ToString("C2") · Margem: @peca.MargemLucroReais.ToString("C2")
+                        </p>
+                    </div>
+                    <div class="shrink-0">
+                        @if (peca.EstaZerado)
+                        {
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">Zerado</span>
+                        }
+                        else if (peca.EstaAbaixoDoMinimo)
+                        {
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">Baixo</span>
+                        }
+                        else
+                        {
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Normal</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                            Qtd: <strong class="@(peca.EstaZerado ? "text-rose-600 dark:text-rose-400" : (peca.EstaAbaixoDoMinimo ? "text-amber-500" : "text-slate-900 dark:text-white"))">@peca.QuantidadeAtual.ToString("N2") @peca.UnidadeMedida</strong> (mín. @peca.QuantidadeMinima.ToString("N2"))
+                        </p>
+                        <p class="font-bold text-base text-slate-900 dark:text-white tabular-nums">@peca.PrecoVenda.ToString("C2")</p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" data-nome="@peca.Nome" data-unidade="@peca.UnidadeMedida" onclick="abrirModalMovimentacaoRapida(@peca.ID_Peca, this.dataset.nome, this.dataset.unidade, @peca.PrecoCusto.ToString(System.Globalization.CultureInfo.InvariantCulture))" aria-label="Entrada ou ajuste rápido para @peca.Nome" class="w-9 h-9 rounded-full bg-tint-success dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_shopping_cart</span>
+                        </button>
+                        <button type="button" data-nome="@peca.Nome" onclick="abrirModalHistorico(@peca.ID_Peca, this.dataset.nome)" aria-label="Ver extrato de @peca.Nome" class="w-9 h-9 rounded-full bg-tint-info dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 inline-flex items-center justify-center cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+                        </button>
+                        <button type="button" onclick="abrirModalEditar(@peca.ID_Peca)" aria-label="Editar peça @peca.Nome" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 inline-flex items-center justify-center cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                        </button>
+                        <button type="button" data-nome="@peca.Nome" onclick="confirmarExclusaoPeca(@peca.ID_Peca, this.dataset.nome)" aria-label="Desativar peça @peca.Nome" class="w-9 h-9 rounded-full bg-rose-500/10 text-rose-500 inline-flex items-center justify-center cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="p-8 text-center text-slate-500 dark:text-slate-400 italic text-sm">
+            Nenhuma peça encontrada com os filtros selecionados.
+        </div>
+    }
+</div>
+
+<!-- Desktop Table (>= md) -->
+<div class="hidden md:block overflow-x-auto">
     <table class="w-full text-left border-collapse">
         <thead class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
             <tr>

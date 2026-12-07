@@ -225,3 +225,22 @@ select option {
 .dark .workspace-scroll {
     scrollbar-color: rgba(135, 211, 214, 0.25) transparent;
 }
+
+/* Suporte a safe-area (notch / barra de gestos) em smartphones */
+@supports (padding: max(0px)) {
+    .safe-frame {
+        padding-top: max(0.5rem, env(safe-area-inset-top));
+        padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        padding-left: max(0.5rem, env(safe-area-inset-left));
+        padding-right: max(0.5rem, env(safe-area-inset-right));
+    }
+}
+
+/* Prevenir zoom automático no iOS ao focar inputs menores que 16px em mobile */
+@media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}

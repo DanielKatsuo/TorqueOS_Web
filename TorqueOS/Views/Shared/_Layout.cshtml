@@ -6,7 +6,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <meta name="theme-color" content="#F7F9FF" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#07151F" media="(prefers-color-scheme: dark)" />
     <title>@ViewData["Title"] — TorqueOS</title>
@@ -233,23 +233,84 @@
             const string inactiveClass = "text-light-on-primary/85 hover:text-light-on-primary hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change";
             return IsMenuActive(controllerName) ? activeClass : inactiveClass;
         }
+
+        public string GetMobileNavClass(string controllerName)
+        {
+            const string activeClass = "bg-light-surface-container-lowest text-light-on-surface shadow-sm";
+            const string inactiveClass = "text-light-on-primary/90 hover:bg-light-surface-container-lowest/15";
+            return IsMenuActive(controllerName) ? activeClass : inactiveClass;
+        }
     }
 </head>
-<body class="h-screen overflow-hidden bg-brand-teal text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+<body class="h-[100dvh] overflow-hidden bg-brand-teal text-light-on-surface dark:text-dark-on-surface font-body antialiased">
     <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[999] focus:px-4 focus:py-2 focus:bg-light-primary focus:text-light-on-primary focus:rounded-full focus:shadow-lg focus:font-semibold">
         Pular para o conteúdo principal
     </a>
 
-    <div class="h-screen w-screen overflow-hidden flex flex-col lg:flex-row bg-gradient-to-br from-brand-emerald to-brand-teal p-2 lg:p-3 gap-2">
-        <!-- Left Emerald-to-Teal Navigation Rail -->
-        <aside aria-label="Navegação Principal" class="w-full lg:w-[72px] lg:h-full text-light-on-primary flex lg:flex-col items-center justify-between px-3 py-2 lg:px-0 lg:py-3 shrink-0 gap-2 overflow-x-auto lg:overflow-y-auto no-scrollbar">
+    <div class="h-[100dvh] w-screen overflow-hidden flex flex-col lg:flex-row bg-gradient-to-br from-brand-emerald to-brand-teal p-2 lg:p-3 gap-2 safe-frame">
+        <!-- Mobile Top Bar inside Emerald Frame (visible < lg) -->
+        <header class="flex lg:hidden items-center justify-between px-1 py-0.5 text-light-on-primary shrink-0 relative z-40">
+            <a asp-controller="Home" asp-action="Index" aria-label="TorqueOS Home" class="inline-flex items-center gap-2 rounded-full bg-light-surface-container-lowest px-3 py-1.5 shadow-sm">
+                <span class="flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-br from-brand-emerald to-brand-teal text-light-on-primary shrink-0">
+                    <partial name="_Logo" model='"w-3.5 h-3.5 text-light-on-primary"' />
+                </span>
+                <span class="font-headline text-title-md text-light-on-surface">TorqueOS</span>
+            </a>
+
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="abrirBuscaGlobal()" aria-label="Busca Global" title="Buscar" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/95 hover:bg-light-surface-container-lowest/15 transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+                </button>
+
+                <button type="button" data-theme-toggle aria-label="Alternar tema" title="Alternar tema" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/95 hover:bg-light-surface-container-lowest/15 transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[20px] hidden dark:inline-block" aria-hidden="true">light_mode</span>
+                    <span class="material-symbols-outlined text-[20px] inline-block dark:hidden" aria-hidden="true">dark_mode</span>
+                </button>
+
+                <div class="relative">
+                    <button type="button" id="mobile-account-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="mobile-account-menu" aria-label="Menu da conta e mais opções" title="@(User.Identity?.Name ?? "Administrador")" class="flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-primary font-headline text-title-md shadow-sm cursor-pointer">
+                        @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "A")
+                    </button>
+
+                    <div id="mobile-account-menu" role="menu" class="hidden absolute right-0 mt-2 w-60 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant shadow-[0_16px_40px_-10px_rgba(16,29,40,0.28)] p-2 z-50 text-light-on-surface dark:text-dark-on-surface">
+                        <div class="px-3 py-2 border-b border-light-outline-variant/40 dark:border-dark-outline-variant mb-1">
+                            <p class="font-label text-label-lg truncate">@(User.Identity?.Name ?? "Administrador")</p>
+                            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Acesso rápido</p>
+                        </div>
+                        <a asp-controller="Veiculos" asp-action="Index" role="menuitem" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors @(IsMenuActive("Veiculos") ? "text-light-primary dark:text-dark-primary bg-tint-info/60 dark:bg-dark-primary/15" : "")">
+                            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">directions_car</span>
+                            <span>Veículos</span>
+                        </a>
+                        <a asp-controller="Seguranca" asp-action="AlterarSenha" role="menuitem" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+                            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">tune</span>
+                            <span>Alterar Senha</span>
+                        </a>
+                        <a asp-controller="Home" asp-action="Privacy" role="menuitem" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+                            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">policy</span>
+                            <span>Privacidade (LGPD)</span>
+                        </a>
+                        <div class="my-1 border-t border-light-outline-variant/40 dark:border-dark-outline-variant"></div>
+                        <form method="post" asp-controller="Seguranca" asp-action="Logout" class="w-full">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-label text-label-lg text-light-error dark:text-dark-error hover:bg-light-error-container/50 dark:hover:bg-dark-error-container/30 transition-colors cursor-pointer">
+                                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">logout</span>
+                                <span>Sair do sistema</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Left Emerald-to-Teal Navigation Rail (Desktop >= lg) -->
+        <aside aria-label="Navegação Principal" class="hidden lg:flex lg:w-[72px] lg:h-full text-light-on-primary flex-col items-center justify-between py-3 shrink-0 gap-2 overflow-y-auto no-scrollbar">
             <!-- Brand Mark + Nav Links -->
-            <div class="flex lg:flex-col items-center gap-2 lg:gap-4 shrink-0">
+            <div class="flex flex-col items-center gap-4 shrink-0">
                 <a asp-controller="Home" asp-action="Index" aria-label="TorqueOS Home" title="TorqueOS" class="flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest/15 hover:bg-light-surface-container-lowest/25 transition-colors duration-state-change shrink-0">
                     <partial name="_Logo" model='"w-5 h-5 text-light-on-primary"' />
                 </a>
 
-                <nav aria-label="Menu do Sistema" class="flex lg:flex-col items-center gap-1.5">
+                <nav aria-label="Menu do Sistema" class="flex flex-col items-center gap-1.5">
                     <a asp-controller="Home" asp-action="Index" aria-label="Dashboard" title="Dashboard" aria-current="@(IsMenuActive("Home") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Home")">
                         <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Home") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">dashboard</span>
                     </a>
@@ -277,12 +338,12 @@
             </div>
 
             <!-- Bottom Utility Controls -->
-            <div class="flex lg:flex-col items-center gap-1.5 lg:gap-2 shrink-0">
+            <div class="flex flex-col items-center gap-2 shrink-0">
                 <button type="button" onclick="abrirBuscaGlobal()" aria-label="Busca Global (Ctrl + K)" title="Busca Global (Ctrl + K)" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/90 hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change cursor-pointer">
                     <span class="material-symbols-outlined text-[19px]" aria-hidden="true">search</span>
                 </button>
 
-                <button type="button" id="theme-toggle" aria-label="Alternar tema" title="Alternar tema" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/90 hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change cursor-pointer">
+                <button type="button" id="theme-toggle" data-theme-toggle aria-label="Alternar tema" title="Alternar tema" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/90 hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change cursor-pointer">
                     <span class="material-symbols-outlined text-[19px] hidden dark:inline-block" aria-hidden="true">light_mode</span>
                     <span class="material-symbols-outlined text-[19px] inline-block dark:hidden" aria-hidden="true">dark_mode</span>
                 </button>
@@ -314,6 +375,34 @@
                 @RenderBody()
             </div>
         </main>
+
+        <!-- Bottom Mobile Navigation inside Emerald Frame (visible < lg) -->
+        <nav aria-label="Menu Mobile" class="grid lg:hidden grid-cols-5 gap-1 rounded-xl bg-light-primary px-1.5 py-1.5 text-light-on-primary shadow-sm shrink-0">
+            <a asp-controller="Home" asp-action="Index" aria-current="@(IsMenuActive("Home") ? "page" : null)" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Home")">
+                <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Home") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">dashboard</span>
+                <span class="font-label text-[11px] leading-4">Início</span>
+            </a>
+
+            <a asp-controller="Clientes" asp-action="Index" aria-current="@(IsMenuActive("Clientes") ? "page" : null)" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Clientes")">
+                <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Clientes") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">group</span>
+                <span class="font-label text-[11px] leading-4">Clientes</span>
+            </a>
+
+            <a asp-controller="Servicos" asp-action="Index" aria-current="@(IsMenuActive("Servicos") ? "page" : null)" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Servicos")">
+                <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Servicos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">build</span>
+                <span class="font-label text-[11px] leading-4">O.S.</span>
+            </a>
+
+            <a asp-controller="Financeiro" asp-action="Index" aria-current="@(IsMenuActive("Financeiro") ? "page" : null)" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Financeiro")">
+                <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Financeiro") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">account_balance_wallet</span>
+                <span class="font-label text-[11px] leading-4">Caixa</span>
+            </a>
+
+            <a asp-controller="Estoque" asp-action="Index" aria-current="@(IsMenuActive("Estoque") ? "page" : null)" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Estoque")">
+                <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Estoque") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">inventory_2</span>
+                <span class="font-label text-[11px] leading-4">Peças</span>
+            </a>
+        </nav>
     </div>
 
     <partial name="_ModalExclusao" />

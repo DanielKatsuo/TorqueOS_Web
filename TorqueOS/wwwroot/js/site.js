@@ -11,7 +11,7 @@ function notificacao(titulo, mensagem, tipo = 'success') {
     if (!container) {
         container = document.createElement('div');
         container.id = 'notification-container';
-        container.className = 'fixed top-5 right-5 flex flex-col gap-2 z-[9999] pointer-events-none';
+        container.className = 'fixed top-3 left-3 right-3 sm:left-auto sm:top-5 sm:right-5 flex flex-col gap-2 z-[9999] pointer-events-none';
         container.setAttribute('aria-live', 'polite');
         container.setAttribute('aria-atomic', 'false');
         document.body.appendChild(container);
@@ -54,7 +54,7 @@ function notificacao(titulo, mensagem, tipo = 'success') {
     const toast = document.createElement('div');
     toast.id = id;
     toast.setAttribute('role', style.role);
-    toast.className = `${style.bg} ${style.border} ${style.text} border-l-4 p-3 rounded-xl flex items-center shadow-lg border border-slate-200/50 dark:border-slate-800 transition duration-300 ease-out transform translate-x-full opacity-0 pointer-events-auto min-w-[280px] max-w-md`;
+    toast.className = `${style.bg} ${style.border} ${style.text} border-l-4 p-3 rounded-xl flex items-center shadow-lg border border-slate-200/50 dark:border-slate-800 transition duration-300 ease-out transform translate-x-full opacity-0 pointer-events-auto w-full sm:w-auto sm:min-w-[280px] max-w-md`;
 
     // Ícone SVG com aria-hidden
     const iconSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -564,11 +564,13 @@ function initTheme() {
         updateThemeToggleUI(false);
     }
 
-    const btn = document.getElementById('theme-toggle');
-    if (btn && !btn.dataset.bound) {
-        btn.dataset.bound = 'true';
-        btn.addEventListener('click', toggleTheme);
-    }
+    const buttons = document.querySelectorAll('#theme-toggle, [data-theme-toggle]');
+    buttons.forEach(btn => {
+        if (!btn.dataset.bound) {
+            btn.dataset.bound = 'true';
+            btn.addEventListener('click', toggleTheme);
+        }
+    });
 }
 
 function toggleTheme() {
@@ -587,16 +589,58 @@ function toggleTheme() {
 }
 
 function updateThemeToggleUI(isDark) {
-    const btn = document.getElementById('theme-toggle');
-    if (!btn) return;
+    const buttons = document.querySelectorAll('#theme-toggle, [data-theme-toggle]');
     const label = isDark ? 'Mudar para modo claro' : 'Mudar para modo escuro';
-    btn.setAttribute('aria-label', label);
-    btn.setAttribute('title', label);
+    buttons.forEach(btn => {
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+    });
+}
+
+// ==========================================
+// 📱 Menu Mobile da Conta (Top Bar)
+// ==========================================
+function initMobileAccountMenu() {
+    const btn = document.getElementById('mobile-account-menu-btn');
+    const menu = document.getElementById('mobile-account-menu');
+    if (!btn || !menu || btn.dataset.bound) return;
+
+    btn.dataset.bound = 'true';
+
+    function closeMenu() {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !menu.classList.contains('hidden');
+        if (isOpen) {
+            closeMenu();
+        } else {
+            menu.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!menu.contains(e.target) && !btn.contains(e.target)) {
+            closeMenu();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+            closeMenu();
+            btn.focus();
+        }
+    });
 }
 
 // Inicialização
 function initApp() {
     initTheme();
+    initMobileAccountMenu();
     initCustomDropdowns();
 }
 

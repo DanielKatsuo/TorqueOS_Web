@@ -1,7 +1,110 @@
 @model TorqueOS.Models.Utils.PaginacaoTabela<TorqueOS.Controllers.ServicoTabelaViewModel>
 
 <article class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant overflow-hidden">
-    <div class="overflow-x-auto">
+    <!-- Mobile Service Order Cards (< md) -->
+    <div class="md:hidden divide-y divide-light-outline-variant/30 dark:divide-dark-outline-variant/60">
+        @if (Model.Itens != null && Model.Itens.Any())
+        {
+            @foreach (var item in Model.Itens)
+            {
+                string statusBadgeColorMob = item.Status switch
+                {
+                    TorqueOS_Domain.Entities.StatusServico.Orcamento => "bg-light-surface-container text-light-primary border-light-outline-variant dark:bg-dark-surface-container-high dark:text-dark-primary dark:border-dark-outline-variant",
+                    TorqueOS_Domain.Entities.StatusServico.NaFila => "bg-tint-warning text-status-warning border-status-warning/20 dark:bg-dark-tertiary-container/30 dark:text-dark-tertiary dark:border-dark-tertiary/30",
+                    TorqueOS_Domain.Entities.StatusServico.EmAndamento => "bg-tint-info text-light-primary border-light-primary/20 dark:bg-dark-surface-container-highest dark:text-dark-primary dark:border-dark-primary/30",
+                    TorqueOS_Domain.Entities.StatusServico.Concluido => "bg-tint-success text-status-success border-status-success/20 dark:bg-dark-secondary-container/25 dark:text-dark-secondary dark:border-dark-secondary/30",
+                    TorqueOS_Domain.Entities.StatusServico.Cancelado => "bg-light-error-container text-light-on-error-container border-light-error/20 dark:bg-dark-error-container/40 dark:text-dark-error dark:border-dark-error/30",
+                    _ => "bg-light-surface-container-low text-light-on-surface-variant border-light-outline-variant"
+                };
+
+                string statusLabelMob = item.Status switch
+                {
+                    TorqueOS_Domain.Entities.StatusServico.Orcamento => "Orçamento",
+                    TorqueOS_Domain.Entities.StatusServico.NaFila => "Na Fila",
+                    TorqueOS_Domain.Entities.StatusServico.EmAndamento => "Em Manutenção",
+                    TorqueOS_Domain.Entities.StatusServico.Concluido => "Finalizado",
+                    TorqueOS_Domain.Entities.StatusServico.Cancelado => "Cancelado",
+                    _ => "Registrado"
+                };
+
+                var foneMob = item.ClienteContato ?? "";
+                var foneMobDigits = System.Text.RegularExpressions.Regex.Replace(foneMob, @"\D", "");
+                if (foneMobDigits.Length == 10 || foneMobDigits.Length == 11) { foneMobDigits = "55" + foneMobDigits; }
+                var waMobMsg = Uri.EscapeDataString($"Olá, {item.ClienteNome}!\nReferente à sua O.S. #{item.ID_Servico:D5} ({item.VeiculoModelo}):\nStatus: {statusLabelMob}\nValor: {item.ValorTotal:C2}");
+                if (item.Status == TorqueOS_Domain.Entities.StatusServico.Orcamento)
+                {
+                    waMobMsg = Uri.EscapeDataString($"Olá, {item.ClienteNome}! Segue o orçamento da sua O.S. #{item.ID_Servico:D5} para o veículo {item.VeiculoModelo}: Total {item.ValorTotal:C2}. Aguardamos sua confirmação para prosseguir!");
+                }
+                else if (item.Status == TorqueOS_Domain.Entities.StatusServico.Concluido)
+                {
+                    waMobMsg = Uri.EscapeDataString($"Olá, {item.ClienteNome}! Seu veículo {item.VeiculoModelo} referente à O.S. #{item.ID_Servico:D5} está finalizado e pronto para retirada! Total: {item.ValorTotal:C2}.");
+                }
+                var waMobUrl = !string.IsNullOrEmpty(foneMobDigits) ? $"https://wa.me/{foneMobDigits}?text={waMobMsg}" : $"https://wa.me/?text={waMobMsg}";
+
+                <div class="p-gutter-md flex flex-col gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">#@item.ID_Servico.ToString("D5")</span>
+                                <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">@item.VeiculoModelo</span>
+                            </div>
+                            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5 truncate">
+                                @item.ClienteNome @(!string.IsNullOrEmpty(item.VeiculoPlaca) ? $"· {item.VeiculoPlaca}" : "")
+                            </p>
+                        </div>
+                        <div class="relative shrink-0 w-36">
+                            <select data-native="true" onchange="atualizarStatusServico(this, @item.ID_Servico)" aria-label="Atualizar status da O.S. #@item.ID_Servico" class="w-full border rounded-full py-1 pl-2.5 pr-7 font-label text-label-sm cursor-pointer outline-none transition-all @statusBadgeColorMob">
+                                <option value="4" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Orcamento ? "selected" : null)">Orçamento</option>
+                                <option value="0" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.NaFila ? "selected" : null)">Na Fila</option>
+                                <option value="1" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.EmAndamento ? "selected" : null)">Em Manutenção</option>
+                                <option value="2" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Concluido ? "selected" : null)">Finalizado</option>
+                                <option value="3" selected="@(item.Status == TorqueOS_Domain.Entities.StatusServico.Cancelado ? "selected" : null)">Cancelado</option>
+                            </select>
+                            <svg class="hidden animate-spin h-3.5 w-3.5 text-light-primary status-spinner absolute right-7 top-1/2 -translate-y-1/2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/30 dark:border-dark-outline-variant/60">
+                        <div>
+                            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                                Entrada: @item.Dt_Entrada.ToString("dd/MM/yyyy")@(item.Dt_Saida.HasValue ? $" · Saída: {item.Dt_Saida.Value:dd/MM}" : "")
+                            </p>
+                            <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">@item.ValorTotal.ToString("C2")</p>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <a href="@waMobUrl" target="_blank" rel="noopener noreferrer" aria-label="Enviar WhatsApp para @item.ClienteNome" class="w-9 h-9 rounded-full bg-tint-success dark:bg-dark-secondary-container/25 text-status-success dark:text-dark-secondary inline-flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+                            </a>
+                            <a href="/Servicos/Visualizar?id=@item.ID_Servico" aria-label="Visualizar O.S. #@item.ID_Servico" class="w-9 h-9 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                            </a>
+                            <a href="/Servicos/GerarPdf?id=@item.ID_Servico" target="_blank" rel="noopener noreferrer" aria-label="PDF da O.S. #@item.ID_Servico" class="w-9 h-9 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+                            </a>
+                            <a href="/Servicos/EditarServico?id=@item.ID_Servico" aria-label="Editar O.S. #@item.ID_Servico" class="w-9 h-9 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                            </a>
+                            <button onclick="ExcluirServicoId(@item.ID_Servico, '@item.ID_Servico.ToString("D5")')" type="button" aria-label="Excluir O.S. #@item.ID_Servico" class="w-9 h-9 rounded-full bg-light-error-container/60 dark:bg-dark-error-container/30 text-light-error dark:text-dark-error inline-flex items-center justify-center cursor-pointer">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="p-gutter-xl text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Nenhum serviço encontrado.
+            </div>
+        }
+    </div>
+
+    <!-- Desktop Table (>= md) -->
+    <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-left border-collapse text-body-md">
             <thead class="bg-light-surface-container-low/70 dark:bg-dark-surface-container-high border-b border-light-outline-variant/40 dark:border-dark-outline-variant">
                 <tr>

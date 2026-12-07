@@ -30,19 +30,28 @@
     <!-- Primary Analytical Area (8 cols) -->
     <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
         <!-- Header -->
-        <header class="flex flex-wrap items-center justify-between gap-gutter-md">
-            <div>
-                <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Dashboard</h1>
-                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    Acompanhamento operacional, faturamento e fluxo do pátio
+        <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="min-w-0">
+                <h1 class="font-headline text-headline-md md:text-headline-lg text-light-on-surface dark:text-dark-on-surface">Dashboard</h1>
+                <p class="font-body text-body-sm md:text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                    Acompanhamento operacional e fluxo do pátio
                 </p>
             </div>
 
-            <a asp-controller="Servicos" asp-action="Cadastrar" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-2.5 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container shadow-sm">
+            <a asp-controller="Servicos" asp-action="Cadastrar" class="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-primary text-light-on-primary px-gutter-md md:px-gutter-lg py-2 md:py-2.5 font-label text-label-sm md:text-label-lg transition-colors duration-state-change hover:bg-light-primary-container shadow-sm shrink-0 whitespace-nowrap">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
-                <span>Nova Ordem de Serviço</span>
+                <span class="sm:hidden">Nova O.S.</span>
+                <span class="hidden sm:inline">Nova Ordem de Serviço</span>
             </a>
         </header>
+
+        <!-- Mobile Quick Global Search (visible < lg) -->
+        <button type="button" onclick="abrirBuscaGlobal()" class="lg:hidden flex items-center justify-between w-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container shadow-[0_6px_20px_-8px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant px-gutter-md py-2.5 text-left cursor-pointer">
+            <span class="flex items-center gap-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-body-md">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+                <span>Buscar placa, cliente ou #OS…</span>
+            </span>
+        </button>
 
         <!-- Top Analytics Grid: Operational Summary + Hero Revenue Wave Card -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-stretch">
@@ -169,7 +178,57 @@
                     </a>
                 </div>
 
-                <div class="w-full overflow-x-auto">
+                <!-- Mobile Active Service Cards (< md) -->
+                <div class="md:hidden flex flex-col gap-gutter-xs">
+                    @if (servicosAtivos.Any())
+                    {
+                        var isFirstMob = true;
+                        foreach (var item in servicosAtivos)
+                        {
+                            var cardBg = isFirstMob
+                                ? "bg-tint-success/80 dark:bg-dark-secondary-container/20"
+                                : "bg-light-surface-container-low/70 dark:bg-dark-surface-container-high/70";
+                            isFirstMob = false;
+
+                            var badgeClassMob = item.Status switch
+                            {
+                                TorqueOS_Domain.Entities.StatusServico.EmAndamento => "bg-tint-info text-light-primary dark:bg-dark-surface-container-highest dark:text-dark-primary",
+                                TorqueOS_Domain.Entities.StatusServico.Concluido => "bg-tint-success text-status-success dark:bg-dark-secondary-container/25 dark:text-dark-secondary",
+                                TorqueOS_Domain.Entities.StatusServico.Cancelado => "bg-light-error-container text-light-on-error-container dark:bg-dark-error-container/40 dark:text-dark-error",
+                                _ => "bg-tint-warning text-status-warning dark:bg-dark-tertiary-container/30 dark:text-dark-tertiary"
+                            };
+
+                            var badgeTextMob = item.Status switch
+                            {
+                                TorqueOS_Domain.Entities.StatusServico.Orcamento => "Orçamento",
+                                TorqueOS_Domain.Entities.StatusServico.EmAndamento => "No Box",
+                                TorqueOS_Domain.Entities.StatusServico.Concluido => "Pronto",
+                                TorqueOS_Domain.Entities.StatusServico.Cancelado => "Cancelado",
+                                _ => "Na Fila"
+                            };
+
+                            <a href="/Servicos/Visualizar?id=@item.ID_Servico" class="rounded-md @cardBg p-3 flex items-center justify-between gap-gutter-sm">
+                                <div class="min-w-0">
+                                    <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">@item.VeiculoDescricao · @item.ClienteNome</p>
+                                    <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">@(string.IsNullOrEmpty(item.Placa) ? $"#{item.ID_Servico:D5}" : item.Placa.ToUpper())</p>
+                                </div>
+                                <div class="text-right flex flex-col items-end gap-1 shrink-0">
+                                    <span class="rounded-full px-2.5 py-0.5 font-label text-label-sm @badgeClassMob">@badgeTextMob</span>
+                                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">@item.ValorTotal.ToString("C0")</span>
+                                </div>
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <p class="py-6 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            Nenhum veículo em atendimento no pátio neste momento.
+                        </p>
+                    }
+                </div>
+
+                <!-- Desktop Table (>= md) -->
+                <div class="hidden md:block w-full overflow-x-auto">
                     <table class="w-full text-left border-separate border-spacing-y-1.5">
                         <thead>
                             <tr>
@@ -243,8 +302,8 @@
 
     <!-- Right Activity & Queue Rail (4 cols) -->
     <aside aria-label="Busca, Alertas e Atividades" class="lg:col-span-4 flex flex-col gap-gutter-lg">
-        <!-- Global Search Trigger -->
-        <button type="button" onclick="abrirBuscaGlobal()" class="relative flex items-center justify-between w-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container shadow-[0_6px_20px_-8px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant px-gutter-md py-3 text-left cursor-pointer hover:border-light-primary dark:hover:border-dark-primary transition-colors">
+        <!-- Global Search Trigger (Desktop >= lg) -->
+        <button type="button" onclick="abrirBuscaGlobal()" class="hidden lg:flex relative items-center justify-between w-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container shadow-[0_6px_20px_-8px_rgba(16,29,40,0.06)] border border-light-outline-variant/40 dark:border-dark-outline-variant px-gutter-md py-3 text-left cursor-pointer hover:border-light-primary dark:hover:border-dark-primary transition-colors">
             <span class="flex items-center gap-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-body-md">
                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
                 <span>Buscar placa, cliente ou #OS...</span>
