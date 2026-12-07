@@ -1,0 +1,206 @@
+<div id="modalBuscaGlobal" role="dialog" aria-modal="true" aria-labelledby="modalBuscaGlobalTitulo" class="modal-overlay fixed inset-0 z-[110] items-start justify-center bg-light-scrim/50 backdrop-blur-sm hidden transition-opacity duration-surface-enter p-4 pt-[10vh]">
+    <div class="w-full max-w-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant shadow-[0_20px_50px_-12px_rgba(16,29,40,0.22)] rounded-xl overflow-hidden flex flex-col max-h-[75vh]">
+        <div class="flex items-center gap-gutter-sm px-gutter-md py-3.5 border-b border-light-outline-variant/50 dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">search</span>
+            <h2 id="modalBuscaGlobalTitulo" class="sr-only">Busca Global</h2>
+            <input id="inputBuscaGlobal"
+                   type="text"
+                   autocomplete="off"
+                   spellcheck="false"
+                   placeholder="Buscar por placa, cliente, telefone ou #OS…"
+                   class="flex-1 bg-transparent border-0 focus:ring-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant p-0" />
+            <span id="buscaGlobalSpinner" class="material-symbols-outlined animate-spin text-[18px] text-light-primary dark:text-dark-primary hidden" aria-hidden="true">progress_activity</span>
+            <button type="button" onclick="fecharBuscaGlobal()" class="px-2.5 py-1 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant font-mono text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer" aria-label="Fechar busca global">
+                ESC
+            </button>
+        </div>
+
+        <div id="buscaGlobalResultados" class="overflow-y-auto p-gutter-sm space-y-gutter-md text-body-md">
+            <div class="py-10 text-center text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Digite um nome, placa ou número de O.S. para buscar.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        let buscaTimeout = null;
+        let buscaController = null;
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text ?? '';
+            return div.innerHTML;
+        }
+
+        window.abrirBuscaGlobal = function () {
+            const modal = document.getElementById('modalBuscaGlobal');
+            const input = document.getElementById('inputBuscaGlobal');
+            if (!modal) return;
+
+            if (typeof abrirModalAcessivel === 'function') {
+                abrirModalAcessivel('modalBuscaGlobal', 'inputBuscaGlobal');
+            } else {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            if (input) {
+                setTimeout(() => {
+                    input.focus();
+                    input.select();
+                }, 20);
+            }
+        };
+
+        window.fecharBuscaGlobal = function () {
+            const modal = document.getElementById('modalBuscaGlobal');
+            if (!modal) return;
+
+            if (typeof fecharModalAcessivel === 'function') {
+                fecharModalAcessivel('modalBuscaGlobal');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        function renderizarResultados(data, termo) {
+            const container = document.getElementById('buscaGlobalResultados');
+            if (!container) return;
+
+            const clientes = data.clientes || [];
+            const veiculos = data.veiculos || [];
+            const servicos = data.servicos || [];
+
+            if (clientes.length === 0 && veiculos.length === 0 && servicos.length === 0) {
+                container.innerHTML = `<div class="py-10 text-center text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Nenhum resultado encontrado para <span class="font-semibold text-light-on-surface dark:text-dark-on-surface">"${escapeHtml(termo)}"</span>.</div>`;
+                return;
+            }
+
+            let html = '';
+
+            if (servicos.length > 0) {
+                html += `
+                    <div>
+                        <div class="px-2 mb-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Ordens de Serviço</div>
+                        <div class="space-y-1">
+                            ${servicos.map(s => `
+                                <a href="${escapeHtml(s.link)}" class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                                            <span class="font-mono text-light-primary dark:text-dark-primary">#${escapeHtml(s.codPedido)}</span> — ${escapeHtml(s.clienteNome)}
+                                        </div>
+                                        <div class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${escapeHtml(s.veiculo)} · ${escapeHtml(s.dtEntrada)}</div>
+                                    </div>
+                                    <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-tint-info dark:bg-dark-surface-container-highest text-label-sm text-light-primary dark:text-dark-primary">${escapeHtml(s.statusNome)}</span>
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            if (veiculos.length > 0) {
+                html += `
+                    <div>
+                        <div class="px-2 mb-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Veículos</div>
+                        <div class="space-y-1">
+                            ${veiculos.map(v => `
+                                <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+                                    <a href="${escapeHtml(v.linkProntuario)}" class="min-w-0 flex-1">
+                                        <div class="font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                                            <span class="font-mono uppercase text-light-primary dark:text-dark-primary">${escapeHtml(v.placa)}</span> — ${escapeHtml(v.marca)} ${escapeHtml(v.modelo)}
+                                        </div>
+                                        <div class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${escapeHtml(v.clienteNome || 'Sem cliente vinculado')}</div>
+                                    </a>
+                                    <a href="${escapeHtml(v.linkNovaOS)}" class="shrink-0 px-3 py-1 rounded-full bg-tint-success dark:bg-dark-secondary-container/25 text-status-success dark:text-dark-secondary text-label-sm hover:opacity-90 transition-opacity">
+                                        + Nova O.S.
+                                    </a>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            if (clientes.length > 0) {
+                html += `
+                    <div>
+                        <div class="px-2 mb-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Clientes</div>
+                        <div class="space-y-1">
+                            ${clientes.map(c => `
+                                <a href="${escapeHtml(c.link)}" class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-light-on-surface dark:text-dark-on-surface truncate">${escapeHtml(c.nome)}</div>
+                                        <div class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${escapeHtml(c.contato || 'Sem contato')}</div>
+                                    </div>
+                                    <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        async function executarBusca(termo) {
+            const container = document.getElementById('buscaGlobalResultados');
+            const spinner = document.getElementById('buscaGlobalSpinner');
+            if (!container) return;
+
+            const q = (termo || '').trim();
+            if (!q) {
+                container.innerHTML = '<div class="py-10 text-center text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Digite um nome, placa ou número de O.S. para buscar.</div>';
+                spinner?.classList.add('hidden');
+                return;
+            }
+
+            if (buscaController) {
+                buscaController.abort();
+            }
+            buscaController = new AbortController();
+            spinner?.classList.remove('hidden');
+
+            try {
+                const resp = await fetch(`/Home/BuscaGlobal?q=${encodeURIComponent(q)}`, { signal: buscaController.signal });
+                if (!resp.ok) throw new Error('Erro na busca');
+                const data = await resp.json();
+                renderizarResultados(data, q);
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    container.innerHTML = '<div class="py-8 text-center text-body-sm text-light-error dark:text-dark-error">Não foi possível realizar a busca agora.</div>';
+                }
+            } finally {
+                spinner?.classList.add('hidden');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const modal = document.getElementById('modalBuscaGlobal');
+            const input = document.getElementById('inputBuscaGlobal');
+
+            modal?.addEventListener('click', function (e) {
+                if (e.target === modal) fecharBuscaGlobal();
+            });
+
+            input?.addEventListener('input', function (e) {
+                clearTimeout(buscaTimeout);
+                const valor = e.target.value;
+                buscaTimeout = setTimeout(() => executarBusca(valor), 220);
+            });
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                abrirBuscaGlobal();
+            } else if (e.key === 'Escape') {
+                const modal = document.getElementById('modalBuscaGlobal');
+                if (modal && !modal.classList.contains('hidden')) {
+                    fecharBuscaGlobal();
+                }
+            }
+        });
+    })();
+</script>
