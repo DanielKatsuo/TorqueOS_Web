@@ -1,3 +1,7 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -175,10 +179,42 @@
             },
         };
     </script>
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <meta name="csrf-token" content="@csrfToken" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" crossorigin="anonymous" />
     <link rel="stylesheet" href="~/css/torqueos.css" asp-append-version="true" />
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js" crossorigin="anonymous"></script>
+    <script>
+        (function () {
+            const getCsrf = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            if (window.jQuery) {
+                $.ajaxSetup({
+                    beforeSend: function (xhr, settings) {
+                        if (!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(settings.type)) {
+                            const token = getCsrf();
+                            if (token) xhr.setRequestHeader('RequestVerificationToken', token);
+                        }
+                    }
+                });
+            }
+            const origFetch = window.fetch;
+            window.fetch = function (input, init) {
+                init = init || {};
+                const method = (init.method || 'GET').toUpperCase();
+                if (!/^(GET|HEAD|OPTIONS|TRACE)$/.test(method)) {
+                    const token = getCsrf();
+                    if (token) {
+                        const headers = new Headers(init.headers || {});
+                        if (!headers.has('RequestVerificationToken')) {
+                            headers.set('RequestVerificationToken', token);
+                        }
+                        init.headers = headers;
+                    }
+                }
+                return origFetch.call(this, input, init);
+            };
+        })();
+    </script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
     <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
@@ -255,13 +291,20 @@
                     <span class="material-symbols-outlined text-[19px]" aria-hidden="true">tune</span>
                 </a>
 
+                <a asp-controller="Home" asp-action="Privacy" aria-label="Política de Privacidade (LGPD)" title="Política de Privacidade (LGPD)" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/85 hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">policy</span>
+                </a>
+
                 <div title="@(User.Identity?.Name ?? "Administrador")" class="flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-primary font-headline text-label-lg shadow-sm select-none">
                     @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "A")
                 </div>
 
-                <a asp-controller="Seguranca" asp-action="Logout" aria-label="Sair do sistema" title="Sair" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/85 hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change">
-                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">logout</span>
-                </a>
+                <form method="post" asp-controller="Seguranca" asp-action="Logout" class="inline-flex">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" aria-label="Sair do sistema" title="Sair" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/85 hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change cursor-pointer">
+                        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">logout</span>
+                    </button>
+                </form>
             </div>
         </aside>
 

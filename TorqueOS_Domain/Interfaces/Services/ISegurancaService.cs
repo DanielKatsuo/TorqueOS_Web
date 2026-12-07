@@ -15,11 +15,13 @@ namespace TorqueOS_Domain.Interfaces.Services
             string? ipAddress, 
             string? userAgent);
 
-        Task<(bool Sucesso, string? Mensagem)> AlterarSenhaAsync(
-            int usuarioId, 
-            AlterarSenhaDTO dto);
+        Task<(bool Sucesso, string? Mensagem, string? NovoSecurityStamp)> AlterarSenhaAsync(
+            int usuarioId,
+            AlterarSenhaDTO dto,
+            string? ipAddress = null,
+            string? userAgent = null);
 
-        Task<(bool Sucesso, string? Mensagem, string? Token)> SolicitarRecuperacaoSenhaAsync(
+        Task<(bool Sucesso, string? Mensagem)> SolicitarRecuperacaoSenhaAsync(
             RecuperarSenhaDTO dto, 
             string? ipAddress, 
             string? userAgent);
@@ -27,6 +29,12 @@ namespace TorqueOS_Domain.Interfaces.Services
         Task<(bool Sucesso, string? Mensagem)> RedefinirSenhaAsync(
             RedefinirSenhaDTO dto, 
             string? ipAddress, 
+            string? userAgent);
+
+        Task RegistrarLogoutAsync(
+            int? usuarioId,
+            string? email,
+            string? ipAddress,
             string? userAgent);
     }
 }

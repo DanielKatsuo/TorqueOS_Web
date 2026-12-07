@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using TorqueOS.Models.Financeiro;
 using TorqueOS_Domain.DTOs.Financeiro;
 using TorqueOS_Domain.Entities;
@@ -14,50 +15,50 @@ using TorqueOS_Infra.Data;
 
 namespace TorqueOS.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [Controller]
     public class FinanceiroController(
         IFinanceiroRepository financeiroRepository,
         IFinanceiroService financeiroService,
-        DataContext context) : Controller
+        DataContext context,
+        ILogger<FinanceiroController> logger) : Controller
     {
         private readonly IFinanceiroRepository _financeiroRepository = financeiroRepository;
         private readonly IFinanceiroService _financeiroService = financeiroService;
         private readonly DataContext _context = context;
+        private readonly ILogger<FinanceiroController> _logger = logger;
 
         public async Task<IActionResult> Index(int? mes, int? ano, string? aba, int? tipo, int? status)
         {
             var hoje = DateTime.Today;
-            int mesSelecionado = mes ?? hoje.Month;
-            int anoSelecionado = ano ?? hoje.Year;
+            int mesSelecionado = (mes.HasValue && mes.Value >= 1 && mes.Value <= 12) ? mes.Value : hoje.Month;
+            int anoSelecionado = (ano.HasValue && ano.Value >= 2000 && ano.Value <= 2100) ? ano.Value : hoje.Year;
             string abaSelecionada = string.IsNullOrEmpty(aba) ? "todos" : aba.ToLower();
 
             var dataInicio = new DateOnly(anoSelecionado, mesSelecionado, 1);
             var dataFim = dataInicio.AddMonths(1).AddDays(-1);
 
-            TipoLancamento? tipoFiltro = tipo.HasValue ? (TipoLancamento)tipo.Value : null;
+            TipoLancamento? tipoFiltro = (tipo.HasValue && Enum.IsDefined(typeof(TipoLancamento), tipo.Value))
+                ? (TipoLancamento)tipo.Value
+                : null;
             if (abaSelecionada == "receber") tipoFiltro = TipoLancamento.Receita;
             else if (abaSelecionada == "pagar") tipoFiltro = TipoLancamento.Despesa;
 
-            StatusLancamento? statusFiltro = status.HasValue ? (StatusLancamento)status.Value : null;
+            StatusLancamento? statusFiltro = (status.HasValue && Enum.IsDefined(typeof(StatusLancamento), status.Value))
+                ? (StatusLancamento)status.Value
+                : null;
 
             // Busca todos os lançamentos do mês para cálculo dos KPIs
             var lancamentosMes = (await _financeiroRepository.ObterLancamentosPorPeriodo(dataInicio, dataFim)).ToList();
 
-            // Atualiza status de atrasados automaticamente
+            // Calcula status de atrasados em memória (sem mutar banco em requisição HTTP GET)
             var hojeDateOnly = DateOnly.FromDateTime(hoje);
-            bool houveAtualizacao = false;
             foreach (var l in lancamentosMes)
             {
                 if (l.Status == StatusLancamento.Pendente && l.DataVencimento < hojeDateOnly)
                 {
                     l.Status = StatusLancamento.Atrasado;
-                    houveAtualizacao = true;
                 }
-            }
-            if (houveAtualizacao)
-            {
-                await _context.SaveChangesAsync();
             }
 
             // KPIs
@@ -158,8 +159,8 @@ namespace TorqueOS.Controllers
                 DRE = dre
             };
 
-            // Carrega Clientes para o modal de cadastro
-            ViewBag.Clientes = await _context.Cliente.OrderBy(c => c.Nome).ToListAsync();
+            // Carrega Clientes (AsNoTracking) para o modal de cadastro
+            ViewBag.Clientes = await _context.Cliente.AsNoTracking().OrderBy(c => c.Nome).Take(500).ToListAsync();
 
             return View(viewModel);
         }
@@ -196,7 +197,8 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = $"Erro ao cadastrar: {ex.Message}" });
+                _logger.LogError(ex, "Erro ao cadastrar lançamento financeiro.");
+                return Json(new { success = false, message = "Não foi possível cadastrar o lançamento no momento." });
             }
         }
 
@@ -227,7 +229,8 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = $"Erro ao dar baixa: {ex.Message}" });
+                _logger.LogError(ex, "Erro ao dar baixa no lançamento {Id}.", model.ID_Lancamento);
+                return Json(new { success = false, message = "Não foi possível realizar a baixa no momento." });
             }
         }
 
@@ -288,7 +291,8 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = $"Erro ao atualizar: {ex.Message}" });
+                _logger.LogError(ex, "Erro ao atualizar lançamento {Id}.", id);
+                return Json(new { success = false, message = "Não foi possível atualizar o lançamento no momento." });
             }
         }
 
@@ -307,7 +311,8 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = $"Erro ao excluir: {ex.Message}" });
+                _logger.LogError(ex, "Erro ao excluir lançamento {Id}.", id);
+                return Json(new { success = false, message = "Não foi possível excluir o lançamento no momento." });
             }
         }
     }

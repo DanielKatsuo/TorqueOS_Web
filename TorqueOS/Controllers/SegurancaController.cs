@@ -56,32 +56,11 @@ namespace TorqueOS.Controllers
 
             if (!sucesso || usuario == null)
             {
-                ModelState.AddModelError(string.Empty, mensagem ?? "E-mail ou senha incorretos.");
+                ModelState.AddModelError(string.Empty, mensagem ?? "E-mail ou senha inválidos.");
                 return View(model);
             }
 
-            // Criar Claims e Autenticar via Cookie
-            var claims = new List<Claim>
-            {
-                new(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
-                new(ClaimTypes.Name, usuario.Nome),
-                new(ClaimTypes.Email, usuario.Email),
-                new(ClaimTypes.Role, usuario.Perfil)
-            };
-
-            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var authProperties = new AuthenticationProperties
-            {
-                IsPersistent = model.LembrarMe,
-                ExpiresUtc = model.LembrarMe 
-                    ? DateTimeOffset.UtcNow.AddDays(14) 
-                    : DateTimeOffset.UtcNow.AddHours(8)
-            };
-
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(claimsIdentity),
-                authProperties);
+            await EmitirCookieAutenticacaoAsync(usuario.IdUsuario, usuario.Nome, usuario.Email, usuario.Perfil, usuario.SecurityStamp, model.LembrarMe);
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
@@ -91,11 +70,18 @@ namespace TorqueOS.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        [HttpGet]
         [HttpPost]
         [Authorize]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
+            var usuarioIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            int? usuarioId = int.TryParse(usuarioIdClaim, out int id) ? id : null;
+            var email = User.FindFirstValue(ClaimTypes.Email);
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+            var userAgent = Request.Headers.UserAgent.ToString();
+
+            await _segurancaService.RegistrarLogoutAsync(usuarioId, email, ipAddress, userAgent);
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Login", "Seguranca");
         }
@@ -135,6 +121,9 @@ namespace TorqueOS.Controllers
                 return RedirectToAction("Login", "Seguranca");
             }
 
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+            var userAgent = Request.Headers.UserAgent.ToString();
+
             var dto = new AlterarSenhaDTO
             {
                 SenhaAtual = model.SenhaAtual,
@@ -142,7 +131,7 @@ namespace TorqueOS.Controllers
                 ConfirmarNovaSenha = model.ConfirmarNovaSenha
             };
 
-            var (sucesso, mensagem) = await _segurancaService.AlterarSenhaAsync(usuarioId, dto);
+            var (sucesso, mensagem, novoSecurityStamp) = await _segurancaService.AlterarSenhaAsync(usuarioId, dto, ipAddress, userAgent);
 
             if (!sucesso)
             {
@@ -150,7 +139,19 @@ namespace TorqueOS.Controllers
                 return View(model);
             }
 
-            ViewBag.MensagemSucesso = "Sua senha foi alterada com sucesso!";
+            // Reemite o cookie atual com o novo SecurityStamp (demais sessões ficam imediatamente revogadas)
+            if (!string.IsNullOrEmpty(novoSecurityStamp))
+            {
+                await EmitirCookieAutenticacaoAsync(
+                    usuarioId,
+                    User.FindFirstValue(ClaimTypes.Name) ?? "Usuário",
+                    User.FindFirstValue(ClaimTypes.Email) ?? string.Empty,
+                    User.FindFirstValue(ClaimTypes.Role) ?? "Operador",
+                    novoSecurityStamp,
+                    lembrarMe: false);
+            }
+
+            ViewBag.MensagemSucesso = "Sua senha foi alterada com sucesso e as demais sessões foram encerradas.";
             return View(new AlterarSenhaViewModel());
         }
 
@@ -175,15 +176,9 @@ namespace TorqueOS.Controllers
             var userAgent = Request.Headers.UserAgent.ToString();
 
             var dto = new RecuperarSenhaDTO { Email = model.Email };
-            var (sucesso, mensagem, token) = await _segurancaService.SolicitarRecuperacaoSenhaAsync(dto, ipAddress, userAgent);
+            var (_, mensagem) = await _segurancaService.SolicitarRecuperacaoSenhaAsync(dto, ipAddress, userAgent);
 
             ViewBag.MensagemInfo = mensagem;
-            if (!string.IsNullOrEmpty(token))
-            {
-                ViewBag.TokenGerado = token;
-                ViewBag.EmailSolicitado = model.Email;
-            }
-
             return View(model);
         }
 
@@ -196,6 +191,7 @@ namespace TorqueOS.Controllers
                 return RedirectToAction("Login", "Seguranca");
             }
 
+            Response.Headers["Referrer-Policy"] = "no-referrer";
             return View(new RedefinirSenhaViewModel { Token = token, Email = email });
         }
 
@@ -238,6 +234,38 @@ namespace TorqueOS.Controllers
         {
             ViewData["Title"] = "Acesso Negado";
             return View();
+        }
+
+        private async Task EmitirCookieAutenticacaoAsync(
+            int usuarioId,
+            string nome,
+            string email,
+            string perfil,
+            string securityStamp,
+            bool lembrarMe)
+        {
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.NameIdentifier, usuarioId.ToString()),
+                new(ClaimTypes.Name, nome),
+                new(ClaimTypes.Email, email),
+                new(ClaimTypes.Role, perfil),
+                new("SecurityStamp", securityStamp)
+            };
+
+            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var authProperties = new AuthenticationProperties
+            {
+                IsPersistent = lembrarMe,
+                ExpiresUtc = lembrarMe
+                    ? DateTimeOffset.UtcNow.AddDays(7)
+                    : DateTimeOffset.UtcNow.AddHours(8)
+            };
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(claimsIdentity),
+                authProperties);
         }
     }
 }

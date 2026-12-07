@@ -73,19 +73,19 @@
                         <td class="p-4 text-center">
                             <div class="flex items-center justify-center gap-1">
                                 <!-- Botão Entrada Rápida -->
-                                <button onclick="abrirModalMovimentacaoRapida(@peca.ID_Peca, '@peca.Nome', '@peca.UnidadeMedida', @peca.PrecoCusto.ToString(System.Globalization.CultureInfo.InvariantCulture))" title="Entrada / Ajuste Rápido" aria-label="Entrada ou ajuste rápido para @peca.Nome" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-500/10 transition-colors">
+                                <button type="button" data-nome="@peca.Nome" data-unidade="@peca.UnidadeMedida" onclick="abrirModalMovimentacaoRapida(@peca.ID_Peca, this.dataset.nome, this.dataset.unidade, @peca.PrecoCusto.ToString(System.Globalization.CultureInfo.InvariantCulture))" title="Entrada / Ajuste Rápido" aria-label="Entrada ou ajuste rápido para @peca.Nome" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-500/10 transition-colors">
                                     <span class="material-symbols-outlined text-lg" aria-hidden="true">add_shopping_cart</span>
                                 </button>
                                 <!-- Botão Histórico -->
-                                <button onclick="abrirModalHistorico(@peca.ID_Peca, '@peca.Nome')" title="Histórico / Extrato" aria-label="Ver extrato de movimentações de @peca.Nome" class="p-1.5 rounded-lg text-sky-500 hover:bg-sky-500/10 transition-colors">
+                                <button type="button" data-nome="@peca.Nome" onclick="abrirModalHistorico(@peca.ID_Peca, this.dataset.nome)" title="Histórico / Extrato" aria-label="Ver extrato de movimentações de @peca.Nome" class="p-1.5 rounded-lg text-sky-500 hover:bg-sky-500/10 transition-colors">
                                     <span class="material-symbols-outlined text-lg" aria-hidden="true">history</span>
                                 </button>
                                 <!-- Botão Editar -->
-                                <button onclick="abrirModalEditar(@peca.ID_Peca)" title="Editar Peça" aria-label="Editar dados da peça @peca.Nome" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                                <button type="button" onclick="abrirModalEditar(@peca.ID_Peca)" title="Editar Peça" aria-label="Editar dados da peça @peca.Nome" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
                                     <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                                 </button>
                                 <!-- Botão Excluir -->
-                                <button onclick="confirmarExclusaoPeca(@peca.ID_Peca, '@peca.Nome')" title="Desativar Peça" aria-label="Desativar peça @peca.Nome" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-colors">
+                                <button type="button" data-nome="@peca.Nome" onclick="confirmarExclusaoPeca(@peca.ID_Peca, this.dataset.nome)" title="Desativar Peça" aria-label="Desativar peça @peca.Nome" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-colors">
                                     <span class="material-symbols-outlined text-lg" aria-hidden="true">delete</span>
                                 </button>
                             </div>

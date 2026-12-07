@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using TorqueOS_Domain.Entities;
 using TorqueOS_Domain.Interfaces.Services;
 
@@ -8,41 +11,40 @@ namespace TorqueOS_Infra.Data
 {
     public static class DbInitializer
     {
-        public static async Task SeedAdminAsync(DataContext context, IPasswordHasherService passwordHasher)
+        public static async Task SeedAdminAsync(
+            DataContext context,
+            IPasswordHasherService passwordHasher,
+            IConfiguration configuration,
+            ILogger? logger = null)
         {
             try
             {
-                await context.Database.EnsureCreatedAsync();
-
-                try
-                {
-                    await context.Database.ExecuteSqlRawAsync(@"
-                        ALTER TABLE ""Servico"" ADD COLUMN IF NOT EXISTS ""Quilometragem"" integer NULL;
-                        ALTER TABLE ""Servico"" ADD COLUMN IF NOT EXISTS ""DefeitoReclamado"" text NULL;
-                        ALTER TABLE ""Servico"" ADD COLUMN IF NOT EXISTS ""Diagnostico"" text NULL;
-                        ALTER TABLE ""Servico"" ADD COLUMN IF NOT EXISTS ""Desconto"" numeric(18,2) DEFAULT 0 NULL;
-                        ALTER TABLE ""Veiculo"" ADD COLUMN IF NOT EXISTS ""Quilometragem"" integer NULL;
-                    ");
-                }
-                catch (Exception sqlEx)
-                {
-                    Console.WriteLine($"Aviso schema migration: {sqlEx.Message}");
-                }
-
                 if (!await context.Usuario.AnyAsync())
                 {
-                    var admin = new Usuarios
-                    {
-                        Nome = "Administrador",
-                        Email = "admin@torqueos.com",
-                        SenhaHash = passwordHasher.HashPassword("Admin@123456"),
-                        Perfil = "Admin",
-                        Ativo = true,
-                        DataCadastro = DateTime.UtcNow
-                    };
+                    var adminEmail = configuration["SeedAdmin:Email"] ?? Environment.GetEnvironmentVariable("SEED_ADMIN_EMAIL");
+                    var adminPassword = configuration["SeedAdmin:Password"] ?? Environment.GetEnvironmentVariable("SEED_ADMIN_PASSWORD");
 
-                    await context.Usuario.AddAsync(admin);
-                    await context.SaveChangesAsync();
+                    if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
+                    {
+                        logger?.LogWarning("Nenhum usuário encontrado e variáveis SeedAdmin:Email / SeedAdmin:Password não configuradas. Seed de administrador ignorado por segurança.");
+                    }
+                    else
+                    {
+                        var admin = new Usuarios
+                        {
+                            Nome = "Administrador",
+                            Email = adminEmail.Trim().ToLower(),
+                            SenhaHash = passwordHasher.HashPassword(adminPassword),
+                            Perfil = "Admin",
+                            Ativo = true,
+                            DataCadastro = DateTime.UtcNow,
+                            SecurityStamp = Guid.NewGuid().ToString("N")
+                        };
+
+                        await context.Usuario.AddAsync(admin);
+                        await context.SaveChangesAsync();
+                        logger?.LogInformation("Usuário administrador inicial provisionado via configuração segura.");
+                    }
                 }
 
                 if (!await context.Peca.AnyAsync())
@@ -122,7 +124,7 @@ namespace TorqueOS_Infra.Data
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Erro ao inicializar banco de dados: {ex.Message}");
+                logger?.LogError(ex, "Erro ao inicializar dados iniciais do banco de dados.");
             }
         }
     }

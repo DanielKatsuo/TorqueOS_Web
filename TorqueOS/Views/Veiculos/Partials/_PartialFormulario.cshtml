@@ -233,7 +233,13 @@
 
             const createLi = document.createElement('li');
             createLi.className = 'px-4 py-2.5 font-label text-label-sm text-light-primary dark:text-dark-primary bg-tint-info/60 dark:bg-dark-surface-container-high hover:bg-tint-info cursor-pointer flex items-center gap-1.5 border-t border-light-outline-variant/40 dark:border-dark-outline-variant transition-colors';
-            createLi.innerHTML = `<span class="material-symbols-outlined text-[16px]">person_add</span><span>+ Cadastrar novo cliente "${term}"</span>`;
+            const iconSpan = document.createElement('span');
+            iconSpan.className = 'material-symbols-outlined text-[16px]';
+            iconSpan.textContent = 'person_add';
+            const textSpan = document.createElement('span');
+            textSpan.textContent = `+ Cadastrar novo cliente "${term}"`;
+            createLi.appendChild(iconSpan);
+            createLi.appendChild(textSpan);
             createLi.addEventListener('click', () => {
                 optionsList.classList.add('hidden');
                 abrirModalNovoClienteVeiculo(term);

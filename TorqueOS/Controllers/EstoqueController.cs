@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using TorqueOS.Models.Estoque;
 using TorqueOS.Models.Utils;
 using TorqueOS_Domain.DTOs.Pecas;
@@ -17,26 +18,30 @@ namespace TorqueOS.Controllers
 {
     [Authorize]
     [Controller]
-    public class EstoqueController(IPecasService pecasService, DataContext context) : Controller
+    public class EstoqueController(
+        IPecasService pecasService,
+        DataContext context,
+        ILogger<EstoqueController> logger) : Controller
     {
         private readonly IPecasService _pecasService = pecasService;
         private readonly DataContext _context = context;
+        private readonly ILogger<EstoqueController> _logger = logger;
 
         public async Task<IActionResult> Index()
         {
-            var todasPecas = (await _pecasService.ObterTodas()).ToList();
+            var ativas = _context.Peca.AsNoTracking().Where(p => p.Ativo);
 
-            var categorias = await _context.Peca
-                .Where(p => p.Ativo && !string.IsNullOrEmpty(p.Categoria))
+            var categorias = await ativas
+                .Where(p => !string.IsNullOrEmpty(p.Categoria))
                 .Select(p => p.Categoria)
                 .Distinct()
                 .OrderBy(c => c)
                 .ToListAsync();
 
-            var totalItens = todasPecas.Count;
-            var totalAlerta = todasPecas.Count(p => p.EstaAbaixoDoMinimo);
-            var valorCustoTotal = todasPecas.Sum(p => p.QuantidadeAtual * p.PrecoCusto);
-            var valorVendaTotal = todasPecas.Sum(p => p.QuantidadeAtual * p.PrecoVenda);
+            var totalItens = await ativas.CountAsync();
+            var totalAlerta = await ativas.CountAsync(p => p.QuantidadeAtual <= p.QuantidadeMinima);
+            var valorCustoTotal = await ativas.SumAsync(p => (decimal?)(p.QuantidadeAtual * p.PrecoCusto)) ?? 0m;
+            var valorVendaTotal = await ativas.SumAsync(p => (decimal?)(p.QuantidadeAtual * p.PrecoVenda)) ?? 0m;
 
             var viewModel = new EstoqueDashboardViewModel
             {
@@ -55,6 +60,7 @@ namespace TorqueOS.Controllers
         {
             try
             {
+                pagina = Math.Max(1, pagina);
                 int tamanhoPagina = 10;
                 var pecas = (await _pecasService.ObterTodas(termoPesquisa, categoria, apenasAbaixoDoMinimo)).ToList();
 
@@ -87,7 +93,8 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, ex.Message);
+                _logger.LogError(ex, "Erro ao obter tabela de estoque.");
+                return StatusCode(500, "Erro ao carregar a tabela de estoque.");
             }
         }
 
@@ -120,9 +127,14 @@ namespace TorqueOS.Controllers
 
                 return Json(new { success = true, message = "Peça cadastrada com sucesso!" });
             }
+            catch (InvalidOperationException ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = $"Erro ao cadastrar peça: {ex.Message}" });
+                _logger.LogError(ex, "Erro ao cadastrar peça.");
+                return Json(new { success = false, message = "Não foi possível cadastrar a peça no momento." });
             }
         }
 
@@ -148,6 +160,7 @@ namespace TorqueOS.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SalvarEdicao(int id, CadastrarPecaViewModel model)
         {
@@ -179,13 +192,19 @@ namespace TorqueOS.Controllers
                 }
                 return Json(new { success = false, message = "Peça não encontrada para atualização." });
             }
+            catch (InvalidOperationException ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = $"Erro ao atualizar: {ex.Message}" });
+                _logger.LogError(ex, "Erro ao atualizar peça {Id}.", id);
+                return Json(new { success = false, message = "Não foi possível atualizar a peça no momento." });
             }
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Excluir(int id)
         {
@@ -200,11 +219,13 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = $"Erro ao excluir: {ex.Message}" });
+                _logger.LogError(ex, "Erro ao excluir peça {Id}.", id);
+                return Json(new { success = false, message = "Não foi possível desativar a peça no momento." });
             }
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Movimentar(MovimentarEstoqueViewModel model)
         {
@@ -233,9 +254,14 @@ namespace TorqueOS.Controllers
                 }
                 return Json(new { success = false, message = "Falha ao registrar movimentação." });
             }
-            catch (Exception ex)
+            catch (InvalidOperationException ex)
             {
                 return Json(new { success = false, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao movimentar estoque da peça {Id}.", model.ID_Peca);
+                return Json(new { success = false, message = "Não foi possível registrar a movimentação no momento." });
             }
         }
 
@@ -260,7 +286,8 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                _logger.LogError(ex, "Erro ao obter histórico da peça {Id}.", id);
+                return BadRequest("Não foi possível carregar o histórico.");
             }
         }
 
@@ -285,7 +312,8 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                _logger.LogError(ex, "Erro no autocomplete de peças.");
+                return BadRequest("Não foi possível buscar peças.");
             }
         }
 

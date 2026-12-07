@@ -93,7 +93,7 @@
                                         }
                                         var waTabelaUrl = !string.IsNullOrEmpty(foneTabelaDigits) ? $"https://wa.me/{foneTabelaDigits}?text={waTabelaMsg}" : $"https://wa.me/?text={waTabelaMsg}";
                                     }
-                                    <a href="@waTabelaUrl" target="_blank" class="p-2 rounded-full text-status-success dark:text-dark-secondary bg-tint-success dark:bg-dark-secondary-container/25 hover:opacity-85 transition-opacity inline-flex items-center justify-center" aria-label="Enviar WhatsApp para @item.ClienteNome" title="Enviar WhatsApp">
+                                    <a href="@waTabelaUrl" target="_blank" rel="noopener noreferrer" class="p-2 rounded-full text-status-success dark:text-dark-secondary bg-tint-success dark:bg-dark-secondary-container/25 hover:opacity-85 transition-opacity inline-flex items-center justify-center" aria-label="Enviar WhatsApp para @item.ClienteNome" title="Enviar WhatsApp">
                                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
                                     </a>
                                     <a href="/Servicos/Visualizar?id=@item.ID_Servico" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest hover:text-light-primary dark:hover:text-dark-primary transition-colors inline-flex items-center justify-center" aria-label="Visualizar ordem de serviço #@item.ID_Servico" title="Visualizar">

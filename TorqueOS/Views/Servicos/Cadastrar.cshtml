@@ -527,6 +527,15 @@
                 fetch(`/Clientes/BuscarClientesParaSelect?q=${encodeURIComponent(term)}`)
                     .then(r => r.json())
                     .then(data => {
+                        function escapeHtmlCad(str) {
+                            return String(str ?? '')
+                                .replace(/&/g, '&amp;')
+                                .replace(/</g, '&lt;')
+                                .replace(/>/g, '&gt;')
+                                .replace(/"/g, '&quot;')
+                                .replace(/'/g, '&#39;');
+                        }
+
                         clienteList.innerHTML = '';
                         if (data && data.length > 0) {
                             data.forEach(item => {
@@ -534,8 +543,8 @@
                                 li.className = 'px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-primary/10 cursor-pointer flex items-center justify-between transition-colors';
                                 const telFormatado = item.telefone ? mascaraTelefone(item.telefone) : '';
                                 li.innerHTML = `
-                                    <span class="font-semibold">${item.nome}</span>
-                                    ${telFormatado ? `<span class="text-xs font-mono text-slate-400">${telFormatado}</span>` : ''}
+                                    <span class="font-semibold">${escapeHtmlCad(item.nome)}</span>
+                                    ${telFormatado ? `<span class="text-xs font-mono text-slate-400">${escapeHtmlCad(telFormatado)}</span>` : ''}
                                 `;
                                 li.onclick = () => definirClienteSelecionado(item.id, item.nome, true);
                                 clienteList.appendChild(li);
@@ -550,7 +559,7 @@
                         // Atalho rápido sempre disponível no rodapé da lista
                         const createLi = document.createElement('li');
                         createLi.className = 'px-4 py-2.5 text-xs font-bold text-primary bg-primary/5 hover:bg-primary/15 cursor-pointer flex items-center gap-1.5 transition-colors';
-                        createLi.innerHTML = `<span class="material-symbols-outlined text-sm">person_add</span><span>+ Cadastrar novo cliente "${term}"</span>`;
+                        createLi.innerHTML = `<span class="material-symbols-outlined text-sm">person_add</span><span>+ Cadastrar novo cliente "${escapeHtmlCad(term)}"</span>`;
                         createLi.onclick = () => {
                             clienteList.classList.add('hidden');
                             abrirModalQuickCliente(term);
@@ -562,6 +571,15 @@
             }, 220);
         });
 
+        function escapeHtmlServico(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function renderizarOpcoesVeiculo(lista, termoDigitado, mostrarProprietario) {
             veiculoList.innerHTML = '';
             if (lista && lista.length > 0) {
@@ -570,10 +588,10 @@
                     li.className = 'px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-primary/10 cursor-pointer flex items-center justify-between gap-2 transition-colors';
                     li.innerHTML = `
                         <div class="min-w-0">
-                            <div class="font-semibold text-slate-800 dark:text-slate-100 truncate">${v.marca || ''} ${v.modelo || ''}</div>
-                            ${mostrarProprietario && v.clienteNome ? `<div class="text-[11px] text-slate-400 truncate">Proprietário: <strong class="text-slate-600 dark:text-slate-300">${v.clienteNome}</strong></div>` : ''}
+                            <div class="font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtmlServico(v.marca || '')} ${escapeHtmlServico(v.modelo || '')}</div>
+                            ${mostrarProprietario && v.clienteNome ? `<div class="text-[11px] text-slate-400 truncate">Proprietário: <strong class="text-slate-600 dark:text-slate-300">${escapeHtmlServico(v.clienteNome)}</strong></div>` : ''}
                         </div>
-                        ${v.placa ? `<span class="placa-badge text-xs shrink-0">${v.placa}</span>` : ''}
+                        ${v.placa ? `<span class="placa-badge text-xs shrink-0">${escapeHtmlServico(v.placa)}</span>` : ''}
                     `;
                     li.onclick = () => definirVeiculoSelecionado(v);
                     veiculoList.appendChild(li);
@@ -589,7 +607,7 @@
 
             const createLi = document.createElement('li');
             createLi.className = 'px-4 py-2.5 text-xs font-bold text-primary bg-primary/5 hover:bg-primary/15 cursor-pointer flex items-center gap-1.5 transition-colors';
-            createLi.innerHTML = `<span class="material-symbols-outlined text-sm">add_circle_outline</span><span>+ Cadastrar novo veículo ${termoDigitado ? `"${termoDigitado.toUpperCase()}"` : ''}</span>`;
+            createLi.innerHTML = `<span class="material-symbols-outlined text-sm">add_circle_outline</span><span>+ Cadastrar novo veículo ${termoDigitado ? `"${escapeHtmlServico(termoDigitado.toUpperCase())}"` : ''}</span>`;
             createLi.onclick = () => {
                 veiculoList.classList.add('hidden');
                 abrirModalQuickVeiculo(termoDigitado);
@@ -826,12 +844,12 @@
 
                             li.innerHTML = `
                                 <div>
-                                    <div class="font-bold text-slate-800 dark:text-slate-100">${p.nome}</div>
-                                    <div class="text-[10px] text-slate-400">SKU: ${p.sku} | ${p.categoria}</div>
+                                    <div class="font-bold text-slate-800 dark:text-slate-100">${escapeHtmlServico(p.nome)}</div>
+                                    <div class="text-[10px] text-slate-400">SKU: ${escapeHtmlServico(p.sku)} | ${escapeHtmlServico(p.categoria)}</div>
                                 </div>
                                 <div class="text-right">
-                                    <div class="font-bold text-slate-900 dark:text-white">R$ ${p.precoVenda.toFixed(2).replace('.', ',')}</div>
-                                    <div class="text-[10px] ${corEstoque}">Estoque: ${p.quantidadeAtual} ${p.unidade}</div>
+                                    <div class="font-bold text-slate-900 dark:text-white">R$ ${Number(p.precoVenda || 0).toFixed(2).replace('.', ',')}</div>
+                                    <div class="text-[10px] ${corEstoque}">Estoque: ${Number(p.quantidadeAtual || 0)} ${escapeHtmlServico(p.unidade)}</div>
                                 </div>
                             `;
 
@@ -981,13 +999,13 @@
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors';
                 tr.innerHTML = `
-                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300">${tipo}</td>
-                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300 font-medium">${descricao}</td>
+                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300">${escapeHtmlServico(tipo)}</td>
+                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300 font-medium">${escapeHtmlServico(descricao)}</td>
                     <td class="p-4 text-sm text-slate-700 dark:text-slate-300 tabular-nums">${quantidade}</td>
                     <td class="p-4 text-sm text-slate-700 dark:text-slate-300 tabular-nums">${valorUnitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                     <td class="p-4 text-sm font-semibold text-slate-900 dark:text-white tabular-nums">${itemTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                     <td class="p-4 text-center">
-                        <button type="button" onclick="removeItem(${index})" aria-label="Remover item ${descricao.replace(/"/g, '&quot;')}" class="p-1 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/30 rounded transition-colors inline-flex items-center justify-center">
+                        <button type="button" onclick="removeItem(${index})" aria-label="Remover item ${escapeHtmlServico(descricao)}" class="p-1 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/30 rounded transition-colors inline-flex items-center justify-center">
                             <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
                         </button>
                     </td>

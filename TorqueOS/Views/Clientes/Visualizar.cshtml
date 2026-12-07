@@ -27,6 +27,17 @@
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
                 <span>Editar</span>
             </a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a href="@Url.Action("ExportarDadosCliente", "Clientes", new { id = Model.IdCliente })" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors" title="Exportar dados pessoais em JSON (LGPD Art. 18, V)">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                    <span>Exportar LGPD</span>
+                </a>
+                <button type="button" onclick="anonimizarClienteLgpd(@Model.IdCliente)" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-error/40 text-light-error dark:text-dark-error bg-light-error-container/30 hover:bg-light-error-container/60 px-gutter-md py-2 font-label text-label-lg transition-colors cursor-pointer" title="Anonimizar dados pessoais preservando histórico fiscal (LGPD Art. 18, IV)">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_off</span>
+                    <span>Anonimizar</span>
+                </button>
+            }
             <a href="/Servicos/Cadastrar?clienteId=@Model.IdCliente" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-lg py-2.5 font-label text-label-lg transition-colors shadow-sm">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
                 <span>Nova O.S.</span>
@@ -166,3 +177,21 @@
         }
     </section>
 </div>
+
+@if (User.IsInRole("Admin"))
+{
+    <script>
+        function anonimizarClienteLgpd(id) {
+            if (!confirm('Confirma a anonimização irreversível dos dados pessoais deste cliente (LGPD Art. 18)? O histórico fiscal/O.S. será mantido sem identificação pessoal.')) return;
+            fetch(`/Clientes/AnonimizarCliente?id=${id}`, { method: 'POST' })
+                .then(async res => {
+                    if (res.ok) {
+                        window.location.reload();
+                    } else {
+                        alert(await res.text() || 'Não foi possível anonimizar o cliente.');
+                    }
+                })
+                .catch(() => alert('Erro de comunicação ao anonimizar o cliente.'));
+        }
+    </script>
+}

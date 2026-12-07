@@ -55,7 +55,7 @@
                                     <a href="/Veiculos/EditarVeiculo?id=@item.ID_Veiculo" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest hover:text-light-primary dark:hover:text-dark-primary transition-colors inline-flex items-center" aria-label="Editar veículo @item.Modelo (@item.Placa)" title="Editar">
                                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
                                     </a>
-                                    <button type="button" onclick="ExcluirVeiculoId(@item.ID_Veiculo, '@item.Placa')" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-error-container dark:hover:bg-dark-error-container/40 hover:text-light-error dark:hover:text-dark-error transition-colors inline-flex items-center cursor-pointer" aria-label="Excluir veículo @item.Modelo (@item.Placa)" title="Excluir">
+                                    <button type="button" data-placa="@item.Placa" onclick="ExcluirVeiculoId(@item.ID_Veiculo, this.dataset.placa)" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-error-container dark:hover:bg-dark-error-container/40 hover:text-light-error dark:hover:text-dark-error transition-colors inline-flex items-center cursor-pointer" aria-label="Excluir veículo @item.Modelo (@item.Placa)" title="Excluir">
                                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
                                     </button>
                                 </div>

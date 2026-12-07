@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -13,9 +14,10 @@ namespace TorqueOS.Controllers
 {
     [Authorize]
     [Controller]
-    public class VeiculosController(DataContext context) : Controller
+    public class VeiculosController(DataContext context, ILogger<VeiculosController> logger) : Controller
     {
         private readonly DataContext _context = context;
+        private readonly ILogger<VeiculosController> _logger = logger;
 
         public IActionResult Index()
         {
@@ -26,6 +28,7 @@ namespace TorqueOS.Controllers
         {
             try
             {
+                pagina = Math.Max(1, pagina);
                 int tamanhoPagina = 10;
                 var query = _context.Veiculo.Include(v => v.ID_Cliente).AsNoTracking();
 
@@ -55,7 +58,8 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, ex.Message);
+                _logger.LogError(ex, "Erro ao carregar tabela de veículos.");
+                return StatusCode(500, "Não foi possível carregar os veículos no momento.");
             }
         }
 
@@ -246,6 +250,7 @@ namespace TorqueOS.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ExcluirVeiculo(int id)
         {
             try
@@ -256,13 +261,21 @@ namespace TorqueOS.Controllers
                     return NotFound();
                 }
 
+                var possuiServicos = await _context.Servico
+                    .AnyAsync(s => s.ID_Veiculo != null && s.ID_Veiculo.ID_Veiculo == id);
+                if (possuiServicos)
+                {
+                    return BadRequest("Não é possível excluir o veículo pois existem ordens de serviço vinculadas.");
+                }
+
                 _context.Veiculo.Remove(veiculo);
                 await _context.SaveChangesAsync();
                 return Ok();
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                _logger.LogError(ex, "Erro ao excluir veículo {Id}.", id);
+                return BadRequest("Não foi possível excluir o veículo no momento.");
             }
         }
 

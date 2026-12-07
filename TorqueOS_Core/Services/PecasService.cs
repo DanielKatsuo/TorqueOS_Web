@@ -162,6 +162,9 @@ namespace TorqueOS_Services.Services
                 case TipoMovimentacao.Ajuste:
                     saldoPosterior = dto.Quantidade; // No ajuste, a quantidade informada é o novo saldo real
                     break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(dto.Tipo), "Tipo de movimentação de estoque inválido.");
             }
 
             peca.QuantidadeAtual = saldoPosterior;
@@ -219,7 +222,8 @@ namespace TorqueOS_Services.Services
 
         public async Task<bool> DebitarPecaPorServico(int idPeca, decimal quantidade, int idServico, int? idUsuario = null)
         {
-            if (quantidade <= 0) return true;
+            if (quantidade <= 0)
+                throw new ArgumentOutOfRangeException(nameof(quantidade), "A quantidade para débito de peça deve ser maior que zero.");
 
             var dto = new MovimentarEstoqueDTO
             {
@@ -236,7 +240,8 @@ namespace TorqueOS_Services.Services
 
         public async Task<bool> EstornarPecaPorServico(int idPeca, decimal quantidade, int idServico, int? idUsuario = null)
         {
-            if (quantidade <= 0) return true;
+            if (quantidade <= 0)
+                throw new ArgumentOutOfRangeException(nameof(quantidade), "A quantidade para estorno de peça deve ser maior que zero.");
 
             var dto = new MovimentarEstoqueDTO
             {

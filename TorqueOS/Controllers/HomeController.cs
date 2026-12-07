@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -15,9 +16,10 @@ namespace TorqueOS.Controllers
 {
     [Authorize]
     [Controller]
-    public class HomeController(DataContext context) : Controller
+    public class HomeController(DataContext context, ILogger<HomeController> logger) : Controller
     {
         private readonly DataContext _context = context;
+        private readonly ILogger<HomeController> _logger = logger;
 
         public async Task<IActionResult> Index()
         {
@@ -94,17 +96,14 @@ namespace TorqueOS.Controllers
 
             ViewBag.ServicosAtivos = servicosAtivos;
 
-            // 5. Receita por Categoria (Mão de Obra vs Peças) e Alertas de Estoque
-            var todosItens = await _context.ItemServico
-                .Select(i => new { i.Tipo, i.ID_Peca, Total = (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0) })
-                .ToListAsync();
+            // 5. Receita por Categoria (Mão de Obra vs Peças) agregada no SQL
+            var receitaPecas = await _context.ItemServico.AsNoTracking()
+                .Where(i => i.ID_Peca.HasValue || (i.Tipo != null && i.Tipo.ToLower().Contains("peça")))
+                .SumAsync(i => (decimal?)((i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0))) ?? 0m;
 
-            var receitaPecas = todosItens
-                .Where(i => i.ID_Peca.HasValue || (i.Tipo != null && i.Tipo.Contains("Peça", StringComparison.OrdinalIgnoreCase)))
-                .Sum(i => i.Total);
-            var receitaServicos = todosItens
-                .Where(i => !i.ID_Peca.HasValue && (i.Tipo == null || !i.Tipo.Contains("Peça", StringComparison.OrdinalIgnoreCase)))
-                .Sum(i => i.Total);
+            var receitaServicos = await _context.ItemServico.AsNoTracking()
+                .Where(i => !i.ID_Peca.HasValue && (i.Tipo == null || !i.Tipo.ToLower().Contains("peça")))
+                .SumAsync(i => (decimal?)((i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0))) ?? 0m;
 
             ViewBag.ReceitaServicos = receitaServicos;
             ViewBag.ReceitaPecas = receitaPecas;
@@ -253,21 +252,25 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, ex.Message);
+                _logger.LogError(ex, "Erro na busca global.");
+                return StatusCode(500, "Não foi possível realizar a busca no momento.");
             }
         }
 
+        [AllowAnonymous]
         public IActionResult Privacy()
         {
             return View();
         }
 
+        [AllowAnonymous]
         [Route("Home/Error404")]
         public IActionResult Error404()
         {
             return View("Error404");
         }
 
+        [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

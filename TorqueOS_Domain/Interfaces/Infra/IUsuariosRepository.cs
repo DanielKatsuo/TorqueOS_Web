@@ -15,6 +15,9 @@ namespace TorqueOS_Domain.Interfaces.Infra
         Task AtualizarSenhaAsync(int usuarioId, string novaSenhaHash);
         Task SalvarTokenRecuperacaoAsync(int usuarioId, string token, DateTime expiracao);
         Task LimparTokenRecuperacaoAsync(int usuarioId);
+        Task<string> RotacionarSecurityStampAsync(int usuarioId);
+        Task<int> ExpurgarLogsAcessoAntigosAsync(int diasRetencao = 14);
+        Task AnonimizarUsuarioAsync(int usuarioId);
         Task RegistrarLogAcessoAsync(int? usuarioId, string emailTentativa, bool sucesso, string? motivoFalha, string? ipAddress, string? userAgent);
     }
 }

@@ -333,9 +333,18 @@
             .catch(err => notificacaoErro('Erro de comunicação: ' + err.message));
         }
 
+        function escapeHtmlEstoque(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         // --- Funções do Modal de Histórico / Extrato ---
         function abrirModalHistorico(idPeca, nomePeca) {
-            document.getElementById('modalHistPecaNome').innerText = nomePeca;
+            document.getElementById('modalHistPecaNome').textContent = nomePeca;
             const corpo = document.getElementById('tabelaHistoricoCorpo');
             corpo.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400 italic">Carregando histórico…</td></tr>';
             abrirModalAcessivel('modalHistorico');
@@ -358,23 +367,24 @@
                             badgeTipo = '<span class="px-2 py-0.5 rounded font-bold bg-amber-500/10 text-amber-500">🔄 Ajuste</span>';
                         }
 
-                        let vinculoOs = m.id_Servico ? `<span class="font-semibold text-primary">OS #${m.id_Servico}</span> - ` : '';
+                        const osId = Number.isInteger(Number(m.id_Servico)) && Number(m.id_Servico) > 0 ? Number(m.id_Servico) : null;
+                        const vinculoOs = osId ? `<span class="font-semibold text-primary">OS #${osId}</span> - ` : '';
 
                         return `
                             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                <td class="p-3 whitespace-nowrap text-slate-500 tabular-nums">${m.dataMovimentacao}</td>
+                                <td class="p-3 whitespace-nowrap text-slate-500 tabular-nums">${escapeHtmlEstoque(m.dataMovimentacao)}</td>
                                 <td class="p-3">${badgeTipo}</td>
-                                <td class="p-3 text-right font-bold tabular-nums">${m.quantidade.toFixed(2)}</td>
-                                <td class="p-3 text-right text-slate-500 tabular-nums">${m.saldoAnterior.toFixed(2)}</td>
-                                <td class="p-3 text-right font-bold text-slate-900 dark:text-white tabular-nums">${m.saldoPosterior.toFixed(2)}</td>
-                                <td class="p-3">${vinculoOs}${m.observacao}</td>
-                                <td class="p-3 text-slate-500">${m.usuarioNome}</td>
+                                <td class="p-3 text-right font-bold tabular-nums">${Number(m.quantidade || 0).toFixed(2)}</td>
+                                <td class="p-3 text-right text-slate-500 tabular-nums">${Number(m.saldoAnterior || 0).toFixed(2)}</td>
+                                <td class="p-3 text-right font-bold text-slate-900 dark:text-white tabular-nums">${Number(m.saldoPosterior || 0).toFixed(2)}</td>
+                                <td class="p-3">${vinculoOs}${escapeHtmlEstoque(m.observacao)}</td>
+                                <td class="p-3 text-slate-500">${escapeHtmlEstoque(m.usuarioNome)}</td>
                             </tr>
                         `;
                     }).join('');
                 })
                 .catch(err => {
-                    corpo.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-rose-500">Erro: ${err.message}</td></tr>`;
+                    corpo.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-rose-500">Erro: ${escapeHtmlEstoque(err.message)}</td></tr>`;
                 });
         }
 

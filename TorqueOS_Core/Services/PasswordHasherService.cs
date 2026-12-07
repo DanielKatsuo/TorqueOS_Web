@@ -8,7 +8,7 @@ namespace TorqueOS_Services.Services
     {
         private const int SaltSize = 16; // 128 bits
         private const int KeySize = 32;  // 256 bits
-        private const int Iterations = 100000;
+        private const int Iterations = 600000; // OWASP 2023+ PBKDF2-HMAC-SHA256
         private static readonly HashAlgorithmName Algorithm = HashAlgorithmName.SHA256;
 
         public string HashPassword(string password)

@@ -1,9 +1,14 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+using TorqueOS.Models.Utils;
+using TorqueOS_Domain.Interfaces.Services;
+using TorqueOS_Infra.Data;
 using TorqueOS_Infra.Extensions;
 using TorqueOS_Services.Extensions;
-using TorqueOS_Domain.Interfaces;
-using TorqueOS_Domain.Interfaces.Services;
-using TorqueOS.Models.Utils;
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
@@ -13,40 +18,113 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews(options =>
 {
     options.ModelBinderProviders.Insert(0, new DecimalModelBinderProvider());
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 });
 builder.Services.AddAutoMapper(cfg => { }, typeof(Program));
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddServices(builder.Configuration);
 
-// Configuração de Autenticação via Cookie
+var cookieSecurePolicy = builder.Environment.IsDevelopment()
+    ? CookieSecurePolicy.SameAsRequest
+    : CookieSecurePolicy.Always;
+
+// Configuração de Autenticação via Cookie com revogação de sessão via SecurityStamp
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.Cookie.Name = "TorqueOS.Auth";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        options.Cookie.SecurePolicy = cookieSecurePolicy;
         options.LoginPath = "/Seguranca/Login";
         options.LogoutPath = "/Seguranca/Logout";
         options.AccessDeniedPath = "/Seguranca/AcessoNegado";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+        options.Events = new CookieAuthenticationEvents
+        {
+            OnValidatePrincipal = async context =>
+            {
+                var userIdStr = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                var stampClaim = context.Principal?.FindFirstValue("SecurityStamp");
+                var roleClaim = context.Principal?.FindFirstValue(ClaimTypes.Role);
+
+                if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId) || string.IsNullOrEmpty(stampClaim))
+                {
+                    context.RejectPrincipal();
+                    await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<DataContext>();
+                var usuario = await db.Usuario.AsNoTracking()
+                    .Where(u => u.ID_Usuario == userId)
+                    .Select(u => new { u.Ativo, u.SecurityStamp, u.Perfil })
+                    .FirstOrDefaultAsync();
+
+                if (usuario == null || !usuario.Ativo ||
+                    !string.Equals(usuario.SecurityStamp, stampClaim, StringComparison.Ordinal) ||
+                    !string.Equals(usuario.Perfil ?? "Operador", roleClaim ?? "Operador", StringComparison.Ordinal))
+                {
+                    context.RejectPrincipal();
+                    await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                }
+            }
+        };
     });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+});
 
 builder.Services.AddAntiforgery(options =>
 {
     options.Cookie.Name = "TorqueOS.Antiforgery";
     options.Cookie.HttpOnly = true;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = cookieSecurePolicy;
+    options.HeaderName = "RequestVerificationToken";
+});
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
 });
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
+
+// Cabeçalhos de segurança HTTP (anti-clickjacking, nosniff, referrer-policy, CSP base)
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        var headers = context.Response.Headers;
+        headers.TryAdd("X-Frame-Options", "DENY");
+        headers.TryAdd("X-Content-Type-Options", "nosniff");
+        headers.TryAdd("Referrer-Policy", "strict-origin-when-cross-origin");
+        headers.TryAdd("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+        headers.TryAdd("Content-Security-Policy",
+            "default-src 'self'; " +
+            "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; " +
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; " +
+            "font-src 'self' https://fonts.gstatic.com data:; " +
+            "img-src 'self' data:; " +
+            "connect-src 'self'; " +
+            "frame-ancestors 'none'; " +
+            "base-uri 'self'; " +
+            "form-action 'self';");
+        return Task.CompletedTask;
+    });
+    await next();
+});
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    //app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
@@ -63,12 +141,13 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-// Inicialização do Administrador Padrão
+// Inicialização segura (somente se credenciais forem fornecidas via configuração/ambiente)
 using (var scope = app.Services.CreateScope())
 {
-    var context = scope.ServiceProvider.GetRequiredService<TorqueOS_Infra.Data.DataContext>();
+    var context = scope.ServiceProvider.GetRequiredService<DataContext>();
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasherService>();
-    await TorqueOS_Infra.Data.DbInitializer.SeedAdminAsync(context, hasher);
+    var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbInitializer");
+    await DbInitializer.SeedAdminAsync(context, hasher, builder.Configuration, logger);
 }
 
 app.Run();

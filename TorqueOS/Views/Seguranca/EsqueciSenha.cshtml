@@ -33,15 +33,6 @@
                                 <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">info</span>
                                 <span>@ViewBag.MensagemInfo</span>
                             </div>
-                            @if (ViewBag.TokenGerado != null)
-                            {
-                                <div class="mt-1 p-3 bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-sm border border-light-outline-variant/60 dark:border-dark-outline-variant">
-                                    <p class="text-[11px] text-status-warning dark:text-dark-tertiary font-semibold mb-1">Ambiente de Desenvolvimento / Link Direto:</p>
-                                    <a href="/Seguranca/RedefinirSenha?token=@ViewBag.TokenGerado&email=@ViewBag.EmailSolicitado" class="text-body-sm text-light-primary dark:text-dark-primary underline break-all font-mono">
-                                        Clique aqui para redefinir a senha agora
-                                    </a>
-                                </div>
-                            }
                         </div>
                     }
 

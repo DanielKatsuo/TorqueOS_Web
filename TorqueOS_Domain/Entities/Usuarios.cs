@@ -19,6 +19,7 @@ namespace TorqueOS_Domain.Entities
         public string? TokenRecuperacao { get; set; }
         public DateTime? TokenRecuperacaoExpiracao { get; set; }
         public string Perfil { get; set; } = "Operador";
+        public string? SecurityStamp { get; set; } = Guid.NewGuid().ToString("N");
     }
 }
 

@@ -77,7 +77,7 @@
 
                         <label class="inline-flex items-center gap-gutter-sm cursor-pointer select-none">
                             <input asp-for="LembrarMe" type="checkbox" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary bg-light-surface dark:bg-dark-surface-container-low" />
-                            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Lembrar meu acesso por 14 dias</span>
+                            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Lembrar meu acesso por 7 dias</span>
                         </label>
 
                         <button type="submit" class="mt-gutter-xs w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-3 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container cursor-pointer">
@@ -86,10 +86,15 @@
                     </form>
                 </article>
 
-                <p class="inline-flex items-center gap-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    <span class="material-symbols-outlined text-[16px] text-status-success dark:text-dark-secondary" aria-hidden="true">verified_user</span>
-                    <span>Autenticação com proteção criptográfica ponta a ponta.</span>
-                </p>
+                <div class="flex flex-col items-center gap-1.5">
+                    <p class="inline-flex items-center gap-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        <span class="material-symbols-outlined text-[16px] text-status-success dark:text-dark-secondary" aria-hidden="true">verified_user</span>
+                        <span>Autenticação com proteção criptográfica ponta a ponta.</span>
+                    </p>
+                    <a asp-controller="Home" asp-action="Privacy" class="font-body text-body-sm text-light-primary dark:text-dark-primary hover:underline">
+                        Política de Privacidade e Proteção de Dados (LGPD)
+                    </a>
+                </div>
             </div>
         </main>
     </div>

@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Security.Claims;
 using System.Text.Json;
 using System.Threading.Tasks;
 using TorqueOS.Models.Utils;
@@ -15,11 +18,16 @@ namespace TorqueOS.Controllers
 {
     [Authorize]
     [Controller]
-    public class ServicosController(DataContext context, IFinanceiroService financeiroService, IPecasService pecasService) : Controller
+    public class ServicosController(
+        DataContext context,
+        IFinanceiroService financeiroService,
+        IPecasService pecasService,
+        ILogger<ServicosController> logger) : Controller
     {
         private readonly DataContext _context = context;
         private readonly IFinanceiroService _financeiroService = financeiroService;
         private readonly IPecasService _pecasService = pecasService;
+        private readonly ILogger<ServicosController> _logger = logger;
 
         public IActionResult Index()
         {
@@ -30,6 +38,7 @@ namespace TorqueOS.Controllers
         {
             try
             {
+                pagina = Math.Max(1, pagina);
                 int tamanhoPagina = 10;
                 var query = _context.Servico.Include(s => s.ID_Cliente).Include(s => s.ID_Veiculo).AsNoTracking();
 
@@ -47,17 +56,18 @@ namespace TorqueOS.Controllers
                                       .Take(tamanhoPagina)
                                       .ToListAsync();
 
-                var servicosViewModels = new List<ServicoTabelaViewModel>();
-                foreach (var s in itens)
+                var servicoIds = itens.Select(s => s.ID_Servico).ToList();
+                var totaisPorServico = await _context.ItemServico.AsNoTracking()
+                    .Where(i => i.ID_Servico != null && servicoIds.Contains(i.ID_Servico.ID_Servico))
+                    .GroupBy(i => i.ID_Servico!.ID_Servico)
+                    .Select(g => new { ServicoId = g.Key, Total = g.Sum(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0)) })
+                    .ToDictionaryAsync(x => x.ServicoId, x => x.Total);
+
+                var servicosViewModels = itens.Select(s =>
                 {
-                    var valorItens = await _context.ItemServico
-                        .Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == s.ID_Servico)
-                        .SumAsync(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
-
+                    var valorItens = totaisPorServico.TryGetValue(s.ID_Servico, out var sub) ? sub : 0m;
                     var desconto = s.Desconto ?? 0m;
-                    var valorTotalLiquido = Math.Max(0, valorItens - desconto);
-
-                    servicosViewModels.Add(new ServicoTabelaViewModel
+                    return new ServicoTabelaViewModel
                     {
                         ID_Servico = s.ID_Servico,
                         ClienteNome = s.ID_Cliente?.Nome ?? "N/A",
@@ -67,11 +77,11 @@ namespace TorqueOS.Controllers
                         Status = s.Status,
                         Dt_Entrada = s.Dt_Entrada,
                         Dt_Saida = s.Dt_Saida,
-                        ValorTotal = valorTotalLiquido,
+                        ValorTotal = Math.Max(0, valorItens - desconto),
                         Desconto = desconto,
                         Quilometragem = s.Quilometragem
-                    });
-                }
+                    };
+                }).ToList();
 
                 var viewModel = new PaginacaoTabela<ServicoTabelaViewModel>
                 {
@@ -84,7 +94,8 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, ex.Message);
+                _logger.LogError(ex, "Erro ao carregar tabela de serviços.");
+                return StatusCode(500, "Não foi possível carregar os serviços no momento.");
             }
         }
 
@@ -150,16 +161,53 @@ namespace TorqueOS.Controllers
             {
                 if (!ModelState.IsValid)
                 {
-                    return BadRequest(ModelState);
+                    return BadRequest("Dados da ordem de serviço inválidos.");
+                }
+
+                if (!Enum.IsDefined(typeof(StatusServico), model.Status))
+                {
+                    return BadRequest("Status de serviço inválido.");
+                }
+
+                var desconto = model.Desconto ?? 0m;
+                if (desconto < 0)
+                {
+                    return BadRequest("O desconto não pode ser negativo.");
+                }
+
+                if (model.Quilometragem.HasValue && model.Quilometragem.Value < 0)
+                {
+                    return BadRequest("A quilometragem não pode ser negativa.");
+                }
+
+                var (itensValidos, erroItens, itensDesserializados) = ValidarEDesserializarItens(model.ItensJson);
+                if (!itensValidos)
+                {
+                    return BadRequest(erroItens);
                 }
 
                 var cliente = await _context.Cliente.FirstOrDefaultAsync(c => c.ID_Cliente == model.ID_Cliente);
-                var veiculo = await _context.Veiculo.FirstOrDefaultAsync(v => v.ID_Veiculo == model.ID_Veiculo);
+                var veiculo = await _context.Veiculo.Include(v => v.ID_Cliente).FirstOrDefaultAsync(v => v.ID_Veiculo == model.ID_Veiculo);
 
                 if (cliente == null || veiculo == null)
                 {
                     return BadRequest("Cliente ou Veículo inválido.");
                 }
+
+                if (veiculo.ID_Cliente != null && veiculo.ID_Cliente.ID_Cliente != cliente.ID_Cliente)
+                {
+                    return BadRequest("O veículo selecionado não pertence ao cliente informado.");
+                }
+
+                var valorTotalItens = itensDesserializados.Sum(i => i.Quantidade * i.ValorUnitario);
+                if (desconto > valorTotalItens && valorTotalItens > 0)
+                {
+                    return BadRequest("O desconto não pode ser maior que o valor total dos itens.");
+                }
+
+                var usuarioId = ObterUsuarioIdLogado();
+
+                await using var tx = await _context.Database.BeginTransactionAsync();
 
                 var servico = new Servicos
                 {
@@ -168,14 +216,13 @@ namespace TorqueOS.Controllers
                     Status = (StatusServico)model.Status,
                     Dt_Entrada = DateOnly.FromDateTime(model.Dt_Entrada),
                     Dt_Saida = model.Dt_Saida.HasValue ? DateOnly.FromDateTime(model.Dt_Saida.Value) : null,
-                    Cod_Pedido = new Random().Next(1000, 9999),
+                    Cod_Pedido = System.Security.Cryptography.RandomNumberGenerator.GetInt32(1000, 10000),
                     Quilometragem = model.Quilometragem,
                     DefeitoReclamado = model.DefeitoReclamado?.Trim(),
                     Diagnostico = model.Diagnostico?.Trim(),
-                    Desconto = model.Desconto ?? 0m
+                    Desconto = desconto
                 };
 
-                // Atualiza KM no veículo se informado
                 if (model.Quilometragem.HasValue && model.Quilometragem.Value > 0)
                 {
                     veiculo.Quilometragem = model.Quilometragem.Value;
@@ -185,45 +232,31 @@ namespace TorqueOS.Controllers
                 _context.Servico.Add(servico);
                 await _context.SaveChangesAsync();
 
-                decimal valorTotalItens = 0;
-                // Salvar Itens se houver
-                if (!string.IsNullOrEmpty(model.ItensJson))
+                foreach (var item in itensDesserializados)
                 {
-                    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                    var itens = JsonSerializer.Deserialize<List<ServicoItemCadastroModel>>(model.ItensJson, options);
-                    
-                    if (itens != null)
+                    var totalItem = item.Quantidade * item.ValorUnitario;
+                    var itemEntity = new ItensServico
                     {
-                        foreach (var item in itens)
-                        {
-                            var totalItem = item.Quantidade * item.ValorUnitario;
-                            valorTotalItens += totalItem;
+                        ID_Servico = servico,
+                        Tipo = item.Tipo?.Trim(),
+                        Descricao = item.Descricao?.Trim(),
+                        Quantidade = item.Quantidade,
+                        Valor_Unitario = item.ValorUnitario,
+                        Valor_Total = totalItem,
+                        DT_Item = servico.Dt_Entrada,
+                        ID_Peca = item.ID_Peca
+                    };
+                    _context.ItemServico.Add(itemEntity);
 
-                            var itemEntity = new ItensServico
-                            {
-                                ID_Servico = servico,
-                                Tipo = item.Tipo?.Trim(),
-                                Descricao = item.Descricao?.Trim(),
-                                Quantidade = item.Quantidade,
-                                Valor_Unitario = item.ValorUnitario,
-                                Valor_Total = totalItem,
-                                DT_Item = servico.Dt_Entrada,
-                                ID_Peca = item.ID_Peca
-                            };
-                            _context.ItemServico.Add(itemEntity);
-
-                            if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0)
-                            {
-                                await _pecasService.DebitarPecaPorServico(item.ID_Peca.Value, item.Quantidade, servico.ID_Servico);
-                            }
-                        }
-                        await _context.SaveChangesAsync();
+                    if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0)
+                    {
+                        await _pecasService.DebitarPecaPorServico(item.ID_Peca.Value, item.Quantidade, servico.ID_Servico, usuarioId);
                     }
                 }
+                await _context.SaveChangesAsync();
 
-                var valorTotalFinal = Math.Max(0, valorTotalItens - (servico.Desconto ?? 0m));
+                var valorTotalFinal = Math.Max(0, valorTotalItens - desconto);
 
-                // Sincroniza com o Financeiro se já cadastrado como Concluído
                 if (servico.Status == StatusServico.Concluido && valorTotalFinal > 0)
                 {
                     await _financeiroService.SincronizarStatusServicoFinanceiro(
@@ -235,11 +268,17 @@ namespace TorqueOS.Controllers
                     );
                 }
 
+                await tx.CommitAsync();
                 return Ok();
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                _logger.LogError(ex, "Erro ao cadastrar ordem de serviço.");
+                return BadRequest("Não foi possível cadastrar a ordem de serviço no momento.");
             }
         }
 
@@ -286,6 +325,7 @@ namespace TorqueOS.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ExcluirServico(int id)
         {
             try
@@ -296,28 +336,31 @@ namespace TorqueOS.Controllers
                     return NotFound();
                 }
 
-                // Remove vínculo financeiro
+                var usuarioId = ObterUsuarioIdLogado();
+                await using var tx = await _context.Database.BeginTransactionAsync();
+
                 await _financeiroService.RemoverLancamentoPorServico(id);
 
-                // Remove os itens associados primeiro e estorna o estoque das peças vinculadas
                 var itens = await _context.ItemServico.Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id).ToListAsync();
                 foreach (var item in itens)
                 {
                     if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0 && (item.Quantidade ?? 0) > 0)
                     {
-                        await _pecasService.EstornarPecaPorServico(item.ID_Peca.Value, item.Quantidade!.Value, id);
+                        await _pecasService.EstornarPecaPorServico(item.ID_Peca.Value, item.Quantidade!.Value, id, usuarioId);
                     }
                 }
                 _context.ItemServico.RemoveRange(itens);
 
                 _context.Servico.Remove(servico);
                 await _context.SaveChangesAsync();
+                await tx.CommitAsync();
 
                 return Ok();
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                _logger.LogError(ex, "Erro ao excluir serviço {Id}.", id);
+                return BadRequest("Não foi possível excluir a ordem de serviço no momento.");
             }
         }
 
@@ -326,13 +369,17 @@ namespace TorqueOS.Controllers
         {
             try
             {
+                if (!Enum.IsDefined(typeof(StatusServico), status))
+                {
+                    return BadRequest("Status de serviço inválido.");
+                }
+
                 var servico = await _context.Servico.Include(s => s.ID_Cliente).FirstOrDefaultAsync(s => s.ID_Servico == id);
                 if (servico == null) return NotFound("Serviço não encontrado");
 
                 var novoStatus = (StatusServico)status;
                 servico.Status = novoStatus;
                 
-                // Se mudou para Concluído, preenche a data de saída se estiver vazia
                 if (novoStatus == StatusServico.Concluido && !servico.Dt_Saida.HasValue)
                 {
                     servico.Dt_Saida = DateOnly.FromDateTime(DateTime.Now);
@@ -341,14 +388,12 @@ namespace TorqueOS.Controllers
                 _context.Servico.Update(servico);
                 await _context.SaveChangesAsync();
 
-                // Recalcula o valor total dos itens do serviço considerando desconto
                 var valorItens = await _context.ItemServico
                     .Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id)
                     .SumAsync(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
 
                 var valorTotal = Math.Max(0, valorItens - (servico.Desconto ?? 0m));
 
-                // Sincronização Bidirecional com o Financeiro
                 await _financeiroService.SincronizarStatusServicoFinanceiro(
                     id,
                     novoStatus,
@@ -361,7 +406,8 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                _logger.LogError(ex, "Erro ao atualizar status do serviço {Id}.", id);
+                return BadRequest("Não foi possível atualizar o status no momento.");
             }
         }
 
@@ -436,6 +482,35 @@ namespace TorqueOS.Controllers
         {
             try
             {
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest("Dados da ordem de serviço inválidos.");
+                }
+
+                var desconto = model.Desconto ?? 0m;
+                if (desconto < 0)
+                {
+                    return BadRequest("O desconto não pode ser negativo.");
+                }
+
+                if (model.Quilometragem.HasValue && model.Quilometragem.Value < 0)
+                {
+                    return BadRequest("A quilometragem não pode ser negativa.");
+                }
+
+                // Valida e desserializa ItensJson ANTES de qualquer estorno/mutação no banco
+                var (itensValidos, erroItens, itensDesserializados) = ValidarEDesserializarItens(model.ItensJson);
+                if (!itensValidos)
+                {
+                    return BadRequest(erroItens);
+                }
+
+                var valorTotalNovo = itensDesserializados.Sum(i => i.Quantidade * i.ValorUnitario);
+                if (desconto > valorTotalNovo && valorTotalNovo > 0)
+                {
+                    return BadRequest("O desconto não pode ser maior que o valor total dos itens.");
+                }
+
                 var servico = await _context.Servico
                     .Include(s => s.ID_Cliente)
                     .Include(s => s.ID_Veiculo)
@@ -443,12 +518,14 @@ namespace TorqueOS.Controllers
 
                 if (servico == null) return NotFound("Serviço não encontrado");
 
-                // Atualizar dados operacionais e financeiros permitidos
+                var usuarioId = ObterUsuarioIdLogado();
+                await using var tx = await _context.Database.BeginTransactionAsync();
+
                 servico.Dt_Saida = model.Dt_Saida.HasValue ? DateOnly.FromDateTime(model.Dt_Saida.Value) : null;
                 servico.Quilometragem = model.Quilometragem;
                 servico.DefeitoReclamado = model.DefeitoReclamado?.Trim();
                 servico.Diagnostico = model.Diagnostico?.Trim();
-                servico.Desconto = model.Desconto ?? 0m;
+                servico.Desconto = desconto;
 
                 if (servico.ID_Veiculo != null && model.Quilometragem.HasValue && model.Quilometragem.Value > 0)
                 {
@@ -460,57 +537,43 @@ namespace TorqueOS.Controllers
                     }
                 }
 
-                // Estorna itens antigos vinculados ao estoque
                 var itensAntigos = await _context.ItemServico.Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id).ToListAsync();
                 foreach (var oldItem in itensAntigos)
                 {
                     if (oldItem.ID_Peca.HasValue && oldItem.ID_Peca.Value > 0 && (oldItem.Quantidade ?? 0) > 0)
                     {
-                        await _pecasService.EstornarPecaPorServico(oldItem.ID_Peca.Value, oldItem.Quantidade!.Value, id);
+                        await _pecasService.EstornarPecaPorServico(oldItem.ID_Peca.Value, oldItem.Quantidade!.Value, id, usuarioId);
                     }
                 }
                 _context.ItemServico.RemoveRange(itensAntigos);
 
-                decimal valorTotalNovo = 0;
-                if (!string.IsNullOrEmpty(model.ItensJson))
+                foreach (var item in itensDesserializados)
                 {
-                    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                    var itens = JsonSerializer.Deserialize<List<ServicoItemCadastroModel>>(model.ItensJson, options);
-                    
-                    if (itens != null)
+                    var totalItem = item.Quantidade * item.ValorUnitario;
+                    var itemEntity = new ItensServico
                     {
-                        foreach (var item in itens)
-                        {
-                            var totalItem = item.Quantidade * item.ValorUnitario;
-                            valorTotalNovo += totalItem;
+                        ID_Servico = servico,
+                        Tipo = item.Tipo?.Trim(),
+                        Descricao = item.Descricao?.Trim(),
+                        Quantidade = item.Quantidade,
+                        Valor_Unitario = item.ValorUnitario,
+                        Valor_Total = totalItem,
+                        DT_Item = servico.Dt_Entrada,
+                        ID_Peca = item.ID_Peca
+                    };
+                    _context.ItemServico.Add(itemEntity);
 
-                            var itemEntity = new ItensServico
-                            {
-                                ID_Servico = servico,
-                                Tipo = item.Tipo?.Trim(),
-                                Descricao = item.Descricao?.Trim(),
-                                Quantidade = item.Quantidade,
-                                Valor_Unitario = item.ValorUnitario,
-                                Valor_Total = totalItem,
-                                DT_Item = servico.Dt_Entrada,
-                                ID_Peca = item.ID_Peca
-                            };
-                            _context.ItemServico.Add(itemEntity);
-
-                            if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0)
-                            {
-                                await _pecasService.DebitarPecaPorServico(item.ID_Peca.Value, item.Quantidade, id);
-                            }
-                        }
+                    if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0)
+                    {
+                        await _pecasService.DebitarPecaPorServico(item.ID_Peca.Value, item.Quantidade, id, usuarioId);
                     }
                 }
 
                 _context.Servico.Update(servico);
                 await _context.SaveChangesAsync();
 
-                var valorTotalNovoLiquido = Math.Max(0, valorTotalNovo - (servico.Desconto ?? 0m));
+                var valorTotalNovoLiquido = Math.Max(0, valorTotalNovo - desconto);
 
-                // Sincroniza valores atualizados com o Financeiro
                 if (servico.Status == StatusServico.Concluido)
                 {
                     await _financeiroService.SincronizarStatusServicoFinanceiro(
@@ -526,11 +589,17 @@ namespace TorqueOS.Controllers
                     await _financeiroService.SincronizarValorServicoFinanceiro(id, valorTotalNovoLiquido);
                 }
 
+                await tx.CommitAsync();
                 return Ok();
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                _logger.LogError(ex, "Erro ao salvar alteração do serviço {Id}.", id);
+                return BadRequest("Não foi possível atualizar a ordem de serviço no momento.");
             }
         }
 
@@ -563,8 +632,49 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                _logger.LogError(ex, "Erro ao gerar PDF do serviço {Id}.", id);
+                return BadRequest("Não foi possível gerar o documento da ordem de serviço.");
             }
+        }
+
+        private int? ObterUsuarioIdLogado()
+        {
+            var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return int.TryParse(claim, out var id) ? id : null;
+        }
+
+        private static (bool Valido, string? Erro, List<ServicoItemCadastroModel> Itens) ValidarEDesserializarItens(string? itensJson)
+        {
+            if (string.IsNullOrWhiteSpace(itensJson))
+            {
+                return (true, null, []);
+            }
+
+            List<ServicoItemCadastroModel>? itens;
+            try
+            {
+                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                itens = JsonSerializer.Deserialize<List<ServicoItemCadastroModel>>(itensJson, options);
+            }
+            catch (JsonException)
+            {
+                return (false, "Formato de itens (JSON) inválido.", []);
+            }
+
+            if (itens == null) return (true, null, []);
+            if (itens.Count > 200) return (false, "Limite máximo de 200 itens por ordem de serviço excedido.", []);
+
+            foreach (var item in itens)
+            {
+                if (item.Quantidade <= 0 || item.Quantidade > 999999)
+                    return (false, "A quantidade de cada item deve ser maior que zero.", []);
+                if (item.ValorUnitario < 0 || item.ValorUnitario > 99999999.99m)
+                    return (false, "O valor unitário de cada item não pode ser negativo.", []);
+                if (string.IsNullOrWhiteSpace(item.Descricao) || item.Descricao.Trim().Length > 250)
+                    return (false, "Cada item deve possuir descrição válida (até 250 caracteres).", []);
+            }
+
+            return (true, null, itens);
         }
     }
 

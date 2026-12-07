@@ -44,13 +44,23 @@
         } else if (_modalSucessoAction === 'reload' || _modalSucessoAction === 'window.location.reload()' || _modalSucessoAction === 'window.location.reload') {
             window.location.reload();
         } else if (_modalSucessoAction === 'back') {
-            if (document.referrer && document.referrer !== window.location.href) {
-                window.location.href = document.referrer;
-            } else {
-                window.history.back();
-            }
+            try {
+                if (document.referrer) {
+                    const refUrl = new URL(document.referrer);
+                    if (refUrl.origin === window.location.origin && refUrl.href !== window.location.href) {
+                        window.location.href = refUrl.href;
+                        return;
+                    }
+                }
+            } catch { /* referrer inválido */ }
+            window.history.back();
         } else if (typeof _modalSucessoAction === 'string' && _modalSucessoAction.trim().length > 0) {
-            window.location.href = _modalSucessoAction;
+            try {
+                const targetUrl = new URL(_modalSucessoAction, window.location.origin);
+                if (targetUrl.origin === window.location.origin) {
+                    window.location.href = targetUrl.href;
+                }
+            } catch { /* URL inválida */ }
         }
     }
 

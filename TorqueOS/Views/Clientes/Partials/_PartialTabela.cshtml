@@ -51,7 +51,7 @@
                                     <a href="/Clientes/EditarCliente?id=@item.IdCliente" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest hover:text-light-primary dark:hover:text-dark-primary transition-colors inline-flex items-center" aria-label="Editar cliente @item.NomeCliente" title="Editar">
                                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
                                     </a>
-                                    <button type="button" onclick="ExcluirClienteId(@item.IdCliente, '@item.NomeCliente.Replace("'", "\\'")')" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-error-container dark:hover:bg-dark-error-container/40 hover:text-light-error dark:hover:text-dark-error transition-colors inline-flex items-center cursor-pointer" aria-label="Excluir cliente @item.NomeCliente" title="Excluir">
+                                    <button type="button" data-nome="@item.NomeCliente" onclick="ExcluirClienteId(@item.IdCliente, this.dataset.nome)" class="p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-error-container dark:hover:bg-dark-error-container/40 hover:text-light-error dark:hover:text-dark-error transition-colors inline-flex items-center cursor-pointer" aria-label="Excluir cliente @item.NomeCliente" title="Excluir">
                                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
                                     </button>
                                 </div>

@@ -7,5 +7,6 @@ namespace TorqueOS_Domain.DTOs.Seguranca
         public string Email { get; set; } = string.Empty;
         public string Perfil { get; set; } = "Operador";
         public bool LembrarMe { get; set; }
+        public string SecurityStamp { get; set; } = string.Empty;
     }
 }

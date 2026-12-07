@@ -51,10 +51,13 @@
         $"Agradecemos a confiança e preferência!"
     );
     var linkWhatsApp = !string.IsNullOrEmpty(numerosApenas) ? $"https://wa.me/{numerosApenas}?text={msgWhatsapp}" : $"https://wa.me/?text={msgWhatsapp}";
-
-    var req = ViewContext.HttpContext.Request;
-    var osUrl = $"{req.Scheme}://{req.Host}/Servicos/Visualizar/{Model.ID_Servico}";
-    var qrCodeUrl = $"https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=2&data={Uri.EscapeDataString(osUrl)}";
+    var resumoCopiarTexto =
+        $"*Ordem de Serviço #{Model.ID_Servico:D5}*\n" +
+        $"Cliente: {Model.ID_Cliente?.Nome}\n" +
+        $"Veículo: {veiculoDesc} (Placa: {Model.ID_Veiculo?.Placa})\n" +
+        $"Status: {statusText}\n" +
+        $"Total: {valorTotal:C2}";
+    var resumoCopiarJson = System.Text.Json.JsonSerializer.Serialize(resumoCopiarTexto);
 }
 
 <!DOCTYPE html>
@@ -166,7 +169,7 @@
         </div>
 
         <div class="flex items-center gap-2.5">
-            <a href="@linkWhatsApp" target="_blank" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#006E2B] hover:opacity-90 text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Enviar resumo pelo WhatsApp">
+            <a href="@linkWhatsApp" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#006E2B] hover:opacity-90 text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Enviar resumo pelo WhatsApp">
                 <span class="material-symbols-outlined text-base">chat</span>
                 <span>WhatsApp</span>
             </a>
@@ -448,9 +451,12 @@
                     <p class="text-[10px] text-slate-500">TorqueOS Gestão Automotiva</p>
                 </div>
 
-                <!-- QR Code Central -->
+                <!-- Selo de Validação Local (sem envio de dados a APIs externas) -->
                 <div class="col-span-2 flex flex-col items-center justify-center">
-                    <img src="@qrCodeUrl" alt="QR Code da OS" class="w-14 h-14 border border-slate-300 rounded p-0.5 bg-white shadow-xs" />
+                    <div class="w-16 h-14 border border-slate-300 rounded p-1 bg-slate-50 flex flex-col items-center justify-center text-center">
+                        <span class="material-symbols-outlined text-lg text-[#005154]" aria-hidden="true">verified</span>
+                        <span class="text-[8px] font-mono font-bold text-slate-700 leading-tight">#@Model.ID_Servico.ToString("D5")</span>
+                    </div>
                     <span class="text-[8px] text-slate-400 mt-1 uppercase font-semibold text-center leading-none">Validação Digital</span>
                 </div>
 
@@ -470,9 +476,11 @@
     </div>
 
     <!-- Scripts da Página -->
+    <script type="application/json" id="resumo-os-json">@Html.Raw(resumoCopiarJson)</script>
     <script>
         function copiarResumo() {
-            const resumo = `*Ordem de Serviço #${"@Model.ID_Servico:D5"}*\nCliente: ${"@Model.ID_Cliente?.Nome"}\nVeículo: ${"@Model.ID_Veiculo?.Marca @Model.ID_Veiculo?.Modelo"} (Placa: ${"@Model.ID_Veiculo?.Placa"})\nStatus: ${"@statusText"}\nTotal: ${"@valorTotal.ToString("C2")"}`;
+            const resumoEl = document.getElementById('resumo-os-json');
+            const resumo = resumoEl ? JSON.parse(resumoEl.textContent) : '';
             navigator.clipboard.writeText(resumo).then(() => {
                 const btnText = document.getElementById('btn-copiar-text');
                 const original = btnText.innerText;

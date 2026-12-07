@@ -25,6 +25,7 @@ namespace TorqueOS_Infra.Repositories
                     query = query.Where(c => c.Nome.ToLower().Contains(term) || c.Contato.ToLower().Contains(term));
                 }
 
+                pagina = Math.Max(1, pagina);
                 var retorno = await query.OrderBy(p => p.ID_Cliente)
                                .Skip((pagina - 1) * tamanhoPagina)
                                .Take(tamanhoPagina)
@@ -116,8 +117,16 @@ namespace TorqueOS_Infra.Repositories
                 var cliente = await _context.Cliente.FindAsync(id);
                 if (cliente != null)
                 {
-                    // Exclusão em cascata manual (se o banco não possuir)
+                    // Remove itens de serviço antes dos serviços para respeitar FK_ItemServico_Servico
                     var servicos = await _context.Servico.Where(s => s.ID_Cliente != null && s.ID_Cliente.ID_Cliente == id).ToListAsync();
+                    var servicoIds = servicos.Select(s => s.ID_Servico).ToList();
+                    if (servicoIds.Count > 0)
+                    {
+                        var itens = await _context.ItemServico
+                            .Where(i => i.ID_Servico != null && servicoIds.Contains(i.ID_Servico.ID_Servico))
+                            .ToListAsync();
+                        _context.ItemServico.RemoveRange(itens);
+                    }
                     _context.Servico.RemoveRange(servicos);
 
                     var veiculos = await _context.Veiculo.Where(v => v.ID_Cliente != null && v.ID_Cliente.ID_Cliente == id).ToListAsync();

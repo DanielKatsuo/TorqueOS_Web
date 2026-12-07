@@ -36,11 +36,7 @@
             const busca = $("#searchInput").val() || "";
 
             const url = new URL(window.location);
-            if (busca) {
-                url.searchParams.set("busca", busca);
-            } else {
-                url.searchParams.delete("busca");
-            }
+            url.searchParams.delete("busca"); // LGPD: evita persistir nome/telefone do cliente no histórico da URL
             if (pagina > 1) {
                 url.searchParams.set("pagina", pagina);
             } else {

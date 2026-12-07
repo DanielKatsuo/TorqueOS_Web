@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Logging;
 using System;
 using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
 using TorqueOS_Domain.DTOs.Seguranca;
 using TorqueOS_Domain.Entities;
@@ -9,15 +11,20 @@ using TorqueOS_Domain.Interfaces.Services;
 namespace TorqueOS_Services.Services
 {
     public class SegurancaService(
-        IUsuariosRepository usuarioRepo, 
-        IPasswordHasherService passwordHasher) : ISegurancaService
+        IUsuariosRepository usuarioRepo,
+        IPasswordHasherService passwordHasher,
+        ILogger<SegurancaService> logger) : ISegurancaService
     {
         private readonly IUsuariosRepository _usuarioRepo = usuarioRepo;
         private readonly IPasswordHasherService _passwordHasher = passwordHasher;
+        private readonly ILogger<SegurancaService> _logger = logger;
+
+        private const string MensagemCredenciaisInvalidas = "E-mail ou senha inválidos.";
+        private const string MensagemRecuperacaoNeutra = "Se o e-mail informado estiver cadastrado e ativo, as instruções de redefinição serão enviadas.";
 
         public async Task<(bool Sucesso, string? Mensagem, UsuarioAutenticadoDTO? Usuario)> AutenticarAsync(
-            LoginDTO dto, 
-            string? ipAddress, 
+            LoginDTO dto,
+            string? ipAddress,
             string? userAgent)
         {
             try
@@ -26,67 +33,30 @@ namespace TorqueOS_Services.Services
 
                 if (usuario == null)
                 {
-                    try
-                    {
-                        await _usuarioRepo.RegistrarLogAcessoAsync(
-                            null, 
-                            dto.Email, 
-                            false, 
-                            "Usuário não encontrado.", 
-                            ipAddress, 
-                            userAgent);
-                    }
-                    catch
-                    {
-                        // Falha de auditoria não deve impedir resposta
-                    }
-
-                    return (false, "E-mail ou senha inválidos.", null);
+                    await RegistrarAuditoriaSeguraAsync(null, dto.Email, false, "Usuário não encontrado.", ipAddress, userAgent);
+                    return (false, MensagemCredenciaisInvalidas, null);
                 }
 
                 if (!usuario.Ativo)
                 {
-                    try
-                    {
-                        await _usuarioRepo.RegistrarLogAcessoAsync(
-                            usuario.ID_Usuario, 
-                            dto.Email, 
-                            false, 
-                            "Usuário inativo.", 
-                            ipAddress, 
-                            userAgent);
-                    }
-                    catch
-                    {
-                        // Falha de auditoria não deve impedir resposta
-                    }
-
-                    return (false, "Este usuário está inativo no sistema. Contate o administrador.", null);
+                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, dto.Email, false, "Usuário inativo.", ipAddress, userAgent);
+                    return (false, MensagemCredenciaisInvalidas, null);
                 }
 
-                // Verificar bloqueio temporário de conta por excesso de tentativas
                 if (usuario.BloqueioAte.HasValue && usuario.BloqueioAte.Value.ToUniversalTime() > DateTime.UtcNow)
                 {
                     var tempoRestante = Math.Ceiling((usuario.BloqueioAte.Value.ToUniversalTime() - DateTime.UtcNow).TotalMinutes);
-                    try
-                    {
-                        await _usuarioRepo.RegistrarLogAcessoAsync(
-                            usuario.ID_Usuario, 
-                            dto.Email, 
-                            false, 
-                            $"Conta bloqueada temporariamente ({tempoRestante} min restantes).", 
-                            ipAddress, 
-                            userAgent);
-                    }
-                    catch
-                    {
-                        // Falha de auditoria não deve impedir resposta
-                    }
+                    await RegistrarAuditoriaSeguraAsync(
+                        usuario.ID_Usuario,
+                        dto.Email,
+                        false,
+                        $"Conta bloqueada temporariamente ({tempoRestante} min restantes).",
+                        ipAddress,
+                        userAgent);
 
-                    return (false, $"Conta bloqueada por excesso de tentativas. Tente novamente em {tempoRestante} minuto(s).", null);
+                    return (false, $"Conta bloqueada temporariamente por excesso de tentativas. Tente novamente em {tempoRestante} minuto(s).", null);
                 }
 
-                // Validar senha
                 var senhaCorreta = _passwordHasher.VerifyPassword(usuario.SenhaHash ?? string.Empty, dto.Senha);
 
                 if (!senhaCorreta)
@@ -94,31 +64,32 @@ namespace TorqueOS_Services.Services
                     try
                     {
                         await _usuarioRepo.RegistrarTentativaFalhaAsync(usuario.ID_Usuario);
-                        await _usuarioRepo.RegistrarLogAcessoAsync(
-                            usuario.ID_Usuario, 
-                            dto.Email, 
-                            false, 
-                            "Senha incorreta.", 
-                            ipAddress, 
-                            userAgent);
                     }
-                    catch
+                    catch (Exception lockoutEx)
                     {
-                        // Falha ao persistir métricas de auditoria não deve vazar erro interno ao usuário
+                        _logger.LogError(lockoutEx, "Falha ao registrar tentativa de login falha (lockout) para o usuário ID {UsuarioId}.", usuario.ID_Usuario);
                     }
 
-                    return (false, "E-mail ou senha inválidos.", null);
+                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, dto.Email, false, "Senha incorreta.", ipAddress, userAgent);
+                    return (false, MensagemCredenciaisInvalidas, null);
                 }
 
-                // Autenticação com sucesso
                 await _usuarioRepo.AtualizarUltimoLoginAsync(usuario.ID_Usuario);
-                await _usuarioRepo.RegistrarLogAcessoAsync(
-                    usuario.ID_Usuario, 
-                    dto.Email, 
-                    true, 
-                    null, 
-                    ipAddress, 
-                    userAgent);
+                await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, dto.Email, true, null, ipAddress, userAgent);
+
+                // Retenção LGPD: expurgo automático de logs de acesso com mais de 14 dias
+                try
+                {
+                    await _usuarioRepo.ExpurgarLogsAcessoAntigosAsync(14);
+                }
+                catch (Exception purgeEx)
+                {
+                    _logger.LogWarning(purgeEx, "Falha ao executar expurgo automático de logs de acesso antigos (>14 dias).");
+                }
+
+                var securityStamp = string.IsNullOrEmpty(usuario.SecurityStamp)
+                    ? await _usuarioRepo.RotacionarSecurityStampAsync(usuario.ID_Usuario)
+                    : usuario.SecurityStamp;
 
                 var usuarioAutenticado = new UsuarioAutenticadoDTO
                 {
@@ -126,20 +97,22 @@ namespace TorqueOS_Services.Services
                     Nome = usuario.Nome ?? "Usuário",
                     Email = usuario.Email ?? string.Empty,
                     Perfil = usuario.Perfil ?? "Operador",
-                    LembrarMe = dto.LembrarMe
+                    LembrarMe = dto.LembrarMe,
+                    SecurityStamp = securityStamp
                 };
 
                 return (true, null, usuarioAutenticado);
             }
             catch (Exception ex)
             {
-                return (false, $"Erro interno ao autenticar: {ex.Message}", null);
+                _logger.LogError(ex, "Erro interno ao autenticar usuário.");
+                return (false, "Não foi possível processar a autenticação no momento. Tente novamente.", null);
             }
         }
 
         public async Task<(bool Sucesso, string? Mensagem)> CadastrarUsuarioAsync(
-            CadastrarUsuarioDTO dto, 
-            string? ipAddress, 
+            CadastrarUsuarioDTO dto,
+            string? ipAddress,
             string? userAgent)
         {
             try
@@ -159,68 +132,67 @@ namespace TorqueOS_Services.Services
                     SenhaHash = senhaHash,
                     Ativo = true,
                     DataCadastro = DateTime.UtcNow,
-                    Perfil = "Operador"
+                    Perfil = "Operador",
+                    SecurityStamp = Guid.NewGuid().ToString("N")
                 };
 
                 await _usuarioRepo.Add(novoUsuario);
-
-                await _usuarioRepo.RegistrarLogAcessoAsync(
-                    novoUsuario.ID_Usuario, 
-                    novoUsuario.Email, 
-                    true, 
-                    "Cadastro de nova conta realizado.", 
-                    ipAddress, 
-                    userAgent);
+                await RegistrarAuditoriaSeguraAsync(novoUsuario.ID_Usuario, novoUsuario.Email, true, "Cadastro de nova conta realizado.", ipAddress, userAgent);
 
                 return (true, null);
             }
             catch (Exception ex)
             {
-                return (false, $"Erro ao cadastrar usuário: {ex.Message}");
+                _logger.LogError(ex, "Erro ao cadastrar novo usuário.");
+                return (false, "Não foi possível concluir o cadastro no momento.");
             }
         }
 
-        public async Task<(bool Sucesso, string? Mensagem)> AlterarSenhaAsync(
-            int usuarioId, 
-            AlterarSenhaDTO dto)
+        public async Task<(bool Sucesso, string? Mensagem, string? NovoSecurityStamp)> AlterarSenhaAsync(
+            int usuarioId,
+            AlterarSenhaDTO dto,
+            string? ipAddress = null,
+            string? userAgent = null)
         {
             try
             {
                 var usuario = await _usuarioRepo.GetById(usuarioId);
-                if (usuario == null)
+                if (usuario == null || !usuario.Ativo)
                 {
-                    return (false, "Usuário não encontrado.");
+                    return (false, "Usuário não encontrado ou inativo.", null);
                 }
 
-                // Verificar senha atual
                 var senhaAtualValida = _passwordHasher.VerifyPassword(usuario.SenhaHash ?? string.Empty, dto.SenhaAtual);
                 if (!senhaAtualValida)
                 {
-                    return (false, "A senha atual informada está incorreta.");
+                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, usuario.Email ?? string.Empty, false, "Tentativa falha de alteração de senha (senha atual incorreta).", ipAddress, userAgent);
+                    return (false, "A senha atual informada está incorreta.", null);
                 }
 
-                // Garantir que a nova senha é diferente da atual
                 var mesmaSenha = _passwordHasher.VerifyPassword(usuario.SenhaHash ?? string.Empty, dto.NovaSenha);
                 if (mesmaSenha)
                 {
-                    return (false, "A nova senha não pode ser igual à senha atual.");
+                    return (false, "A nova senha não pode ser igual à senha atual.", null);
                 }
 
-                // Gerar novo hash e salvar
                 var novoHash = _passwordHasher.HashPassword(dto.NovaSenha);
                 await _usuarioRepo.AtualizarSenhaAsync(usuario.ID_Usuario, novoHash);
 
-                return (true, "Senha alterada com sucesso!");
+                var atualizado = await _usuarioRepo.GetById(usuario.ID_Usuario);
+                await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, usuario.Email ?? string.Empty, true, "Alteração de senha concluída e sessões anteriores revogadas.", ipAddress, userAgent);
+
+                return (true, "Senha alterada com sucesso!", atualizado?.SecurityStamp);
             }
             catch (Exception ex)
             {
-                return (false, $"Erro ao alterar senha: {ex.Message}");
+                _logger.LogError(ex, "Erro ao alterar senha do usuário ID {UsuarioId}.", usuarioId);
+                return (false, "Não foi possível alterar a senha no momento.", null);
             }
         }
 
-        public async Task<(bool Sucesso, string? Mensagem, string? Token)> SolicitarRecuperacaoSenhaAsync(
-            RecuperarSenhaDTO dto, 
-            string? ipAddress, 
+        public async Task<(bool Sucesso, string? Mensagem)> SolicitarRecuperacaoSenhaAsync(
+            RecuperarSenhaDTO dto,
+            string? ipAddress,
             string? userAgent)
         {
             try
@@ -228,69 +200,133 @@ namespace TorqueOS_Services.Services
                 var usuario = await _usuarioRepo.ObterPorEmailAsync(dto.Email);
                 if (usuario == null || !usuario.Ativo)
                 {
-                    // Retorno neutro para evitar enumeração de contas
-                    return (true, "Se o e-mail informado estiver cadastrado, as instruções de redefinição serão geradas.", null);
+                    await RegistrarAuditoriaSeguraAsync(usuario?.ID_Usuario, dto.Email, false, "Solicitação de recuperação para conta inexistente ou inativa.", ipAddress, userAgent);
+                    return (true, MensagemRecuperacaoNeutra);
                 }
 
-                // Gerar token seguro de 32 bytes URL-safe
+                // Gera token seguro de 32 bytes e armazena apenas o hash SHA-256 no banco
                 var tokenBytes = RandomNumberGenerator.GetBytes(32);
-                var token = Convert.ToHexString(tokenBytes).ToLower();
+                var tokenBruto = Convert.ToHexString(tokenBytes).ToLower();
+                var tokenHash = ComputarHashSha256(tokenBruto);
                 var expiracao = DateTime.UtcNow.AddMinutes(30);
 
-                await _usuarioRepo.SalvarTokenRecuperacaoAsync(usuario.ID_Usuario, token, expiracao);
+                await _usuarioRepo.SalvarTokenRecuperacaoAsync(usuario.ID_Usuario, tokenHash, expiracao);
 
-                await _usuarioRepo.RegistrarLogAcessoAsync(
-                    usuario.ID_Usuario, 
-                    dto.Email, 
-                    true, 
-                    "Solicitação de redefinição de senha gerada.", 
-                    ipAddress, 
+                await RegistrarAuditoriaSeguraAsync(
+                    usuario.ID_Usuario,
+                    dto.Email,
+                    true,
+                    "Solicitação de redefinição de senha gerada.",
+                    ipAddress,
                     userAgent);
 
-                return (true, "Instruções de redefinição de senha geradas com sucesso.", token);
+                // O token NUNCA é retornado na resposta HTTP. Deve ser entregue apenas via canal out-of-band (SMTP/E-mail).
+                _logger.LogInformation("Token de recuperação de senha gerado para usuário ID {UsuarioId} (expira em {Expiracao:u}). Configure um serviço SMTP (IEmailSender) para entrega out-of-band.", usuario.ID_Usuario, expiracao);
+
+                return (true, MensagemRecuperacaoNeutra);
             }
             catch (Exception ex)
             {
-                return (false, $"Erro ao processar solicitação: {ex.Message}", null);
+                _logger.LogError(ex, "Erro ao processar solicitação de recuperação de senha.");
+                return (false, "Não foi possível processar sua solicitação no momento.");
             }
         }
 
         public async Task<(bool Sucesso, string? Mensagem)> RedefinirSenhaAsync(
-            RedefinirSenhaDTO dto, 
-            string? ipAddress, 
+            RedefinirSenhaDTO dto,
+            string? ipAddress,
             string? userAgent)
         {
             try
             {
-                var usuario = await _usuarioRepo.ObterPorTokenRecuperacaoAsync(dto.Token);
-                if (usuario == null || usuario.Email?.ToLower() != dto.Email.Trim().ToLower())
+                var usuario = await _usuarioRepo.ObterPorEmailAsync(dto.Email);
+                if (usuario == null || !usuario.Ativo || string.IsNullOrEmpty(usuario.TokenRecuperacao))
                 {
+                    await RegistrarAuditoriaSeguraAsync(usuario?.ID_Usuario, dto.Email, false, "Tentativa de redefinição com e-mail/token inválido ou conta inativa.", ipAddress, userAgent);
+                    return (false, "Link de redefinição inválido ou já utilizado.");
+                }
+
+                var tokenHashFornecido = ComputarHashSha256(dto.Token?.Trim() ?? string.Empty);
+                var hashArmazenadoBytes = Encoding.UTF8.GetBytes(usuario.TokenRecuperacao);
+                var hashFornecidoBytes = Encoding.UTF8.GetBytes(tokenHashFornecido);
+
+                if (hashArmazenadoBytes.Length != hashFornecidoBytes.Length ||
+                    !CryptographicOperations.FixedTimeEquals(hashArmazenadoBytes, hashFornecidoBytes))
+                {
+                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, dto.Email, false, "Token de redefinição de senha inválido.", ipAddress, userAgent);
                     return (false, "Link de redefinição inválido ou já utilizado.");
                 }
 
                 if (!usuario.TokenRecuperacaoExpiracao.HasValue || usuario.TokenRecuperacaoExpiracao.Value.ToUniversalTime() < DateTime.UtcNow)
                 {
                     await _usuarioRepo.LimparTokenRecuperacaoAsync(usuario.ID_Usuario);
+                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, dto.Email, false, "Token de redefinição de senha expirado.", ipAddress, userAgent);
                     return (false, "O link de redefinição expirou. Solicite um novo link.");
                 }
 
                 var novoHash = _passwordHasher.HashPassword(dto.NovaSenha);
                 await _usuarioRepo.AtualizarSenhaAsync(usuario.ID_Usuario, novoHash);
 
-                await _usuarioRepo.RegistrarLogAcessoAsync(
-                    usuario.ID_Usuario, 
-                    usuario.Email ?? string.Empty, 
-                    true, 
-                    "Redefinição de senha concluída com sucesso.", 
-                    ipAddress, 
+                await RegistrarAuditoriaSeguraAsync(
+                    usuario.ID_Usuario,
+                    usuario.Email ?? string.Empty,
+                    true,
+                    "Redefinição de senha concluída com sucesso e sessões revogadas.",
+                    ipAddress,
                     userAgent);
 
                 return (true, "Senha redefinida com sucesso! Você já pode realizar o login.");
             }
             catch (Exception ex)
             {
-                return (false, $"Erro ao redefinir senha: {ex.Message}");
+                _logger.LogError(ex, "Erro ao redefinir senha.");
+                return (false, "Não foi possível redefinir a senha no momento.");
             }
+        }
+
+        public async Task RegistrarLogoutAsync(
+            int? usuarioId,
+            string? email,
+            string? ipAddress,
+            string? userAgent)
+        {
+            if (usuarioId.HasValue)
+            {
+                try
+                {
+                    await _usuarioRepo.RotacionarSecurityStampAsync(usuarioId.Value);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Falha ao rotacionar SecurityStamp no logout do usuário ID {UsuarioId}.", usuarioId.Value);
+                }
+            }
+
+            await RegistrarAuditoriaSeguraAsync(usuarioId, email ?? string.Empty, true, "Logout realizado.", ipAddress, userAgent);
+        }
+
+        private async Task RegistrarAuditoriaSeguraAsync(
+            int? usuarioId,
+            string email,
+            bool sucesso,
+            string? motivo,
+            string? ipAddress,
+            string? userAgent)
+        {
+            try
+            {
+                await _usuarioRepo.RegistrarLogAcessoAsync(usuarioId, email, sucesso, motivo, ipAddress, userAgent);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Falha ao registrar auditoria de acesso para o evento '{Motivo}'.", motivo ?? "Login");
+            }
+        }
+
+        private static string ComputarHashSha256(string valor)
+        {
+            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(valor));
+            return Convert.ToHexString(bytes).ToLower();
         }
     }
 }
