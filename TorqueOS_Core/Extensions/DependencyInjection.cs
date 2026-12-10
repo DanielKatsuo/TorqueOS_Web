@@ -20,6 +20,8 @@ namespace TorqueOS_Services.Extensions
             services.AddTransient<IPecasService, PecasService>();
             services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
             services.AddScoped<ISegurancaService, SegurancaService>();
+            services.AddScoped<IEmpresaService, EmpresaService>();
+            services.AddScoped<IGestaoUsuariosService, GestaoUsuariosService>();
 
             return services;
         }

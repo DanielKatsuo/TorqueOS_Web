@@ -25,6 +25,7 @@ namespace TorqueOS_Infra.Extensions
             services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
             services.AddScoped<IClientesRepository, ClientesRepository>();
             services.AddScoped<IUsuariosRepository, UsuariosRepository>();
+            services.AddScoped<IEmpresaRepository, EmpresaRepository>();
             services.AddScoped<IFinanceiroRepository, FinanceiroRepository>();
             services.AddScoped<IPecasRepository, PecasRepository>();
             return services;

@@ -1,0 +1,172 @@
+@model TorqueOS_Domain.DTOs.Empresa.EmpresaPerfilDTO
+@{
+    ViewData["Title"] = "Perfil da Empresa";
+}
+
+<div class="flex flex-col gap-gutter-lg">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Perfil da Empresa</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Configure os dados cadastrais, o logo e o termo de garantia exibidos nos documentos e PDFs de O.S.
+            </p>
+        </div>
+    </header>
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div role="status" aria-live="polite" class="p-4 rounded-xl bg-tint-success dark:bg-dark-secondary-container/20 border border-status-success/25 text-status-success dark:text-dark-secondary text-body-md flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">check_circle</span>
+            <span>@TempData["Sucesso"]</span>
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div role="alert" aria-live="assertive" class="p-4 rounded-xl bg-light-error-container/70 dark:bg-dark-error-container/40 border border-light-error/30 text-light-on-error-container dark:text-dark-error text-body-sm flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-[20px] mt-0.5 shrink-0" aria-hidden="true">error</span>
+            <div asp-validation-summary="All" class="space-y-1"></div>
+        </div>
+    }
+
+    <form method="post" asp-action="Index" asp-controller="Empresa" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <!-- Coluna Logo e Identidade -->
+        <section class="lg:col-span-4 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg shadow-[0_10px_30px_-10px_rgba(7,29,43,0.08)] border border-light-outline-variant/40 dark:border-dark-outline-variant flex flex-col items-center text-center gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface self-start">Identidade Visual</h2>
+
+            <div class="w-36 h-36 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-high border border-dashed border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center overflow-hidden p-3">
+                @if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
+                {
+                    <img id="logo-preview" src="@Model.LogoUrl" alt="Logo da empresa" class="max-w-full max-h-full object-contain" />
+                }
+                else
+                {
+                    <div id="logo-placeholder" class="flex flex-col items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        <span class="material-symbols-outlined text-[36px] text-light-primary dark:text-dark-primary" aria-hidden="true">storefront</span>
+                        <span class="font-body text-body-sm">Sem logo</span>
+                    </div>
+                    <img id="logo-preview" src="" alt="Prévia do logo" class="hidden max-w-full max-h-full object-contain" />
+                }
+            </div>
+
+            <div class="w-full space-y-2">
+                <label for="logoArquivo" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high hover:bg-light-primary hover:text-light-on-primary text-light-primary dark:text-dark-primary px-4 py-2.5 font-label text-label-sm transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload</span>
+                    <span>Selecionar novo logo</span>
+                </label>
+                <input id="logoArquivo" name="logoArquivo" type="file" accept=".png,.jpg,.jpeg,.webp,.svg" class="sr-only" onchange="previewEmpresaLogo(this)" />
+                <p class="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    PNG, JPG, WEBP ou SVG (máx. 2 MB). Exibido no cabeçalho das Ordens de Serviço (PDF).
+                </p>
+
+                @if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
+                {
+                    <label class="inline-flex items-center gap-2 text-body-sm text-light-error dark:text-dark-error cursor-pointer pt-1">
+                        <input type="checkbox" name="removerLogo" value="true" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-error focus:ring-light-error" />
+                        <span>Remover logo atual</span>
+                    </label>
+                }
+            </div>
+        </section>
+
+        <!-- Coluna Dados Cadastrais + Termo de Garantia -->
+        <section class="lg:col-span-8 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg shadow-[0_10px_30px_-10px_rgba(7,29,43,0.08)] border border-light-outline-variant/40 dark:border-dark-outline-variant flex flex-col gap-gutter-lg">
+            <div>
+                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-gutter-md">Dados Cadastrais</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                    <div>
+                        <label asp-for="NomeFantasia" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-1">Nome Fantasia *</label>
+                        <input asp-for="NomeFantasia" required class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+                        <span asp-validation-for="NomeFantasia" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="RazaoSocial" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-1">Razão Social</label>
+                        <input asp-for="RazaoSocial" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+                    </div>
+
+                    <div>
+                        <label asp-for="CNPJ" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-1">CNPJ / CPF</label>
+                        <input asp-for="CNPJ" placeholder="00.000.000/0001-00" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-mono text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+                    </div>
+
+                    <div>
+                        <label asp-for="Telefone" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-1">Telefone / WhatsApp</label>
+                        <input asp-for="Telefone" placeholder="(11) 99999-9999" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label asp-for="Email" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-1">E-mail de Contato</label>
+                        <input asp-for="Email" type="email" placeholder="contato@oficina.com.br" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+                        <span asp-validation-for="Email" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label asp-for="Endereco" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-1">Endereço Completo</label>
+                        <input asp-for="Endereco" placeholder="Rua, número, complemento e bairro" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+                    </div>
+
+                    <div>
+                        <label asp-for="Cidade" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-1">Cidade</label>
+                        <input asp-for="Cidade" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-gutter-sm">
+                        <div>
+                            <label asp-for="Estado" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-1">UF</label>
+                            <input asp-for="Estado" maxlength="2" placeholder="SP" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-mono uppercase text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+                        </div>
+                        <div>
+                            <label asp-for="CEP" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-1">CEP</label>
+                            <input asp-for="CEP" placeholder="00000-000" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-mono text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-gutter-md border-t border-light-outline-variant/40 dark:border-dark-outline-variant">
+                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-1">Termo de Garantia Padrão</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-sm">
+                    Cada linha inserida abaixo aparecerá como um tópico na seção de garantia do PDF das Ordens de Serviço.
+                </p>
+                <textarea asp-for="TermoGarantiaPadrao" rows="5" placeholder="Ex.: Garantia legal de 90 dias para peças e serviços..." class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0"></textarea>
+                <span asp-validation-for="TermoGarantiaPadrao" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-light-primary hover:bg-light-primary-container text-light-on-primary px-gutter-lg py-2.5 font-label text-label-lg transition-colors shadow-sm cursor-pointer">
+                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">save</span>
+                    <span>Salvar Alterações</span>
+                </button>
+            </div>
+        </section>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function previewEmpresaLogo(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            if (file.size > 2 * 1024 * 1024) {
+                notificacaoErro('O arquivo selecionado ultrapassa o limite de 2 MB.');
+                input.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = document.getElementById('logo-preview');
+                const placeholder = document.getElementById('logo-placeholder');
+                if (img) {
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                }
+                if (placeholder) placeholder.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+}

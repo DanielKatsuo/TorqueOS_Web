@@ -287,12 +287,29 @@
                     <div id="mobile-account-menu" role="menu" class="hidden absolute right-0 mt-2 w-60 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant shadow-[0_16px_40px_-10px_rgba(7,29,43,0.28)] p-2 z-50 text-light-on-surface dark:text-dark-on-surface">
                         <div class="px-3 py-2 border-b border-light-outline-variant/40 dark:border-dark-outline-variant mb-1">
                             <p class="font-label text-label-lg truncate">@(User.Identity?.Name ?? "Administrador")</p>
-                            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Acesso rápido</p>
+                            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">@User.ObterNomeEmpresa()</p>
                         </div>
-                        <a asp-controller="Veiculos" asp-action="Index" role="menuitem" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors @(IsMenuActive("Veiculos") ? "text-light-primary dark:text-dark-primary bg-tint-info/60 dark:bg-dark-primary/15" : "")">
-                            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">directions_car</span>
-                            <span>Veículos</span>
-                        </a>
+                        @if (User.TemAcessoModulo(ModuloSistema.Veiculos))
+                        {
+                            <a asp-controller="Veiculos" asp-action="Index" role="menuitem" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors @(IsMenuActive("Veiculos") ? "text-light-primary dark:text-dark-primary bg-tint-info/60 dark:bg-dark-primary/15" : "")">
+                                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">directions_car</span>
+                                <span>Veículos</span>
+                            </a>
+                        }
+                        @if (User.TemAcessoModulo(ModuloSistema.Usuarios))
+                        {
+                            <a asp-controller="Usuarios" asp-action="Index" role="menuitem" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors @(IsMenuActive("Usuarios") ? "text-light-primary dark:text-dark-primary bg-tint-info/60 dark:bg-dark-primary/15" : "")">
+                                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">manage_accounts</span>
+                                <span>Usuários</span>
+                            </a>
+                        }
+                        @if (User.TemAcessoModulo(ModuloSistema.PerfilEmpresa))
+                        {
+                            <a asp-controller="Empresa" asp-action="Index" role="menuitem" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors @(IsMenuActive("Empresa") ? "text-light-primary dark:text-dark-primary bg-tint-info/60 dark:bg-dark-primary/15" : "")">
+                                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">storefront</span>
+                                <span>Perfil da Empresa</span>
+                            </a>
+                        }
                         <a asp-controller="Seguranca" asp-action="AlterarSenha" role="menuitem" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
                             <span class="material-symbols-outlined text-[19px]" aria-hidden="true">tune</span>
                             <span>Alterar Senha</span>
@@ -323,29 +340,61 @@
                 </a>
 
                 <nav aria-label="Menu do Sistema" class="flex flex-col items-center gap-1.5">
-                    <a asp-controller="Home" asp-action="Index" aria-label="Dashboard" title="Dashboard" aria-current="@(IsMenuActive("Home") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Home")">
-                        <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Home") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">dashboard</span>
-                    </a>
+                    @if (User.TemAcessoModulo(ModuloSistema.Dashboard))
+                    {
+                        <a asp-controller="Home" asp-action="Index" aria-label="Dashboard" title="Dashboard" aria-current="@(IsMenuActive("Home") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Home")">
+                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Home") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">dashboard</span>
+                        </a>
+                    }
 
-                    <a asp-controller="Clientes" asp-action="Index" aria-label="Clientes" title="Clientes" aria-current="@(IsMenuActive("Clientes") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Clientes")">
-                        <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Clientes") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">group</span>
-                    </a>
+                    @if (User.TemAcessoModulo(ModuloSistema.Clientes))
+                    {
+                        <a asp-controller="Clientes" asp-action="Index" aria-label="Clientes" title="Clientes" aria-current="@(IsMenuActive("Clientes") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Clientes")">
+                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Clientes") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">group</span>
+                        </a>
+                    }
 
-                    <a asp-controller="Veiculos" asp-action="Index" aria-label="Veículos" title="Veículos" aria-current="@(IsMenuActive("Veiculos") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Veiculos")">
-                        <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Veiculos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">directions_car</span>
-                    </a>
+                    @if (User.TemAcessoModulo(ModuloSistema.Veiculos))
+                    {
+                        <a asp-controller="Veiculos" asp-action="Index" aria-label="Veículos" title="Veículos" aria-current="@(IsMenuActive("Veiculos") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Veiculos")">
+                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Veiculos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">directions_car</span>
+                        </a>
+                    }
 
-                    <a asp-controller="Servicos" asp-action="Index" aria-label="Ordens de Serviço" title="Ordens de Serviço" aria-current="@(IsMenuActive("Servicos") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Servicos")">
-                        <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Servicos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">build</span>
-                    </a>
+                    @if (User.TemAcessoModulo(ModuloSistema.OrdensServico))
+                    {
+                        <a asp-controller="Servicos" asp-action="Index" aria-label="Ordens de Serviço" title="Ordens de Serviço" aria-current="@(IsMenuActive("Servicos") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Servicos")">
+                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Servicos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">build</span>
+                        </a>
+                    }
 
-                    <a asp-controller="Financeiro" asp-action="Index" aria-label="Financeiro" title="Financeiro" aria-current="@(IsMenuActive("Financeiro") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Financeiro")">
-                        <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Financeiro") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">account_balance_wallet</span>
-                    </a>
+                    @if (User.TemAcessoModulo(ModuloSistema.Financeiro))
+                    {
+                        <a asp-controller="Financeiro" asp-action="Index" aria-label="Financeiro" title="Financeiro" aria-current="@(IsMenuActive("Financeiro") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Financeiro")">
+                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Financeiro") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">account_balance_wallet</span>
+                        </a>
+                    }
 
-                    <a asp-controller="Estoque" asp-action="Index" aria-label="Estoque" title="Estoque" aria-current="@(IsMenuActive("Estoque") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Estoque")">
-                        <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Estoque") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">inventory_2</span>
-                    </a>
+                    @if (User.TemAcessoModulo(ModuloSistema.Estoque))
+                    {
+                        <a asp-controller="Estoque" asp-action="Index" aria-label="Estoque" title="Estoque" aria-current="@(IsMenuActive("Estoque") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Estoque")">
+                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Estoque") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">inventory_2</span>
+                        </a>
+                    }
+
+                    @if (User.TemAcessoModulo(ModuloSistema.Usuarios))
+                    {
+                        <a asp-controller="Usuarios" asp-action="Index" aria-label="Usuários e Permissões" title="Usuários e Permissões" aria-current="@(IsMenuActive("Usuarios") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Usuarios")">
+                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Usuarios") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">manage_accounts</span>
+                        </a>
+                    }
+
+                    @if (User.TemAcessoModulo(ModuloSistema.PerfilEmpresa))
+                    {
+                        <a asp-controller="Empresa" asp-action="Index" aria-label="Perfil da Empresa" title="Perfil da Empresa" aria-current="@(IsMenuActive("Empresa") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Empresa")">
+                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Empresa") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">storefront</span>
+                        </a>
+                    }
                 </nav>
             </div>
 
@@ -389,31 +438,46 @@
         </main>
 
         <!-- Bottom Mobile Navigation inside Azure Frame (visible < lg) -->
-        <nav aria-label="Menu Mobile" class="grid lg:hidden grid-cols-5 gap-1 rounded-xl bg-light-primary dark:bg-abyssal-900 px-1.5 py-1.5 text-light-on-primary shadow-sm shrink-0">
-            <a asp-controller="Home" asp-action="Index" aria-current="@(IsMenuActive("Home") ? "page" : null)" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Home")">
-                <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Home") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">dashboard</span>
-                <span class="font-label text-[11px] leading-4">Início</span>
-            </a>
+        <nav aria-label="Menu Mobile" class="flex lg:hidden items-center justify-around gap-1 rounded-xl bg-light-primary dark:bg-abyssal-900 px-1.5 py-1.5 text-light-on-primary shadow-sm shrink-0">
+            @if (User.TemAcessoModulo(ModuloSistema.Dashboard))
+            {
+                <a asp-controller="Home" asp-action="Index" aria-current="@(IsMenuActive("Home") ? "page" : null)" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Home")">
+                    <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Home") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">dashboard</span>
+                    <span class="font-label text-[11px] leading-4">Início</span>
+                </a>
+            }
 
-            <a asp-controller="Clientes" asp-action="Index" aria-current="@(IsMenuActive("Clientes") ? "page" : null)" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Clientes")">
-                <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Clientes") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">group</span>
-                <span class="font-label text-[11px] leading-4">Clientes</span>
-            </a>
+            @if (User.TemAcessoModulo(ModuloSistema.Clientes))
+            {
+                <a asp-controller="Clientes" asp-action="Index" aria-current="@(IsMenuActive("Clientes") ? "page" : null)" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Clientes")">
+                    <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Clientes") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">group</span>
+                    <span class="font-label text-[11px] leading-4">Clientes</span>
+                </a>
+            }
 
-            <a asp-controller="Servicos" asp-action="Index" aria-current="@(IsMenuActive("Servicos") ? "page" : null)" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Servicos")">
-                <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Servicos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">build</span>
-                <span class="font-label text-[11px] leading-4">O.S.</span>
-            </a>
+            @if (User.TemAcessoModulo(ModuloSistema.OrdensServico))
+            {
+                <a asp-controller="Servicos" asp-action="Index" aria-current="@(IsMenuActive("Servicos") ? "page" : null)" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Servicos")">
+                    <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Servicos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">build</span>
+                    <span class="font-label text-[11px] leading-4">O.S.</span>
+                </a>
+            }
 
-            <a asp-controller="Financeiro" asp-action="Index" aria-current="@(IsMenuActive("Financeiro") ? "page" : null)" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Financeiro")">
-                <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Financeiro") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">account_balance_wallet</span>
-                <span class="font-label text-[11px] leading-4">Caixa</span>
-            </a>
+            @if (User.TemAcessoModulo(ModuloSistema.Financeiro))
+            {
+                <a asp-controller="Financeiro" asp-action="Index" aria-current="@(IsMenuActive("Financeiro") ? "page" : null)" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Financeiro")">
+                    <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Financeiro") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">account_balance_wallet</span>
+                    <span class="font-label text-[11px] leading-4">Caixa</span>
+                </a>
+            }
 
-            <a asp-controller="Estoque" asp-action="Index" aria-current="@(IsMenuActive("Estoque") ? "page" : null)" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Estoque")">
-                <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Estoque") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">inventory_2</span>
-                <span class="font-label text-[11px] leading-4">Peças</span>
-            </a>
+            @if (User.TemAcessoModulo(ModuloSistema.Estoque))
+            {
+                <a asp-controller="Estoque" asp-action="Index" aria-current="@(IsMenuActive("Estoque") ? "page" : null)" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md transition-colors @GetMobileNavClass("Estoque")">
+                    <span class="material-symbols-outlined text-[20px]" style="@(IsMenuActive("Estoque") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">inventory_2</span>
+                    <span class="font-label text-[11px] leading-4">Peças</span>
+                </a>
+            }
         </nav>
     </div>
 

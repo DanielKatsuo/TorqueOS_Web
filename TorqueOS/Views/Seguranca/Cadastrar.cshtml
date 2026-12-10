@@ -5,13 +5,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <title>TorqueOS — Cadastro de Usuário</title>
+    <title>TorqueOS — Cadastrar Oficina</title>
     <partial name="_StitchHead" />
 </head>
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
-    <div class="min-h-screen flex bg-light-surface dark:bg-dark-surface">
-        <main class="flex-1 flex flex-col items-center justify-center p-gutter-lg">
-            <div class="w-full max-w-md flex flex-col items-center gap-gutter-lg">
+    <div class="min-h-[100dvh] flex bg-light-surface dark:bg-dark-surface">
+        <main class="flex-1 flex flex-col items-center justify-center p-gutter-md sm:p-gutter-lg">
+            <div class="w-full max-w-2xl flex flex-col items-center gap-gutter-lg my-4">
                 <div class="flex flex-col items-center text-center gap-2">
                     <img src="~/images/logo-detalhado.png" asp-append-version="true" alt="Logo TorqueOS" class="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_10px_24px_rgba(18,95,255,0.28)] dark:drop-shadow-[0_10px_28px_rgba(88,166,255,0.32)] select-none" />
                     <span class="font-headline text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-brand-azure-deep via-brand-azure to-brand-sky dark:from-brand-sky dark:via-brand-cyan dark:to-brand-ice bg-clip-text text-transparent">
@@ -19,11 +19,11 @@
                     </span>
                 </div>
 
-                <article class="w-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-xl shadow-[0_10px_30px_-10px_rgba(7,29,43,0.10)] border border-light-outline-variant/40 dark:border-dark-outline-variant">
+                <article class="w-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg sm:p-gutter-xl shadow-[0_10px_30px_-10px_rgba(7,29,43,0.10)] border border-light-outline-variant/40 dark:border-dark-outline-variant">
                     <header class="flex flex-col items-center text-center mb-gutter-lg">
-                        <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Criar Conta</h1>
+                        <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Cadastrar Nova Oficina</h1>
                         <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                            Cadastre-se para acessar o sistema.
+                            Informe os dados iniciais da sua empresa e crie a conta do administrador (proprietário).
                         </p>
                     </header>
 
@@ -37,48 +37,118 @@
                         </div>
                     }
 
-                    <form method="post" asp-action="Cadastrar" asp-controller="Seguranca" class="flex flex-col gap-gutter-md">
+                    <form method="post" asp-action="Cadastrar" asp-controller="Seguranca" class="flex flex-col gap-gutter-lg">
                         @Html.AntiForgeryToken()
 
-                        <div>
-                            <label asp-for="Nome" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Nome Completo</label>
-                            <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
-                                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">person</span>
-                                <input asp-for="Nome" type="text" placeholder="Seu nome completo" required autocomplete="name" spellcheck="false" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                        <!-- Seção 1: Dados da Oficina -->
+                        <section class="space-y-gutter-md">
+                            <div class="flex items-center gap-2 pb-2 border-b border-light-outline-variant/40 dark:border-dark-outline-variant">
+                                <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary" aria-hidden="true">storefront</span>
+                                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Dados da Oficina</h2>
                             </div>
-                            <span asp-validation-for="Nome" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
-                        </div>
 
-                        <div>
-                            <label asp-for="Email" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">E-mail Corporativo</label>
-                            <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
-                                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">alternate_email</span>
-                                <input asp-for="Email" type="email" placeholder="seuemail@exemplo.com" required autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="none" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                                <div class="sm:col-span-2">
+                                    <label asp-for="NomeFantasia" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Nome Fantasia *</label>
+                                    <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                        <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">business</span>
+                                        <input asp-for="NomeFantasia" type="text" placeholder="Ex.: Auto Center Precisão" required class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                                    </div>
+                                    <span asp-validation-for="NomeFantasia" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                                </div>
+
+                                <div>
+                                    <label asp-for="CNPJ" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">CNPJ / CPF</label>
+                                    <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                        <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">badge</span>
+                                        <input asp-for="CNPJ" type="text" placeholder="00.000.000/0001-00" class="w-full border-0 bg-transparent p-0 font-mono text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                                    </div>
+                                    <span asp-validation-for="CNPJ" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                                </div>
+
+                                <div>
+                                    <label asp-for="TelefoneEmpresa" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Telefone / WhatsApp</label>
+                                    <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                        <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">call</span>
+                                        <input asp-for="TelefoneEmpresa" type="tel" placeholder="(11) 99999-9999" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                                    </div>
+                                    <span asp-validation-for="TelefoneEmpresa" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                                </div>
+
+                                <div class="sm:col-span-2">
+                                    <label asp-for="EnderecoEmpresa" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Endereço</label>
+                                    <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                        <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">location_on</span>
+                                        <input asp-for="EnderecoEmpresa" type="text" placeholder="Rua, número e bairro" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label asp-for="CidadeEmpresa" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Cidade</label>
+                                    <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                        <input asp-for="CidadeEmpresa" type="text" placeholder="São Paulo" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label asp-for="EstadoEmpresa" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">UF</label>
+                                    <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                        <input asp-for="EstadoEmpresa" type="text" maxlength="2" placeholder="SP" class="w-full border-0 bg-transparent p-0 font-mono uppercase text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                                    </div>
+                                </div>
                             </div>
-                            <span asp-validation-for="Email" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
-                        </div>
+                        </section>
 
-                        <div>
-                            <label asp-for="Senha" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Senha</label>
-                            <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
-                                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">lock</span>
-                                <input asp-for="Senha" type="password" placeholder="••••••••••" required autocomplete="new-password" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                        <!-- Seção 2: Administrador (Dono) -->
+                        <section class="space-y-gutter-md">
+                            <div class="flex items-center gap-2 pb-2 border-b border-light-outline-variant/40 dark:border-dark-outline-variant">
+                                <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary" aria-hidden="true">admin_panel_settings</span>
+                                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Usuário Administrador (Proprietário)</h2>
                             </div>
-                            <span asp-validation-for="Senha" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
-                            <p class="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Mín. 8 caracteres com maiúscula, minúscula, número e símbolo.</p>
-                        </div>
 
-                        <div>
-                            <label asp-for="ConfirmarSenha" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Confirmar Senha</label>
-                            <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
-                                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">lock_reset</span>
-                                <input asp-for="ConfirmarSenha" type="password" placeholder="••••••••••" required autocomplete="new-password" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                                <div>
+                                    <label asp-for="Nome" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Nome Completo *</label>
+                                    <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                        <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">person</span>
+                                        <input asp-for="Nome" type="text" placeholder="Seu nome completo" required autocomplete="name" spellcheck="false" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                                    </div>
+                                    <span asp-validation-for="Nome" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                                </div>
+
+                                <div>
+                                    <label asp-for="Email" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">E-mail Corporativo *</label>
+                                    <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                        <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">alternate_email</span>
+                                        <input asp-for="Email" type="email" placeholder="contato@suaoficina.com.br" required autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="none" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                                    </div>
+                                    <span asp-validation-for="Email" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                                </div>
+
+                                <div>
+                                    <label asp-for="Senha" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Senha *</label>
+                                    <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                        <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">lock</span>
+                                        <input asp-for="Senha" type="password" placeholder="••••••••••" required autocomplete="new-password" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                                    </div>
+                                    <span asp-validation-for="Senha" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                                    <p class="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Mín. 8 caracteres com maiúscula, minúscula, número e símbolo.</p>
+                                </div>
+
+                                <div>
+                                    <label asp-for="ConfirmarSenha" class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Confirmar Senha *</label>
+                                    <div class="relative flex items-center rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 focus-within:border-light-primary dark:focus-within:border-dark-primary transition-colors">
+                                        <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm" aria-hidden="true">lock_reset</span>
+                                        <input asp-for="ConfirmarSenha" type="password" placeholder="••••••••••" required autocomplete="new-password" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+                                    </div>
+                                    <span asp-validation-for="ConfirmarSenha" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
+                                </div>
                             </div>
-                            <span asp-validation-for="ConfirmarSenha" class="text-light-error dark:text-dark-error text-body-sm mt-1 block"></span>
-                        </div>
+                        </section>
 
-                        <button type="submit" class="mt-gutter-xs w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-3 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container cursor-pointer">
-                            Concluir Cadastro
+                        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-3 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container cursor-pointer shadow-sm">
+                            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">rocket_launch</span>
+                            <span>Criar Oficina e Acessar Sistema</span>
                         </button>
                     </form>
 
@@ -90,7 +160,7 @@
                 </article>
 
                 <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">
-                    Ao cadastrar-se, você concorda com as políticas de segurança corporativas.
+                    Seus dados são isolados por empresa com proteção LGPD.
                 </p>
             </div>
         </main>

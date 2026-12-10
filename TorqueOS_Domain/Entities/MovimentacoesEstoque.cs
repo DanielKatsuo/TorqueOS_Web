@@ -10,10 +10,12 @@ namespace TorqueOS_Domain.Entities
         Ajuste = 3
     }
 
-    public class MovimentacoesEstoque
+    public class MovimentacoesEstoque : ITenantEntity
     {
         [Key]
         public int ID_Movimentacao { get; set; }
+        public int EmpresaId { get; set; }
+        public Empresa? Empresa { get; set; }
         public int ID_Peca { get; set; }
         public Pecas? Peca { get; set; }
         public TipoMovimentacao Tipo { get; set; }

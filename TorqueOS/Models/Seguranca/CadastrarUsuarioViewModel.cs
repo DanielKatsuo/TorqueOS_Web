@@ -4,6 +4,27 @@ namespace TorqueOS.Models.Seguranca
 {
     public class CadastrarUsuarioViewModel
     {
+        // Dados da Oficina (Empresa)
+        [Required(ErrorMessage = "O nome fantasia da oficina é obrigatório.")]
+        [StringLength(150, MinimumLength = 2, ErrorMessage = "O nome fantasia deve ter entre 2 e 150 caracteres.")]
+        public string NomeFantasia { get; set; } = string.Empty;
+
+        [StringLength(20, ErrorMessage = "O CNPJ/CPF deve ter no máximo 20 caracteres.")]
+        public string? CNPJ { get; set; }
+
+        [StringLength(30, ErrorMessage = "O telefone deve ter no máximo 30 caracteres.")]
+        public string? TelefoneEmpresa { get; set; }
+
+        [StringLength(250, ErrorMessage = "O endereço deve ter no máximo 250 caracteres.")]
+        public string? EnderecoEmpresa { get; set; }
+
+        [StringLength(100)]
+        public string? CidadeEmpresa { get; set; }
+
+        [StringLength(2)]
+        public string? EstadoEmpresa { get; set; }
+
+        // Dados do Administrador (Dono)
         [Required(ErrorMessage = "O nome é obrigatório.")]
         [StringLength(100, MinimumLength = 3, ErrorMessage = "O nome deve ter entre 3 e 100 caracteres.")]
         public string Nome { get; set; } = string.Empty;

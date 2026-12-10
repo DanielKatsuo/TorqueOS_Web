@@ -11,8 +11,13 @@ namespace TorqueOS_Domain.Interfaces.Services
             string? userAgent);
 
         Task<(bool Sucesso, string? Mensagem)> CadastrarUsuarioAsync(
-            CadastrarUsuarioDTO dto, 
-            string? ipAddress, 
+            CadastrarUsuarioDTO dto,
+            string? ipAddress,
+            string? userAgent);
+
+        Task<(bool Sucesso, string? Mensagem, UsuarioAutenticadoDTO? Usuario)> CadastrarOficinaAsync(
+            CadastrarUsuarioDTO dto,
+            string? ipAddress,
             string? userAgent);
 
         Task<(bool Sucesso, string? Mensagem, string? NovoSecurityStamp)> AlterarSenhaAsync(

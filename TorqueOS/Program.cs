@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using TorqueOS.Authorization;
 using TorqueOS.Models.Utils;
+using TorqueOS_Domain.Entities;
 using TorqueOS_Domain.Interfaces.Services;
 using TorqueOS_Infra.Data;
 using TorqueOS_Infra.Extensions;
@@ -22,6 +25,10 @@ if (!string.IsNullOrWhiteSpace(renderPort))
 }
 
 // Add services to the container.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITenantProvider, HttpTenantProvider>();
+builder.Services.AddScoped<IAuthorizationHandler, ModuloAuthorizationHandler>();
+
 builder.Services.AddControllersWithViews(options =>
 {
     options.ModelBinderProviders.Insert(0, new DecimalModelBinderProvider());
@@ -35,7 +42,7 @@ var cookieSecurePolicy = builder.Environment.IsDevelopment()
     ? CookieSecurePolicy.SameAsRequest
     : CookieSecurePolicy.Always;
 
-// Configuração de Autenticação via Cookie com revogação de sessão via SecurityStamp
+// Configuração de Autenticação via Cookie com validação de EmpresaId, IsDono e SecurityStamp
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -53,10 +60,18 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             OnValidatePrincipal = async context =>
             {
                 var userIdStr = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
-                var stampClaim = context.Principal?.FindFirstValue("SecurityStamp");
+                var empresaIdStr = context.Principal?.FindFirstValue(TorqueClaimTypes.EmpresaId);
+                var stampClaim = context.Principal?.FindFirstValue(TorqueClaimTypes.SecurityStamp);
                 var roleClaim = context.Principal?.FindFirstValue(ClaimTypes.Role);
+                var isDonoClaim = string.Equals(
+                    context.Principal?.FindFirstValue(TorqueClaimTypes.IsDono),
+                    "true",
+                    StringComparison.OrdinalIgnoreCase);
 
-                if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId) || string.IsNullOrEmpty(stampClaim))
+                if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId) ||
+                    string.IsNullOrEmpty(empresaIdStr) || !int.TryParse(empresaIdStr, out var empresaId) ||
+                    empresaId <= 0 ||
+                    string.IsNullOrEmpty(stampClaim))
                 {
                     context.RejectPrincipal();
                     await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -64,14 +79,30 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
                 }
 
                 var db = context.HttpContext.RequestServices.GetRequiredService<DataContext>();
-                var usuario = await db.Usuario.AsNoTracking()
+                var usuario = await db.Usuario
+                    .IgnoreQueryFilters()
+                    .AsNoTracking()
                     .Where(u => u.ID_Usuario == userId)
-                    .Select(u => new { u.Ativo, u.SecurityStamp, u.Perfil })
+                    .Select(u => new
+                    {
+                        u.Ativo,
+                        u.EmpresaId,
+                        EmpresaAtiva = u.Empresa != null && u.Empresa.Ativo,
+                        u.SecurityStamp,
+                        u.Perfil,
+                        u.IsDono
+                    })
                     .FirstOrDefaultAsync();
 
-                if (usuario == null || !usuario.Ativo ||
+                var perfilEsperado = usuario?.IsDono == true ? "Admin" : (usuario?.Perfil ?? "Operador");
+
+                if (usuario == null ||
+                    !usuario.Ativo ||
+                    !usuario.EmpresaAtiva ||
+                    usuario.EmpresaId != empresaId ||
+                    usuario.IsDono != isDonoClaim ||
                     !string.Equals(usuario.SecurityStamp, stampClaim, StringComparison.Ordinal) ||
-                    !string.Equals(usuario.Perfil ?? "Operador", roleClaim ?? "Operador", StringComparison.Ordinal))
+                    !string.Equals(perfilEsperado, roleClaim ?? "Operador", StringComparison.Ordinal))
                 {
                     context.RejectPrincipal();
                     await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -83,6 +114,13 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+
+    foreach (var modulo in ModuloSistemaHelper.Todos)
+    {
+        options.AddPolicy(
+            ModuloSistemaHelper.PolicyName(modulo),
+            policy => policy.Requirements.Add(new ModuloRequirement(modulo)));
+    }
 });
 
 builder.Services.AddAntiforgery(options =>

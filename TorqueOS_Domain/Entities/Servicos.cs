@@ -2,10 +2,12 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TorqueOS_Domain.Entities
 {
-    public class Servicos
+    public class Servicos : ITenantEntity
     {
         [Key]
         public int ID_Servico { get; set; }
+        public int EmpresaId { get; set; }
+        public Empresa? Empresa { get; set; }
         public Clientes? ID_Cliente { get; set; }
         public Veiculos? ID_Veiculo { get; set; }
         public int? Cod_Pedido { get; set; }

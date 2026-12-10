@@ -4,11 +4,13 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TorqueOS_Domain.Entities
 {
-    public class Clientes
+    public class Clientes : ITenantEntity
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public required int ID_Cliente { get; set; }
+        public int EmpresaId { get; set; }
+        public Empresa? Empresa { get; set; }
         [Key]
         public required string Nome { get; set; }
         [Key]

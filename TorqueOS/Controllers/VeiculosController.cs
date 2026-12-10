@@ -12,7 +12,7 @@ using TorqueOS_Infra.Data;
 
 namespace TorqueOS.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = "Modulo:Veiculos")]
     [Controller]
     public class VeiculosController(DataContext context, ILogger<VeiculosController> logger) : Controller
     {

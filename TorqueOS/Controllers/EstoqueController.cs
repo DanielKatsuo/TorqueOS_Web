@@ -16,7 +16,7 @@ using TorqueOS_Infra.Data;
 
 namespace TorqueOS.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = "Modulo:Estoque")]
     [Controller]
     public class EstoqueController(
         IPecasService pecasService,

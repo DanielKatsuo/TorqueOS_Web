@@ -15,7 +15,7 @@ using TorqueOS_Infra.Data;
 
 namespace TorqueOS.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "Modulo:Financeiro")]
     [Controller]
     public class FinanceiroController(
         IFinanceiroRepository financeiroRepository,

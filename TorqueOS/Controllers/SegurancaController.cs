@@ -4,10 +4,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using TorqueOS.Authorization;
 using TorqueOS.Models.Seguranca;
 using TorqueOS_Domain.DTOs.Seguranca;
+using TorqueOS_Domain.Entities;
 using TorqueOS_Domain.Interfaces.Services;
 
 namespace TorqueOS.Controllers
@@ -22,7 +25,7 @@ namespace TorqueOS.Controllers
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                return RedirectToAction("Index", "Home");
+                return RedirecionarParaPrimeiroModuloPermitido(User);
             }
 
             ViewData["ReturnUrl"] = returnUrl;
@@ -60,14 +63,14 @@ namespace TorqueOS.Controllers
                 return View(model);
             }
 
-            await EmitirCookieAutenticacaoAsync(usuario.IdUsuario, usuario.Nome, usuario.Email, usuario.Perfil, usuario.SecurityStamp, model.LembrarMe);
+            await EmitirCookieAutenticacaoAsync(usuario, model.LembrarMe);
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
                 return Redirect(returnUrl);
             }
 
-            return RedirectToAction("Index", "Home");
+            return RedirecionarParaPrimeiroModuloPermitido(usuario.IsDono, usuario.ModulosPermitidos);
         }
 
         [HttpPost]
@@ -90,7 +93,52 @@ namespace TorqueOS.Controllers
         [AllowAnonymous]
         public IActionResult Cadastrar()
         {
-            return RedirectToAction("Login", "Seguranca");
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirecionarParaPrimeiroModuloPermitido(User);
+            }
+
+            return View(new CadastrarUsuarioViewModel());
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cadastrar(CadastrarUsuarioViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+            var userAgent = Request.Headers.UserAgent.ToString();
+
+            var dto = new CadastrarUsuarioDTO
+            {
+                NomeFantasia = model.NomeFantasia,
+                CNPJ = model.CNPJ,
+                TelefoneEmpresa = model.TelefoneEmpresa,
+                EnderecoEmpresa = model.EnderecoEmpresa,
+                CidadeEmpresa = model.CidadeEmpresa,
+                EstadoEmpresa = model.EstadoEmpresa,
+                Nome = model.Nome,
+                Email = model.Email,
+                Senha = model.Senha,
+                ConfirmarSenha = model.ConfirmarSenha
+            };
+
+            var (sucesso, mensagem, usuario) = await _segurancaService.CadastrarOficinaAsync(dto, ipAddress, userAgent);
+
+            if (!sucesso || usuario == null)
+            {
+                ModelState.AddModelError(string.Empty, mensagem ?? "Não foi possível concluir o cadastro.");
+                return View(model);
+            }
+
+            await EmitirCookieAutenticacaoAsync(usuario, lembrarMe: false);
+            TempData["Sucesso"] = mensagem ?? "Oficina cadastrada com sucesso! Bem-vindo ao TorqueOS.";
+            return RedirectToAction("Index", "Home");
         }
 
         [HttpGet]
@@ -139,16 +187,29 @@ namespace TorqueOS.Controllers
                 return View(model);
             }
 
-            // Reemite o cookie atual com o novo SecurityStamp (demais sessões ficam imediatamente revogadas)
+            // Reemite o cookie atual preservando EmpresaId, IsDono e Módulos com o novo SecurityStamp
             if (!string.IsNullOrEmpty(novoSecurityStamp))
             {
-                await EmitirCookieAutenticacaoAsync(
-                    usuarioId,
-                    User.FindFirstValue(ClaimTypes.Name) ?? "Usuário",
-                    User.FindFirstValue(ClaimTypes.Email) ?? string.Empty,
-                    User.FindFirstValue(ClaimTypes.Role) ?? "Operador",
-                    novoSecurityStamp,
-                    lembrarMe: false);
+                var modulosAtuais = User.FindAll(TorqueClaimTypes.Modulo)
+                    .Select(c => Enum.TryParse<ModuloSistema>(c.Value, out var m) ? (ModuloSistema?)m : null)
+                    .Where(m => m.HasValue)
+                    .Select(m => m!.Value)
+                    .ToList();
+
+                var dtoAtualizado = new UsuarioAutenticadoDTO
+                {
+                    IdUsuario = usuarioId,
+                    EmpresaId = User.ObterEmpresaId() ?? 0,
+                    NomeEmpresa = User.ObterNomeEmpresa(),
+                    Nome = User.FindFirstValue(ClaimTypes.Name) ?? "Usuário",
+                    Email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty,
+                    Perfil = User.FindFirstValue(ClaimTypes.Role) ?? "Operador",
+                    IsDono = User.EhDono(),
+                    SecurityStamp = novoSecurityStamp,
+                    ModulosPermitidos = modulosAtuais
+                };
+
+                await EmitirCookieAutenticacaoAsync(dtoAtualizado, lembrarMe: false);
             }
 
             ViewBag.MensagemSucesso = "Sua senha foi alterada com sucesso e as demais sessões foram encerradas.";
@@ -236,22 +297,28 @@ namespace TorqueOS.Controllers
             return View();
         }
 
-        private async Task EmitirCookieAutenticacaoAsync(
-            int usuarioId,
-            string nome,
-            string email,
-            string perfil,
-            string securityStamp,
-            bool lembrarMe)
+        private async Task EmitirCookieAutenticacaoAsync(UsuarioAutenticadoDTO usuario, bool lembrarMe)
         {
             var claims = new List<Claim>
             {
-                new(ClaimTypes.NameIdentifier, usuarioId.ToString()),
-                new(ClaimTypes.Name, nome),
-                new(ClaimTypes.Email, email),
-                new(ClaimTypes.Role, perfil),
-                new("SecurityStamp", securityStamp)
+                new(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
+                new(ClaimTypes.Name, usuario.Nome),
+                new(ClaimTypes.Email, usuario.Email),
+                new(ClaimTypes.Role, usuario.IsDono ? "Admin" : usuario.Perfil),
+                new(TorqueClaimTypes.EmpresaId, usuario.EmpresaId.ToString()),
+                new(TorqueClaimTypes.NomeEmpresa, usuario.NomeEmpresa ?? "TorqueOS"),
+                new(TorqueClaimTypes.IsDono, usuario.IsDono ? "true" : "false"),
+                new(TorqueClaimTypes.SecurityStamp, usuario.SecurityStamp)
             };
+
+            var modulos = usuario.IsDono
+                ? ModuloSistemaHelper.Todos
+                : (IReadOnlyCollection<ModuloSistema>)(usuario.ModulosPermitidos ?? new List<ModuloSistema>());
+
+            foreach (var modulo in modulos.Distinct())
+            {
+                claims.Add(new Claim(TorqueClaimTypes.Modulo, modulo.ToString()));
+            }
 
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             var authProperties = new AuthenticationProperties
@@ -266,6 +333,34 @@ namespace TorqueOS.Controllers
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(claimsIdentity),
                 authProperties);
+        }
+
+        private IActionResult RedirecionarParaPrimeiroModuloPermitido(ClaimsPrincipal user)
+        {
+            if (user.TemAcessoModulo(ModuloSistema.Dashboard)) return RedirectToAction("Index", "Home");
+            if (user.TemAcessoModulo(ModuloSistema.OrdensServico)) return RedirectToAction("Index", "Servicos");
+            if (user.TemAcessoModulo(ModuloSistema.Clientes)) return RedirectToAction("Index", "Clientes");
+            if (user.TemAcessoModulo(ModuloSistema.Veiculos)) return RedirectToAction("Index", "Veiculos");
+            if (user.TemAcessoModulo(ModuloSistema.Estoque)) return RedirectToAction("Index", "Estoque");
+            if (user.TemAcessoModulo(ModuloSistema.Financeiro)) return RedirectToAction("Index", "Financeiro");
+            if (user.TemAcessoModulo(ModuloSistema.Usuarios)) return RedirectToAction("Index", "Usuarios");
+            if (user.TemAcessoModulo(ModuloSistema.PerfilEmpresa)) return RedirectToAction("Index", "Empresa");
+            return RedirectToAction("AlterarSenha", "Seguranca");
+        }
+
+        private IActionResult RedirecionarParaPrimeiroModuloPermitido(bool isDono, IEnumerable<ModuloSistema> modulos)
+        {
+            if (isDono) return RedirectToAction("Index", "Home");
+            var set = modulos.ToHashSet();
+            if (set.Contains(ModuloSistema.Dashboard)) return RedirectToAction("Index", "Home");
+            if (set.Contains(ModuloSistema.OrdensServico)) return RedirectToAction("Index", "Servicos");
+            if (set.Contains(ModuloSistema.Clientes)) return RedirectToAction("Index", "Clientes");
+            if (set.Contains(ModuloSistema.Veiculos)) return RedirectToAction("Index", "Veiculos");
+            if (set.Contains(ModuloSistema.Estoque)) return RedirectToAction("Index", "Estoque");
+            if (set.Contains(ModuloSistema.Financeiro)) return RedirectToAction("Index", "Financeiro");
+            if (set.Contains(ModuloSistema.Usuarios)) return RedirectToAction("Index", "Usuarios");
+            if (set.Contains(ModuloSistema.PerfilEmpresa)) return RedirectToAction("Index", "Empresa");
+            return RedirectToAction("AlterarSenha", "Seguranca");
         }
     }
 }

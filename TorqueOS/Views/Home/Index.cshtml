@@ -38,11 +38,14 @@
                 </p>
             </div>
 
-            <a asp-controller="Servicos" asp-action="Cadastrar" class="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-primary text-light-on-primary px-gutter-md md:px-gutter-lg py-2 md:py-2.5 font-label text-label-sm md:text-label-lg transition-colors duration-state-change hover:bg-light-primary-container shadow-sm shrink-0 whitespace-nowrap">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
-                <span class="sm:hidden">Nova O.S.</span>
-                <span class="hidden sm:inline">Nova Ordem de Serviço</span>
-            </a>
+            @if (User.TemAcessoModulo(ModuloSistema.OrdensServico))
+            {
+                <a asp-controller="Servicos" asp-action="Cadastrar" class="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-primary text-light-on-primary px-gutter-md md:px-gutter-lg py-2 md:py-2.5 font-label text-label-sm md:text-label-lg transition-colors duration-state-change hover:bg-light-primary-container shadow-sm shrink-0 whitespace-nowrap">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                    <span class="sm:hidden">Nova O.S.</span>
+                    <span class="hidden sm:inline">Nova Ordem de Serviço</span>
+                </a>
+            }
         </header>
 
         <!-- Mobile Quick Global Search (visible < lg) -->
@@ -85,15 +88,24 @@
 
                 <!-- Quick Links -->
                 <div class="flex flex-wrap items-center gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant/40 dark:border-dark-outline-variant">
-                    <a href="/Clientes/Cadastrar" class="px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high font-label text-label-sm text-light-primary dark:text-dark-primary hover:bg-light-primary hover:text-light-on-primary transition-colors">
-                        + Cliente
-                    </a>
-                    <a href="/Veiculos/Cadastrar" class="px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high font-label text-label-sm text-light-primary dark:text-dark-primary hover:bg-light-primary hover:text-light-on-primary transition-colors">
-                        + Veículo
-                    </a>
-                    <a href="/Financeiro" class="px-3 py-1.5 rounded-full bg-tint-success dark:bg-dark-secondary-container/25 font-label text-label-sm text-status-success dark:text-dark-secondary hover:opacity-90 transition-opacity">
-                        Fluxo Financeiro
-                    </a>
+                    @if (User.TemAcessoModulo(ModuloSistema.Clientes))
+                    {
+                        <a href="/Clientes/Cadastrar" class="px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high font-label text-label-sm text-light-primary dark:text-dark-primary hover:bg-light-primary hover:text-light-on-primary transition-colors">
+                            + Cliente
+                        </a>
+                    }
+                    @if (User.TemAcessoModulo(ModuloSistema.Veiculos))
+                    {
+                        <a href="/Veiculos/Cadastrar" class="px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high font-label text-label-sm text-light-primary dark:text-dark-primary hover:bg-light-primary hover:text-light-on-primary transition-colors">
+                            + Veículo
+                        </a>
+                    }
+                    @if (User.TemAcessoModulo(ModuloSistema.Financeiro))
+                    {
+                        <a href="/Financeiro" class="px-3 py-1.5 rounded-full bg-tint-success dark:bg-dark-secondary-container/25 font-label text-label-sm text-status-success dark:text-dark-secondary hover:opacity-90 transition-opacity">
+                            Fluxo Financeiro
+                        </a>
+                    }
                 </div>
             </article>
 

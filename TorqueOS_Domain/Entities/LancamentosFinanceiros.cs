@@ -27,9 +27,11 @@ namespace TorqueOS_Domain.Entities
         Outro = 7
     }
 
-    public class LancamentosFinanceiros
+    public class LancamentosFinanceiros : ITenantEntity
     {
         public int ID_Lancamento { get; set; }
+        public int EmpresaId { get; set; }
+        public Empresa? Empresa { get; set; }
         public TipoLancamento Tipo { get; set; } = TipoLancamento.Receita;
         public string Descricao { get; set; } = string.Empty;
         public decimal Valor { get; set; }

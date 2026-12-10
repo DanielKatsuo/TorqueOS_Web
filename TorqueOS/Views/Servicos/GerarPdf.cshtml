@@ -4,6 +4,16 @@
     Layout = null;
     var itens = ViewBag.Itens as List<TorqueOS_Domain.Entities.ItensServico> ?? new List<TorqueOS_Domain.Entities.ItensServico>();
     var valorTotal = ViewBag.ValorTotal as decimal? ?? 0;
+    var empresa = ViewBag.Empresa as TorqueOS_Domain.DTOs.Empresa.EmpresaPerfilDTO;
+    var nomeEmpresa = !string.IsNullOrWhiteSpace(empresa?.NomeFantasia) ? empresa.NomeFantasia : "TorqueOS";
+    var enderecoPartes = new[] { empresa?.Endereco, empresa?.Cidade, empresa?.Estado, empresa?.CEP }
+        .Where(x => !string.IsNullOrWhiteSpace(x))
+        .ToList();
+    var enderecoCompleto = string.Join(" · ", enderecoPartes);
+    var linhasGarantia = (!string.IsNullOrWhiteSpace(empresa?.TermoGarantiaPadrao)
+            ? empresa.TermoGarantiaPadrao
+            : "Garantia legal de 90 (noventa) dias para peças e serviços conforme o Art. 26 do CDC.\nA garantia não cobre avarias decorrentes de mau uso, acidentes ou intervenção de terceiros.\nVeículo inspecionado e liberado mediante teste de rodagem e conferência dos itens descritos.")
+        .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     // Cálculo de subtotais de Peças vs Serviços
     var totalPecas = itens.Where(i => (i.Tipo?.ToLower().Contains("peça") == true || i.Tipo?.ToLower().Contains("peca") == true || i.Tipo?.ToLower().Contains("prod") == true)).Sum(i => (i.Quantidade ?? 0) * (i.Valor_Unitario ?? 0));
@@ -43,7 +53,7 @@
     var veiculoDesc = $"{Model.ID_Veiculo?.Marca} {Model.ID_Veiculo?.Modelo}".Trim();
     var msgWhatsapp = Uri.EscapeDataString(
         $"Olá, {Model.ID_Cliente?.Nome}!\n\n" +
-        $"Segue a sua *Ordem de Serviço #{Model.ID_Servico:D5}* na *TorqueOS*:\n" +
+        $"Segue a sua *Ordem de Serviço #{Model.ID_Servico:D5}* na *{nomeEmpresa}*:\n" +
         $"🚗 *Veículo:* {veiculoDesc} (Placa: {Model.ID_Veiculo?.Placa})\n" +
         $"📅 *Data Entrada:* {Model.Dt_Entrada:dd/MM/yyyy}\n" +
         $"📊 *Status:* {statusText}\n" +
@@ -65,7 +75,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ordem de Serviço #@Model.ID_Servico.ToString("D5") — TorqueOS</title>
+    <title>Ordem de Serviço #@Model.ID_Servico.ToString("D5") — @nomeEmpresa</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" asp-append-version="true" />
     <link rel="alternate icon" href="~/favicon.ico" asp-append-version="true" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -190,14 +200,39 @@
     <div class="document-sheet">
         <div>
             <!-- Cabeçalho Executivo -->
-            <header class="flex justify-between items-start pb-6 border-b-2 border-slate-900 mb-6">
+            <header class="flex justify-between items-start pb-6 border-b-2 border-slate-900 mb-6 gap-4">
                 <div>
-                    <div class="mb-2 flex items-center gap-2.5">
-                        <partial name="_Logo" model='"h-9 w-9 text-[#125FFF]"' />
-                        <span class="font-display text-2xl font-bold text-[#071D2B] tracking-tight">TorqueOS</span>
+                    <div class="mb-2 flex items-center gap-3">
+                        @if (!string.IsNullOrWhiteSpace(empresa?.LogoUrl))
+                        {
+                            <img src="@empresa.LogoUrl" alt="Logo @nomeEmpresa" class="h-11 max-w-[140px] object-contain" />
+                        }
+                        else
+                        {
+                            <partial name="_Logo" model='"h-9 w-9 text-[#125FFF]"' />
+                        }
+                        <div>
+                            <span class="font-display text-2xl font-bold text-[#071D2B] tracking-tight block leading-tight">@nomeEmpresa</span>
+                            @if (!string.IsNullOrWhiteSpace(empresa?.RazaoSocial) && !string.Equals(empresa.RazaoSocial, nomeEmpresa, StringComparison.OrdinalIgnoreCase))
+                            {
+                                <span class="text-[11px] font-medium text-slate-500 block">@empresa.RazaoSocial</span>
+                            }
+                        </div>
                     </div>
-                    <p class="text-xs font-semibold tracking-wider text-slate-500 uppercase">Centro Automotivo & Gestão Especializada</p>
-                    <p class="text-xs text-slate-400 mt-0.5">Soluções completas em mecânica, elétrica e manutenção preventiva</p>
+                    @if (!string.IsNullOrWhiteSpace(empresa?.CNPJ))
+                    {
+                        <p class="text-xs font-mono font-semibold text-slate-600">CNPJ/CPF: @empresa.CNPJ</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(enderecoCompleto))
+                    {
+                        <p class="text-xs text-slate-500 mt-0.5">@enderecoCompleto</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(empresa?.Telefone) || !string.IsNullOrWhiteSpace(empresa?.Email))
+                    {
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            @string.Join(" · ", new[] { empresa?.Telefone, empresa?.Email }.Where(x => !string.IsNullOrWhiteSpace(x)))
+                        </p>
+                    }
                 </div>
                 <div class="text-right">
                     <div class="inline-block">
@@ -394,9 +429,10 @@
                         Termos de Garantia e Observações
                     </h3>
                     <ul class="space-y-1.5 text-[11px] leading-relaxed text-slate-600 list-disc list-inside">
-                        <li>Garantia legal de <strong>90 (noventa) dias</strong> para peças e serviços conforme o Art. 26 do CDC.</li>
-                        <li>A garantia não cobre avarias decorrentes de mau uso, acidentes ou intervenção de terceiros.</li>
-                        <li>Veículo inspecionado e liberado mediante teste de rodagem e conferência dos itens descritos.</li>
+                        @foreach (var linha in linhasGarantia)
+                        {
+                            <li>@linha</li>
+                        }
                     </ul>
                 </div>
 
@@ -451,7 +487,7 @@
                 <div class="col-span-5 text-center">
                     <div class="border-b border-slate-400 w-full mb-2"></div>
                     <p class="text-xs font-bold text-slate-800">Responsável Técnico / Oficina</p>
-                    <p class="text-[10px] text-slate-500">TorqueOS Gestão Automotiva</p>
+                    <p class="text-[10px] text-slate-500">@nomeEmpresa</p>
                 </div>
 
                 <!-- Selo de Validação Local (sem envio de dados a APIs externas) -->
@@ -472,7 +508,7 @@
 
             <!-- Rodapé Institucional -->
             <div class="flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-200 pt-3">
-                <span>TorqueOS - Sistema de Gestão para Oficinas e Frotas</span>
+                <span>@nomeEmpresa · Emitido via TorqueOS</span>
                 <span>Documento emitido eletronicamente em @DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")</span>
             </div>
         </footer>

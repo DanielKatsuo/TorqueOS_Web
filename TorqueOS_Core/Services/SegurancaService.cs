@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using System;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -21,6 +22,10 @@ namespace TorqueOS_Services.Services
 
         private const string MensagemCredenciaisInvalidas = "E-mail ou senha inválidos.";
         private const string MensagemRecuperacaoNeutra = "Se o e-mail informado estiver cadastrado e ativo, as instruções de redefinição serão enviadas.";
+        private const string TermoGarantiaDefault =
+            "Garantia legal de 90 (noventa) dias para peças e serviços conforme o Art. 26 do CDC.\n" +
+            "A garantia não cobre avarias decorrentes de mau uso, acidentes ou intervenção de terceiros.\n" +
+            "Veículo inspecionado e liberado mediante teste de rodagem e conferência dos itens descritos.";
 
         public async Task<(bool Sucesso, string? Mensagem, UsuarioAutenticadoDTO? Usuario)> AutenticarAsync(
             LoginDTO dto,
@@ -33,13 +38,13 @@ namespace TorqueOS_Services.Services
 
                 if (usuario == null)
                 {
-                    await RegistrarAuditoriaSeguraAsync(null, dto.Email, false, "Usuário não encontrado.", ipAddress, userAgent);
+                    await RegistrarAuditoriaSeguraAsync(null, null, dto.Email, false, "Usuário não encontrado.", ipAddress, userAgent);
                     return (false, MensagemCredenciaisInvalidas, null);
                 }
 
-                if (!usuario.Ativo)
+                if (!usuario.Ativo || usuario.Empresa == null || !usuario.Empresa.Ativo)
                 {
-                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, dto.Email, false, "Usuário inativo.", ipAddress, userAgent);
+                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, usuario.EmpresaId, dto.Email, false, "Usuário ou empresa inativos.", ipAddress, userAgent);
                     return (false, MensagemCredenciaisInvalidas, null);
                 }
 
@@ -48,6 +53,7 @@ namespace TorqueOS_Services.Services
                     var tempoRestante = Math.Ceiling((usuario.BloqueioAte.Value.ToUniversalTime() - DateTime.UtcNow).TotalMinutes);
                     await RegistrarAuditoriaSeguraAsync(
                         usuario.ID_Usuario,
+                        usuario.EmpresaId,
                         dto.Email,
                         false,
                         $"Conta bloqueada temporariamente ({tempoRestante} min restantes).",
@@ -70,12 +76,12 @@ namespace TorqueOS_Services.Services
                         _logger.LogError(lockoutEx, "Falha ao registrar tentativa de login falha (lockout) para o usuário ID {UsuarioId}.", usuario.ID_Usuario);
                     }
 
-                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, dto.Email, false, "Senha incorreta.", ipAddress, userAgent);
+                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, usuario.EmpresaId, dto.Email, false, "Senha incorreta.", ipAddress, userAgent);
                     return (false, MensagemCredenciaisInvalidas, null);
                 }
 
                 await _usuarioRepo.AtualizarUltimoLoginAsync(usuario.ID_Usuario);
-                await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, dto.Email, true, null, ipAddress, userAgent);
+                await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, usuario.EmpresaId, dto.Email, true, null, ipAddress, userAgent);
 
                 // Retenção LGPD: expurgo automático de logs de acesso com mais de 14 dias
                 try
@@ -91,14 +97,22 @@ namespace TorqueOS_Services.Services
                     ? await _usuarioRepo.RotacionarSecurityStampAsync(usuario.ID_Usuario)
                     : usuario.SecurityStamp;
 
+                var modulosPermitidos = usuario.IsDono
+                    ? ModuloSistemaHelper.Todos.ToList()
+                    : usuario.Permissoes.Where(p => p.PodeAcessar).Select(p => p.Modulo).Distinct().ToList();
+
                 var usuarioAutenticado = new UsuarioAutenticadoDTO
                 {
                     IdUsuario = usuario.ID_Usuario,
+                    EmpresaId = usuario.EmpresaId,
+                    NomeEmpresa = usuario.Empresa.NomeFantasia,
                     Nome = usuario.Nome ?? "Usuário",
                     Email = usuario.Email ?? string.Empty,
-                    Perfil = usuario.Perfil ?? "Operador",
+                    Perfil = usuario.IsDono ? "Admin" : (usuario.Perfil ?? "Operador"),
+                    IsDono = usuario.IsDono,
                     LembrarMe = dto.LembrarMe,
-                    SecurityStamp = securityStamp
+                    SecurityStamp = securityStamp,
+                    ModulosPermitidos = modulosPermitidos
                 };
 
                 return (true, null, usuarioAutenticado);
@@ -115,36 +129,86 @@ namespace TorqueOS_Services.Services
             string? ipAddress,
             string? userAgent)
         {
+            var (sucesso, mensagem, _) = await CadastrarOficinaAsync(dto, ipAddress, userAgent);
+            return (sucesso, mensagem);
+        }
+
+        public async Task<(bool Sucesso, string? Mensagem, UsuarioAutenticadoDTO? Usuario)> CadastrarOficinaAsync(
+            CadastrarUsuarioDTO dto,
+            string? ipAddress,
+            string? userAgent)
+        {
             try
             {
-                var jaExiste = await _usuarioRepo.EmailJaExisteAsync(dto.Email);
+                var emailNormalizado = dto.Email.Trim().ToLower();
+                var jaExiste = await _usuarioRepo.EmailJaExisteAsync(emailNormalizado);
                 if (jaExiste)
                 {
-                    return (false, "Já existe um usuário cadastrado com este e-mail.");
+                    return (false, "Já existe uma conta cadastrada com este e-mail.", null);
                 }
 
-                var senhaHash = _passwordHasher.HashPassword(dto.Senha);
-
-                var novoUsuario = new Usuarios
+                var empresa = new Empresa
                 {
-                    Nome = dto.Nome.Trim(),
-                    Email = dto.Email.Trim().ToLower(),
-                    SenhaHash = senhaHash,
+                    NomeFantasia = dto.NomeFantasia.Trim(),
+                    RazaoSocial = dto.NomeFantasia.Trim(),
+                    CNPJ = string.IsNullOrWhiteSpace(dto.CNPJ) ? null : dto.CNPJ.Trim(),
+                    Telefone = string.IsNullOrWhiteSpace(dto.TelefoneEmpresa) ? null : dto.TelefoneEmpresa.Trim(),
+                    Email = emailNormalizado,
+                    Endereco = string.IsNullOrWhiteSpace(dto.EnderecoEmpresa) ? null : dto.EnderecoEmpresa.Trim(),
+                    Cidade = string.IsNullOrWhiteSpace(dto.CidadeEmpresa) ? null : dto.CidadeEmpresa.Trim(),
+                    Estado = string.IsNullOrWhiteSpace(dto.EstadoEmpresa) ? null : dto.EstadoEmpresa.Trim().ToUpper(),
+                    TermoGarantiaPadrao = TermoGarantiaDefault,
                     Ativo = true,
-                    DataCadastro = DateTime.UtcNow,
-                    Perfil = "Operador",
-                    SecurityStamp = Guid.NewGuid().ToString("N")
+                    DataCriacao = DateTime.UtcNow
                 };
 
-                await _usuarioRepo.Add(novoUsuario);
-                await RegistrarAuditoriaSeguraAsync(novoUsuario.ID_Usuario, novoUsuario.Email, true, "Cadastro de nova conta realizado.", ipAddress, userAgent);
+                var securityStamp = Guid.NewGuid().ToString("N");
+                var dono = new Usuarios
+                {
+                    Nome = dto.Nome.Trim(),
+                    Email = emailNormalizado,
+                    SenhaHash = _passwordHasher.HashPassword(dto.Senha),
+                    Ativo = true,
+                    IsDono = true,
+                    Perfil = "Admin",
+                    DataCadastro = DateTime.UtcNow,
+                    SecurityStamp = securityStamp
+                };
 
-                return (true, null);
+                var (empresaCriada, donoCriado) = await _usuarioRepo.CriarOficinaComDonoTransacionalAsync(
+                    empresa,
+                    dono,
+                    ModuloSistemaHelper.Todos);
+
+                await RegistrarAuditoriaSeguraAsync(
+                    donoCriado.ID_Usuario,
+                    empresaCriada.Id,
+                    donoCriado.Email ?? emailNormalizado,
+                    true,
+                    "Cadastro de nova oficina e administrador (Dono) realizado.",
+                    ipAddress,
+                    userAgent);
+
+                var autenticado = new UsuarioAutenticadoDTO
+                {
+                    IdUsuario = donoCriado.ID_Usuario,
+                    EmpresaId = empresaCriada.Id,
+                    NomeEmpresa = empresaCriada.NomeFantasia,
+                    Nome = donoCriado.Nome ?? dto.Nome.Trim(),
+                    Email = donoCriado.Email ?? emailNormalizado,
+                    Perfil = "Admin",
+                    IsDono = true,
+                    LembrarMe = false,
+                    SecurityStamp = securityStamp,
+                    ModulosPermitidos = ModuloSistemaHelper.Todos.ToList()
+                };
+
+                return (true, "Oficina e conta administrativa criadas com sucesso!", autenticado);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Erro ao cadastrar novo usuário.");
-                return (false, "Não foi possível concluir o cadastro no momento.");
+                _logger.LogError(ex, "Erro ao cadastrar nova oficina e usuário administrador.");
+                return (false, "Não foi possível concluir o cadastro no momento.", null);
             }
         }
 
@@ -156,7 +220,7 @@ namespace TorqueOS_Services.Services
         {
             try
             {
-                var usuario = await _usuarioRepo.GetById(usuarioId);
+                var usuario = await _usuarioRepo.ObterPorIdComPermissoesAsync(usuarioId, ignorarFiltroTenant: true);
                 if (usuario == null || !usuario.Ativo)
                 {
                     return (false, "Usuário não encontrado ou inativo.", null);
@@ -165,7 +229,7 @@ namespace TorqueOS_Services.Services
                 var senhaAtualValida = _passwordHasher.VerifyPassword(usuario.SenhaHash ?? string.Empty, dto.SenhaAtual);
                 if (!senhaAtualValida)
                 {
-                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, usuario.Email ?? string.Empty, false, "Tentativa falha de alteração de senha (senha atual incorreta).", ipAddress, userAgent);
+                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, usuario.EmpresaId, usuario.Email ?? string.Empty, false, "Tentativa falha de alteração de senha (senha atual incorreta).", ipAddress, userAgent);
                     return (false, "A senha atual informada está incorreta.", null);
                 }
 
@@ -178,8 +242,8 @@ namespace TorqueOS_Services.Services
                 var novoHash = _passwordHasher.HashPassword(dto.NovaSenha);
                 await _usuarioRepo.AtualizarSenhaAsync(usuario.ID_Usuario, novoHash);
 
-                var atualizado = await _usuarioRepo.GetById(usuario.ID_Usuario);
-                await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, usuario.Email ?? string.Empty, true, "Alteração de senha concluída e sessões anteriores revogadas.", ipAddress, userAgent);
+                var atualizado = await _usuarioRepo.ObterPorIdComPermissoesAsync(usuario.ID_Usuario, ignorarFiltroTenant: true);
+                await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, usuario.EmpresaId, usuario.Email ?? string.Empty, true, "Alteração de senha concluída e sessões anteriores revogadas.", ipAddress, userAgent);
 
                 return (true, "Senha alterada com sucesso!", atualizado?.SecurityStamp);
             }
@@ -200,11 +264,10 @@ namespace TorqueOS_Services.Services
                 var usuario = await _usuarioRepo.ObterPorEmailAsync(dto.Email);
                 if (usuario == null || !usuario.Ativo)
                 {
-                    await RegistrarAuditoriaSeguraAsync(usuario?.ID_Usuario, dto.Email, false, "Solicitação de recuperação para conta inexistente ou inativa.", ipAddress, userAgent);
+                    await RegistrarAuditoriaSeguraAsync(usuario?.ID_Usuario, usuario?.EmpresaId, dto.Email, false, "Solicitação de recuperação para conta inexistente ou inativa.", ipAddress, userAgent);
                     return (true, MensagemRecuperacaoNeutra);
                 }
 
-                // Gera token seguro de 32 bytes e armazena apenas o hash SHA-256 no banco
                 var tokenBytes = RandomNumberGenerator.GetBytes(32);
                 var tokenBruto = Convert.ToHexString(tokenBytes).ToLower();
                 var tokenHash = ComputarHashSha256(tokenBruto);
@@ -214,14 +277,14 @@ namespace TorqueOS_Services.Services
 
                 await RegistrarAuditoriaSeguraAsync(
                     usuario.ID_Usuario,
+                    usuario.EmpresaId,
                     dto.Email,
                     true,
                     "Solicitação de redefinição de senha gerada.",
                     ipAddress,
                     userAgent);
 
-                // O token NUNCA é retornado na resposta HTTP. Deve ser entregue apenas via canal out-of-band (SMTP/E-mail).
-                _logger.LogInformation("Token de recuperação de senha gerado para usuário ID {UsuarioId} (expira em {Expiracao:u}). Configure um serviço SMTP (IEmailSender) para entrega out-of-band.", usuario.ID_Usuario, expiracao);
+                _logger.LogInformation("Token de recuperação de senha gerado para usuário ID {UsuarioId} (expira em {Expiracao:u}).", usuario.ID_Usuario, expiracao);
 
                 return (true, MensagemRecuperacaoNeutra);
             }
@@ -242,7 +305,7 @@ namespace TorqueOS_Services.Services
                 var usuario = await _usuarioRepo.ObterPorEmailAsync(dto.Email);
                 if (usuario == null || !usuario.Ativo || string.IsNullOrEmpty(usuario.TokenRecuperacao))
                 {
-                    await RegistrarAuditoriaSeguraAsync(usuario?.ID_Usuario, dto.Email, false, "Tentativa de redefinição com e-mail/token inválido ou conta inativa.", ipAddress, userAgent);
+                    await RegistrarAuditoriaSeguraAsync(usuario?.ID_Usuario, usuario?.EmpresaId, dto.Email, false, "Tentativa de redefinição com e-mail/token inválido ou conta inativa.", ipAddress, userAgent);
                     return (false, "Link de redefinição inválido ou já utilizado.");
                 }
 
@@ -253,14 +316,14 @@ namespace TorqueOS_Services.Services
                 if (hashArmazenadoBytes.Length != hashFornecidoBytes.Length ||
                     !CryptographicOperations.FixedTimeEquals(hashArmazenadoBytes, hashFornecidoBytes))
                 {
-                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, dto.Email, false, "Token de redefinição de senha inválido.", ipAddress, userAgent);
+                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, usuario.EmpresaId, dto.Email, false, "Token de redefinição de senha inválido.", ipAddress, userAgent);
                     return (false, "Link de redefinição inválido ou já utilizado.");
                 }
 
                 if (!usuario.TokenRecuperacaoExpiracao.HasValue || usuario.TokenRecuperacaoExpiracao.Value.ToUniversalTime() < DateTime.UtcNow)
                 {
                     await _usuarioRepo.LimparTokenRecuperacaoAsync(usuario.ID_Usuario);
-                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, dto.Email, false, "Token de redefinição de senha expirado.", ipAddress, userAgent);
+                    await RegistrarAuditoriaSeguraAsync(usuario.ID_Usuario, usuario.EmpresaId, dto.Email, false, "Token de redefinição de senha expirado.", ipAddress, userAgent);
                     return (false, "O link de redefinição expirou. Solicite um novo link.");
                 }
 
@@ -269,6 +332,7 @@ namespace TorqueOS_Services.Services
 
                 await RegistrarAuditoriaSeguraAsync(
                     usuario.ID_Usuario,
+                    usuario.EmpresaId,
                     usuario.Email ?? string.Empty,
                     true,
                     "Redefinição de senha concluída com sucesso e sessões revogadas.",
@@ -290,10 +354,13 @@ namespace TorqueOS_Services.Services
             string? ipAddress,
             string? userAgent)
         {
+            int? empresaId = null;
             if (usuarioId.HasValue)
             {
                 try
                 {
+                    var usuario = await _usuarioRepo.ObterPorIdComPermissoesAsync(usuarioId.Value, ignorarFiltroTenant: true);
+                    empresaId = usuario?.EmpresaId;
                     await _usuarioRepo.RotacionarSecurityStampAsync(usuarioId.Value);
                 }
                 catch (Exception ex)
@@ -302,11 +369,12 @@ namespace TorqueOS_Services.Services
                 }
             }
 
-            await RegistrarAuditoriaSeguraAsync(usuarioId, email ?? string.Empty, true, "Logout realizado.", ipAddress, userAgent);
+            await RegistrarAuditoriaSeguraAsync(usuarioId, empresaId, email ?? string.Empty, true, "Logout realizado.", ipAddress, userAgent);
         }
 
         private async Task RegistrarAuditoriaSeguraAsync(
             int? usuarioId,
+            int? empresaId,
             string email,
             bool sucesso,
             string? motivo,
@@ -315,7 +383,7 @@ namespace TorqueOS_Services.Services
         {
             try
             {
-                await _usuarioRepo.RegistrarLogAcessoAsync(usuarioId, email, sucesso, motivo, ipAddress, userAgent);
+                await _usuarioRepo.RegistrarLogAcessoAsync(usuarioId, empresaId, email, sucesso, motivo, ipAddress, userAgent);
             }
             catch (Exception ex)
             {

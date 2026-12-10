@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using TorqueOS_Domain.Entities;
 
@@ -7,6 +8,8 @@ namespace TorqueOS_Domain.Interfaces.Infra
     public interface IUsuariosRepository : IBaseRepository<Usuarios>
     {
         Task<Usuarios?> ObterPorEmailAsync(string email);
+        Task<Usuarios?> ObterPorIdComPermissoesAsync(int usuarioId, bool ignorarFiltroTenant = false);
+        Task<List<Usuarios>> ListarDaEmpresaComPermissoesAsync();
         Task<Usuarios?> ObterPorTokenRecuperacaoAsync(string token);
         Task<bool> EmailJaExisteAsync(string email, int? ignorarId = null);
         Task RegistrarTentativaFalhaAsync(int usuarioId);
@@ -18,6 +21,9 @@ namespace TorqueOS_Domain.Interfaces.Infra
         Task<string> RotacionarSecurityStampAsync(int usuarioId);
         Task<int> ExpurgarLogsAcessoAntigosAsync(int diasRetencao = 14);
         Task AnonimizarUsuarioAsync(int usuarioId);
-        Task RegistrarLogAcessoAsync(int? usuarioId, string emailTentativa, bool sucesso, string? motivoFalha, string? ipAddress, string? userAgent);
+        Task RegistrarLogAcessoAsync(int? usuarioId, int? empresaId, string emailTentativa, bool sucesso, string? motivoFalha, string? ipAddress, string? userAgent);
+        Task<(Empresa Empresa, Usuarios Usuario)> CriarOficinaComDonoTransacionalAsync(Empresa empresa, Usuarios dono, IEnumerable<ModuloSistema> modulos);
+        Task AtualizarPermissoesAsync(int usuarioId, int empresaId, IEnumerable<ModuloSistema> modulosPermitidos);
+        Task<List<ModuloSistema>> ObterModulosPermitidosAsync(int usuarioId);
     }
 }

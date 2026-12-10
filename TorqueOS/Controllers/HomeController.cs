@@ -21,6 +21,7 @@ namespace TorqueOS.Controllers
         private readonly DataContext _context = context;
         private readonly ILogger<HomeController> _logger = logger;
 
+        [Authorize(Policy = "Modulo:Dashboard")]
         public async Task<IActionResult> Index()
         {
             var hoje = DateTime.Today;

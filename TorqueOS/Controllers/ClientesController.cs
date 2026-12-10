@@ -13,7 +13,7 @@ using TorqueOS_Domain.Interfaces.Services;
 
 namespace TorqueOS.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = "Modulo:Clientes")]
     [Controller]
     public class ClientesController(
         IMapper map,

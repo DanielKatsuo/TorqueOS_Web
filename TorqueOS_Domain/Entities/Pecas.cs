@@ -3,10 +3,12 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TorqueOS_Domain.Entities
 {
-    public class Pecas
+    public class Pecas : ITenantEntity
     {
         [Key]
         public int ID_Peca { get; set; }
+        public int EmpresaId { get; set; }
+        public Empresa? Empresa { get; set; }
         public string CodigoSKU { get; set; } = string.Empty;
         public string Nome { get; set; } = string.Empty;
         public string Categoria { get; set; } = string.Empty;

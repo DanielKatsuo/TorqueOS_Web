@@ -16,17 +16,19 @@ using TorqueOS_Infra.Data;
 
 namespace TorqueOS.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = "Modulo:OrdensServico")]
     [Controller]
     public class ServicosController(
         DataContext context,
         IFinanceiroService financeiroService,
         IPecasService pecasService,
+        IEmpresaService empresaService,
         ILogger<ServicosController> logger) : Controller
     {
         private readonly DataContext _context = context;
         private readonly IFinanceiroService _financeiroService = financeiroService;
         private readonly IPecasService _pecasService = pecasService;
+        private readonly IEmpresaService _empresaService = empresaService;
         private readonly ILogger<ServicosController> _logger = logger;
 
         public IActionResult Index()
@@ -627,6 +629,7 @@ namespace TorqueOS.Controllers
                 ViewBag.Subtotal = subtotal;
                 ViewBag.Desconto = desconto;
                 ViewBag.ValorTotal = valorTotal;
+                ViewBag.Empresa = await _empresaService.ObterEmpresaAtualAsync();
 
                 return View("../Servicos/GerarPdf", servico);
             }

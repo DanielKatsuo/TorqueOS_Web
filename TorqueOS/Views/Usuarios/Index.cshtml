@@ -1,0 +1,371 @@
+@model List<TorqueOS_Domain.DTOs.Usuarios.UsuarioListaDTO>
+@{
+    ViewData["Title"] = "Usuários e Permissões";
+    var todosModulos = ModuloSistemaHelper.Todos;
+    var usuarioLogadoId = User.ObterUsuarioId() ?? 0;
+}
+
+<div class="flex flex-col gap-gutter-lg">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Usuários e Permissões</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Gerencie os colaboradores da oficina e defina exatamente quais módulos cada um pode acessar.
+            </p>
+        </div>
+
+        <button type="button" onclick="abrirModalNovoUsuario()" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary hover:bg-light-primary-container text-light-on-primary px-gutter-lg py-2.5 font-label text-label-lg transition-colors shadow-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">person_add</span>
+            <span>Adicionar Usuário</span>
+        </button>
+    </header>
+
+    <!-- Lista de Usuários -->
+    <section class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg shadow-[0_10px_30px_-10px_rgba(7,29,43,0.08)] border border-light-outline-variant/40 dark:border-dark-outline-variant">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-separate border-spacing-y-2">
+                <thead>
+                    <tr>
+                        <th class="px-3 py-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Usuário</th>
+                        <th class="px-3 py-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Status</th>
+                        <th class="px-3 py-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Módulos Liberados</th>
+                        <th class="px-3 py-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        <tr class="bg-light-surface dark:bg-dark-surface-container-low hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+                            <td class="px-3 py-3 rounded-l-md">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-full bg-tint-info dark:bg-dark-surface-container-highest text-light-primary dark:text-dark-primary font-headline text-label-lg flex items-center justify-center shrink-0">
+                                        @(string.IsNullOrWhiteSpace(u.Nome) ? "U" : u.Nome.Substring(0, 1).ToUpper())
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">@u.Nome</span>
+                                            @if (u.IsDono)
+                                            {
+                                                <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-tint-info text-light-primary dark:bg-dark-primary/20 dark:text-dark-primary">
+                                                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">workspace_premium</span>
+                                                    Proprietário
+                                                </span>
+                                            }
+                                            @if (u.Id == usuarioLogadoId)
+                                            {
+                                                <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant">Você</span>
+                                            }
+                                        </div>
+                                        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">@u.Email</p>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="px-3 py-3">
+                                @if (u.Ativo)
+                                {
+                                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-label text-label-sm bg-tint-success text-status-success dark:bg-dark-secondary-container/25 dark:text-dark-secondary">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                        Ativo
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-label text-label-sm bg-light-error-container text-light-on-error-container dark:bg-dark-error-container/40 dark:text-dark-error">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                        Inativo
+                                    </span>
+                                }
+                            </td>
+
+                            <td class="px-3 py-3">
+                                <div class="flex flex-wrap gap-1.5 max-w-md">
+                                    @if (u.IsDono)
+                                    {
+                                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-tint-info text-light-primary dark:bg-dark-primary/20 dark:text-dark-primary">
+                                            Acesso Total (Todos os Módulos)
+                                        </span>
+                                    }
+                                    else if (u.ModulosPermitidos.Any())
+                                    {
+                                        foreach (var mod in u.ModulosPermitidos)
+                                        {
+                                            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">
+                                                @ModuloSistemaHelper.ObterNomeExibicao(mod)
+                                            </span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant italic">Nenhum módulo liberado</span>
+                                    }
+                                </div>
+                            </td>
+
+                            <td class="px-3 py-3 rounded-r-md text-right">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button type="button" onclick="abrirModalEditarUsuario(@u.Id)" title="Editar usuário e permissões" class="inline-flex items-center gap-1 rounded-full px-3 py-1.5 bg-light-surface-container-low dark:bg-dark-surface-container-high hover:bg-light-primary hover:text-light-on-primary text-light-primary dark:text-dark-primary font-label text-label-sm transition-colors cursor-pointer">
+                                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                                        <span>Editar</span>
+                                    </button>
+                                    @if (!u.IsDono || u.Id == usuarioLogadoId)
+                                    {
+                                        <button type="button" onclick="abrirModalRedefinirSenha(@u.Id, '@System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(u.Nome)')" title="Redefinir senha" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high hover:bg-tint-warning text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-status-warning transition-colors cursor-pointer">
+                                            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">lock_reset</span>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<!-- Modal: Novo Usuário -->
+<div id="modalNovoUsuario" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant shadow-2xl p-gutter-lg max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-gutter-md">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Adicionar Usuário</h2>
+            <button type="button" onclick="fecharModalAcessivel('modalNovoUsuario')" aria-label="Fechar" class="w-8 h-8 rounded-full hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high flex items-center justify-center cursor-pointer">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <form id="formNovoUsuario" onsubmit="salvarNovoUsuario(event)" class="space-y-gutter-md">
+            <div>
+                <label for="novo-nome" class="block font-label text-label-sm mb-1">Nome Completo *</label>
+                <input id="novo-nome" type="text" required minlength="3" maxlength="100" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+            </div>
+
+            <div>
+                <label for="novo-email" class="block font-label text-label-sm mb-1">E-mail *</label>
+                <input id="novo-email" type="email" required maxlength="150" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+            </div>
+
+            <div>
+                <label for="novo-senha" class="block font-label text-label-sm mb-1">Senha Inicial *</label>
+                <input id="novo-senha" type="password" required minlength="8" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+                <p class="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Mín. 8 caracteres com maiúscula, minúscula, número e símbolo.</p>
+            </div>
+
+            <div>
+                <span class="block font-label text-label-sm mb-2">Módulos Permitidos</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    @foreach (var mod in todosModulos)
+                    {
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface-container-low cursor-pointer hover:border-light-primary dark:hover:border-dark-primary transition-colors">
+                            <input type="checkbox" name="novo-modulos" value="@((int)mod)" @(mod == ModuloSistema.Dashboard ? "checked" : "") class="mt-0.5 rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary" />
+                            <span class="min-w-0">
+                                <span class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">@ModuloSistemaHelper.ObterNomeExibicao(mod)</span>
+                                <span class="block text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight">@ModuloSistemaHelper.ObterDescricao(mod)</span>
+                            </span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="fecharModalAcessivel('modalNovoUsuario')" class="rounded-full px-4 py-2 font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container-high cursor-pointer">Cancelar</button>
+                <button type="submit" class="rounded-full px-5 py-2 font-label text-label-sm bg-light-primary hover:bg-light-primary-container text-light-on-primary cursor-pointer">Criar Usuário</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Editar Usuário e Permissões -->
+<div id="modalEditarUsuario" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant shadow-2xl p-gutter-lg max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-gutter-md">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Editar Usuário e Permissões</h2>
+            <button type="button" onclick="fecharModalAcessivel('modalEditarUsuario')" aria-label="Fechar" class="w-8 h-8 rounded-full hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high flex items-center justify-center cursor-pointer">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <form id="formEditarUsuario" onsubmit="salvarEdicaoUsuario(event)" class="space-y-gutter-md">
+            <input type="hidden" id="edit-id" />
+
+            <div>
+                <label for="edit-nome" class="block font-label text-label-sm mb-1">Nome Completo *</label>
+                <input id="edit-nome" type="text" required minlength="3" maxlength="100" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+            </div>
+
+            <div>
+                <label class="block font-label text-label-sm mb-1">E-mail</label>
+                <input id="edit-email" type="text" readonly class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" />
+            </div>
+
+            <div id="edit-dono-aviso" class="hidden p-3 rounded-lg bg-tint-info dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary text-body-sm">
+                Este usuário é o <strong>Proprietário (Dono)</strong> da oficina e mantém acesso total protegido em todos os módulos.
+            </div>
+
+            <label id="edit-ativo-wrapper" class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input id="edit-ativo" type="checkbox" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary" />
+                <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Usuário ativo (pode acessar o sistema)</span>
+            </label>
+
+            <div id="edit-modulos-wrapper">
+                <span class="block font-label text-label-sm mb-2">Módulos Permitidos</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    @foreach (var mod in todosModulos)
+                    {
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface-container-low cursor-pointer hover:border-light-primary dark:hover:border-dark-primary transition-colors">
+                            <input type="checkbox" name="edit-modulos" value="@((int)mod)" class="mt-0.5 rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary" />
+                            <span class="min-w-0">
+                                <span class="block font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">@ModuloSistemaHelper.ObterNomeExibicao(mod)</span>
+                                <span class="block text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight">@ModuloSistemaHelper.ObterDescricao(mod)</span>
+                            </span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="fecharModalAcessivel('modalEditarUsuario')" class="rounded-full px-4 py-2 font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container-high cursor-pointer">Cancelar</button>
+                <button type="submit" class="rounded-full px-5 py-2 font-label text-label-sm bg-light-primary hover:bg-light-primary-container text-light-on-primary cursor-pointer">Salvar Alterações</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Redefinir Senha -->
+<div id="modalRedefinirSenha" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant shadow-2xl p-gutter-lg">
+        <div class="flex items-center justify-between mb-gutter-md">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Redefinir Senha</h2>
+            <button type="button" onclick="fecharModalAcessivel('modalRedefinirSenha')" aria-label="Fechar" class="w-8 h-8 rounded-full hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high flex items-center justify-center cursor-pointer">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <form id="formRedefinirSenha" onsubmit="salvarNovaSenhaUsuario(event)" class="space-y-gutter-md">
+            <input type="hidden" id="reset-id" />
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Definir nova senha para <strong id="reset-nome-label" class="text-light-on-surface dark:text-dark-on-surface"></strong>. As sessões ativas serão encerradas imediatamente.
+            </p>
+            <div>
+                <label for="reset-senha" class="block font-label text-label-sm mb-1">Nova Senha *</label>
+                <input id="reset-senha" type="password" required minlength="8" class="w-full rounded-md bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:ring-0" />
+                <p class="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Mín. 8 caracteres com maiúscula, minúscula, número e símbolo.</p>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="fecharModalAcessivel('modalRedefinirSenha')" class="rounded-full px-4 py-2 font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container-high cursor-pointer">Cancelar</button>
+                <button type="submit" class="rounded-full px-5 py-2 font-label text-label-sm bg-light-primary hover:bg-light-primary-container text-light-on-primary cursor-pointer">Atualizar Senha</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function abrirModalNovoUsuario() {
+            document.getElementById('formNovoUsuario').reset();
+            abrirModalAcessivel('modalNovoUsuario', 'novo-nome');
+        }
+
+        async function salvarNovoUsuario(e) {
+            e.preventDefault();
+            const modulos = Array.from(document.querySelectorAll('input[name="novo-modulos"]:checked')).map(c => parseInt(c.value, 10));
+            const payload = {
+                nome: document.getElementById('novo-nome').value,
+                email: document.getElementById('novo-email').value,
+                senhaInicial: document.getElementById('novo-senha').value,
+                modulos: modulos
+            };
+
+            const res = await fetch('/Usuarios/Criar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok || !data.sucesso) {
+                notificacaoErro(data.mensagem || 'Erro ao criar usuário.');
+                return;
+            }
+            notifcacaoSucesso(data.mensagem || 'Usuário criado!');
+            fecharModalAcessivel('modalNovoUsuario');
+            setTimeout(() => window.location.reload(), 600);
+        }
+
+        async function abrirModalEditarUsuario(id) {
+            const res = await fetch(`/Usuarios/Obter/${id}`);
+            const data = await res.json();
+            if (!res.ok || !data.sucesso) {
+                notificacaoErro(data.mensagem || 'Não foi possível carregar o usuário.');
+                return;
+            }
+            const u = data.usuario;
+            document.getElementById('edit-id').value = u.id;
+            document.getElementById('edit-nome').value = u.nome;
+            document.getElementById('edit-email').value = u.email;
+            document.getElementById('edit-ativo').checked = u.ativo;
+
+            const isDono = u.isDono === true;
+            document.getElementById('edit-dono-aviso').classList.toggle('hidden', !isDono);
+            document.getElementById('edit-ativo-wrapper').classList.toggle('hidden', isDono);
+            document.getElementById('edit-modulos-wrapper').classList.toggle('hidden', isDono);
+
+            document.querySelectorAll('input[name="edit-modulos"]').forEach(cb => {
+                cb.checked = u.modulos.includes(parseInt(cb.value, 10));
+            });
+
+            abrirModalAcessivel('modalEditarUsuario', 'edit-nome');
+        }
+
+        async function salvarEdicaoUsuario(e) {
+            e.preventDefault();
+            const modulos = Array.from(document.querySelectorAll('input[name="edit-modulos"]:checked')).map(c => parseInt(c.value, 10));
+            const payload = {
+                id: parseInt(document.getElementById('edit-id').value, 10),
+                nome: document.getElementById('edit-nome').value,
+                ativo: document.getElementById('edit-ativo').checked,
+                modulos: modulos
+            };
+
+            const res = await fetch('/Usuarios/Editar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok || !data.sucesso) {
+                notificacaoErro(data.mensagem || 'Erro ao atualizar usuário.');
+                return;
+            }
+            notifcacaoSucesso(data.mensagem || 'Usuário atualizado!');
+            fecharModalAcessivel('modalEditarUsuario');
+            setTimeout(() => window.location.reload(), 600);
+        }
+
+        function abrirModalRedefinirSenha(id, nome) {
+            document.getElementById('formRedefinirSenha').reset();
+            document.getElementById('reset-id').value = id;
+            document.getElementById('reset-nome-label').textContent = nome;
+            abrirModalAcessivel('modalRedefinirSenha', 'reset-senha');
+        }
+
+        async function salvarNovaSenhaUsuario(e) {
+            e.preventDefault();
+            const payload = {
+                id: parseInt(document.getElementById('reset-id').value, 10),
+                novaSenha: document.getElementById('reset-senha').value
+            };
+            const res = await fetch('/Usuarios/RedefinirSenha', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok || !data.sucesso) {
+                notificacaoErro(data.mensagem || 'Erro ao redefinir senha.');
+                return;
+            }
+            notifcacaoSucesso(data.mensagem || 'Senha atualizada!');
+            fecharModalAcessivel('modalRedefinirSenha');
+        }
+    </script>
+}
