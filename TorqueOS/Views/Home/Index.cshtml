@@ -116,13 +116,13 @@
                     <svg viewBox="0 0 360 150" preserveAspectRatio="none" class="w-full h-44 block" aria-hidden="true">
                         <defs>
                             <linearGradient id="torqueWaveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#0F6B6E"></stop>
-                                <stop offset="50%" stop-color="#0A5C5F"></stop>
-                                <stop offset="100%" stop-color="#004447"></stop>
+                                <stop offset="0%" stop-color="#2F7CFF"></stop>
+                                <stop offset="50%" stop-color="#125FFF"></stop>
+                                <stop offset="100%" stop-color="#0D3651"></stop>
                             </linearGradient>
                         </defs>
                         <path d="M0,48 C45,32 75,62 120,38 C165,14 195,40 240,24 C285,8 320,30 360,12 L360,150 L0,150 Z" fill="url(#torqueWaveGrad)"></path>
-                        <path d="M0,38 C45,22 75,52 120,28 C165,4 195,30 240,14 C285,-2 320,20 360,2" fill="none" stroke="#3DBB5C" stroke-dasharray="4 4" stroke-width="2" opacity="0.85"></path>
+                        <path d="M0,38 C45,22 75,52 120,28 C165,4 195,30 240,14 C285,-2 320,20 360,2" fill="none" stroke="#8DDBFF" stroke-dasharray="4 4" stroke-width="2" opacity="0.9"></path>
                     </svg>
                     <div class="absolute inset-x-0 bottom-gutter-md text-center px-gutter-md">
                         <p class="font-headline text-headline-lg text-light-on-primary tabular-nums">@faturamentoMes.ToString("C2")</p>
@@ -145,8 +145,8 @@
                 <!-- SVG Donut -->
                 <div class="flex items-center justify-center my-gutter-sm">
                     <svg viewBox="0 0 140 140" class="w-32 h-32" role="img" aria-label="Distribuição de receita entre serviços e peças">
-                        <circle cx="70" cy="70" r="48" fill="none" stroke="currentColor" class="text-brand-emerald" stroke-width="24" stroke-dasharray="@dashServicos.ToString(System.Globalization.CultureInfo.InvariantCulture) 302" transform="rotate(-90 70 70)"></circle>
-                        <circle cx="70" cy="70" r="48" fill="none" stroke="currentColor" class="text-brand-teal" stroke-width="24" stroke-dasharray="@dashPecas.ToString(System.Globalization.CultureInfo.InvariantCulture) 302" stroke-dashoffset="@((-dashServicos).ToString(System.Globalization.CultureInfo.InvariantCulture))" transform="rotate(-90 70 70)"></circle>
+                        <circle cx="70" cy="70" r="48" fill="none" stroke="currentColor" class="text-brand-sky" stroke-width="24" stroke-dasharray="@dashServicos.ToString(System.Globalization.CultureInfo.InvariantCulture) 302" transform="rotate(-90 70 70)"></circle>
+                        <circle cx="70" cy="70" r="48" fill="none" stroke="currentColor" class="text-brand-azure-deep dark:text-abyssal-600" stroke-width="24" stroke-dasharray="@dashPecas.ToString(System.Globalization.CultureInfo.InvariantCulture) 302" stroke-dashoffset="@((-dashServicos).ToString(System.Globalization.CultureInfo.InvariantCulture))" transform="rotate(-90 70 70)"></circle>
                     </svg>
                 </div>
 
@@ -154,14 +154,14 @@
                 <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-md">
                     <div>
                         <div class="flex items-center gap-gutter-xs mb-0.5">
-                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-brand-emerald shrink-0"></span>
+                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-brand-sky shrink-0"></span>
                             <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Serviços</span>
                         </div>
                         <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">@receitaServicos.ToString("C0")</p>
                     </div>
                     <div>
                         <div class="flex items-center gap-gutter-xs mb-0.5">
-                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-brand-teal shrink-0"></span>
+                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-brand-azure-deep dark:bg-abyssal-600 shrink-0"></span>
                             <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Peças</span>
                         </div>
                         <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">@receitaPecas.ToString("C0")</p>

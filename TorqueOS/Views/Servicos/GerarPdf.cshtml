@@ -66,6 +66,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ordem de Serviço #@Model.ID_Servico.ToString("D5") — TorqueOS</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" asp-append-version="true" />
+    <link rel="alternate icon" href="~/favicon.ico" asp-append-version="true" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet" />
@@ -79,8 +81,8 @@
 
         body {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            background: linear-gradient(135deg, #3DBB5C 0%, #0F6B6E 100%);
-            color: #101D28;
+            background: linear-gradient(135deg, #58A6FF 0%, #125FFF 52%, #0D3651 100%);
+            color: #071D2B;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
@@ -158,14 +160,14 @@
 <body class="p-4 sm:p-6 antialiased">
 
     <!-- Barra de Ferramentas Superior (No-Print) -->
-    <div class="no-print max-w-[820px] mx-auto mb-6 flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur border border-white/40 p-3.5 rounded-2xl shadow-xl text-[#101D28]">
+    <div class="no-print max-w-[820px] mx-auto mb-6 flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur border border-white/40 p-3.5 rounded-2xl shadow-xl text-[#071D2B]">
         <div class="flex items-center gap-2">
-            <a href="/Servicos/Visualizar/@Model.ID_Servico" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#ECF4FF] hover:bg-[#DCEAF9] text-[#101D28] transition flex items-center gap-1.5 cursor-pointer">
+            <a href="/Servicos/Visualizar/@Model.ID_Servico" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#EDF5FF] hover:bg-[#D5E7FF] text-[#071D2B] transition flex items-center gap-1.5 cursor-pointer">
                 <span class="material-symbols-outlined text-base">arrow_back</span>
                 <span>Voltar para O.S.</span>
             </a>
-            <span class="text-xs text-[#BEC9C8]">|</span>
-            <span class="text-xs font-mono font-bold text-[#005154]">O.S. #@Model.ID_Servico.ToString("D5")</span>
+            <span class="text-xs text-[#C2D6EA]">|</span>
+            <span class="text-xs font-mono font-bold text-[#125FFF]">O.S. #@Model.ID_Servico.ToString("D5")</span>
         </div>
 
         <div class="flex items-center gap-2.5">
@@ -173,11 +175,11 @@
                 <span class="material-symbols-outlined text-base">chat</span>
                 <span>WhatsApp</span>
             </a>
-            <button onclick="copiarResumo()" type="button" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#ECF4FF] hover:bg-[#DCEAF9] text-[#101D28] transition flex items-center gap-1.5 cursor-pointer" title="Copiar resumo textual para área de transferência">
+            <button onclick="copiarResumo()" type="button" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#EDF5FF] hover:bg-[#D5E7FF] text-[#071D2B] transition flex items-center gap-1.5 cursor-pointer" title="Copiar resumo textual para área de transferência">
                 <span class="material-symbols-outlined text-base">content_copy</span>
                 <span id="btn-copiar-text">Copiar</span>
             </button>
-            <button onclick="window.print()" type="button" class="px-4 py-2 rounded-full text-xs font-bold bg-[#005154] hover:bg-[#0F6B6E] text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+            <button onclick="window.print()" type="button" class="px-4 py-2 rounded-full text-xs font-bold bg-[#125FFF] hover:bg-[#2F7CFF] text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                 <span class="material-symbols-outlined text-base">print</span>
                 <span>Imprimir / Salvar PDF</span>
             </button>
@@ -190,8 +192,9 @@
             <!-- Cabeçalho Executivo -->
             <header class="flex justify-between items-start pb-6 border-b-2 border-slate-900 mb-6">
                 <div>
-                    <div class="mb-2">
-                        <partial name="_Logo" model='"h-9 w-auto text-slate-900"' />
+                    <div class="mb-2 flex items-center gap-2.5">
+                        <partial name="_Logo" model='"h-9 w-9 text-[#125FFF]"' />
+                        <span class="font-display text-2xl font-bold text-[#071D2B] tracking-tight">TorqueOS</span>
                     </div>
                     <p class="text-xs font-semibold tracking-wider text-slate-500 uppercase">Centro Automotivo & Gestão Especializada</p>
                     <p class="text-xs text-slate-400 mt-0.5">Soluções completas em mecânica, elétrica e manutenção preventiva</p>
@@ -454,7 +457,7 @@
                 <!-- Selo de Validação Local (sem envio de dados a APIs externas) -->
                 <div class="col-span-2 flex flex-col items-center justify-center">
                     <div class="w-16 h-14 border border-slate-300 rounded p-1 bg-slate-50 flex flex-col items-center justify-center text-center">
-                        <span class="material-symbols-outlined text-lg text-[#005154]" aria-hidden="true">verified</span>
+                        <span class="material-symbols-outlined text-lg text-[#125FFF]" aria-hidden="true">verified</span>
                         <span class="text-[8px] font-mono font-bold text-slate-700 leading-tight">#@Model.ID_Servico.ToString("D5")</span>
                     </div>
                     <span class="text-[8px] text-slate-400 mt-1 uppercase font-semibold text-center leading-none">Validação Digital</span>

@@ -11,17 +11,24 @@
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
     <div class="min-h-[100dvh] flex bg-light-surface dark:bg-dark-surface">
         <main class="flex-1 flex flex-col items-center justify-center p-gutter-md sm:p-gutter-lg">
-            <div class="w-full max-w-md flex flex-col items-center gap-gutter-md">
-                <article class="w-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg sm:p-gutter-xl shadow-[0_10px_30px_-10px_rgba(16,29,40,0.08)] border border-light-outline-variant/40 dark:border-dark-outline-variant">
-                    <!-- Brand Header -->
+            <div class="w-full max-w-md flex flex-col items-center gap-gutter-lg">
+                <!-- Destaque da Marca no Topo -->
+                <div class="flex flex-col items-center text-center gap-3">
+                    <img src="~/images/logo-detalhado.png" asp-append-version="true" alt="Logo TorqueOS" class="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-[0_10px_24px_rgba(18,95,255,0.28)] dark:drop-shadow-[0_10px_28px_rgba(88,166,255,0.32)] select-none" />
+                    <div class="flex flex-col items-center">
+                        <span class="font-headline text-3xl sm:text-4xl font-bold tracking-tight bg-gradient-to-r from-brand-azure-deep via-brand-azure to-brand-sky dark:from-brand-sky dark:via-brand-cyan dark:to-brand-ice bg-clip-text text-transparent">
+                            TorqueOS
+                        </span>
+                        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
+                            Gestão Automotiva Inteligente
+                        </span>
+                    </div>
+                </div>
+
+                <article class="w-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg sm:p-gutter-xl shadow-[0_10px_30px_-10px_rgba(7,29,43,0.10)] border border-light-outline-variant/40 dark:border-dark-outline-variant">
+                    <!-- Card Header -->
                     <header class="flex flex-col items-center text-center mb-gutter-lg">
-                        <div class="flex items-center gap-gutter-sm mb-gutter-sm">
-                            <span class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-emerald to-brand-teal text-light-on-primary inline-flex items-center justify-center shadow-sm">
-                                <partial name="_Logo" model='"w-5 h-5 text-light-on-primary"' />
-                            </span>
-                            <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">TorqueOS</span>
-                        </div>
-                        <h1 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Acessar Sistema</h1>
+                        <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Acessar Sistema</h1>
                         <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
                             Gerencie sua oficina e frota com potência e segurança.
                         </p>
