@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 using System.Security.Claims;
 using TorqueOS.Authorization;
 using TorqueOS.Models.Utils;
@@ -14,6 +16,11 @@ using TorqueOS_Infra.Extensions;
 using TorqueOS_Services.Extensions;
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
+// Garante cultura pt-BR (R$, vírgula decimal e datas BR) em servidores Linux / Docker
+var culturaPtBr = new CultureInfo("pt-BR");
+CultureInfo.DefaultThreadCurrentCulture = culturaPtBr;
+CultureInfo.DefaultThreadCurrentUICulture = culturaPtBr;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -140,6 +147,13 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 var app = builder.Build();
+
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(culturaPtBr),
+    SupportedCultures = [culturaPtBr],
+    SupportedUICultures = [culturaPtBr]
+});
 
 app.UseForwardedHeaders();
 
