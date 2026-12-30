@@ -5,7 +5,7 @@ WORKDIR /src
 
 # Copy csproj files first for better layer caching
 COPY ["TorqueOS/TorqueOS.csproj", "TorqueOS/"]
-COPY ["TorqueOS_Core/TorqueOS_Services.csproj", "TorqueOS_Core/"]
+COPY ["TorqueOS_Services/TorqueOS_Services.csproj", "TorqueOS_Services/"]
 COPY ["TorqueOS_Domain/TorqueOS_Domain.csproj", "TorqueOS_Domain/"]
 COPY ["TorqueOS_Infra/TorqueOS_Infra.csproj", "TorqueOS_Infra/"]
 

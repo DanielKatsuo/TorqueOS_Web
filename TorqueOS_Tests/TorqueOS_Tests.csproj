@@ -18,7 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TorqueOS\TorqueOS.csproj" />
-    <ProjectReference Include="..\TorqueOS_Core\TorqueOS_Services.csproj" />
+    <ProjectReference Include="..\TorqueOS_Services\TorqueOS_Services.csproj" />
     <ProjectReference Include="..\TorqueOS_Domain\TorqueOS_Domain.csproj" />
   </ItemGroup>
 

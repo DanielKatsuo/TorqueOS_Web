@@ -2,7 +2,7 @@
 
 > **Data do levantamento:** 08/12/2026  
 > **Stack atual:** ASP.NET Core MVC (.NET 10), Entity Framework Core + Npgsql (PostgreSQL / Supabase), AutoMapper, Tailwind CSS, Docker (pronto para Render).  
-> **Arquitetura:** Single-tenant (1 banco por oficina), 4 projetos (`TorqueOS`, `TorqueOS_Core`, `TorqueOS_Domain`, `TorqueOS_Infra`), design system *Torque Precision Workshop*.
+> **Arquitetura:** Single-tenant (1 banco por oficina), 4 projetos (`TorqueOS`, `TorqueOS_Services`, `TorqueOS_Domain`, `TorqueOS_Infra`), design system *Torque Precision Workshop*.
 
 ---
 
@@ -10,7 +10,7 @@
 
 ### Autenticação, Segurança e LGPD
 - **Login e Logout com cookie seguro**: `HttpOnly`, `SameSite=Lax`, `Secure` em produção, opção *Lembrar-me* (7 dias vs 8h) e validação contínua de `SecurityStamp`, `Ativo` e `Perfil` a cada requisição (`TorqueOS/Program.cs`).
-- **Hashing de senhas**: PBKDF2-HMAC-SHA256 com 600.000 iterações, salt 16 bytes e comparação em tempo constante (`TorqueOS_Core/Services/PasswordHasherService.cs`).
+- **Hashing de senhas**: PBKDF2-HMAC-SHA256 com 600.000 iterações, salt 16 bytes e comparação em tempo constante (`TorqueOS_Services/Services/PasswordHasherService.cs`).
 - **Proteção contra força bruta (Lockout)**: 5 tentativas inválidas bloqueiam a conta por 15 minutos.
 - **Alteração de senha**: funcional de ponta a ponta, reemitindo o cookie atual e revogando todas as demais sessões ativas.
 - **Proteções web**: `AutoValidateAntiforgeryTokenAttribute` global (com interceptação automática em `$.ajaxSetup` e `fetch`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CSP` e `HSTS`.
