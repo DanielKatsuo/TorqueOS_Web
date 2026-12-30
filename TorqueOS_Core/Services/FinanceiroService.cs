@@ -36,6 +36,7 @@ namespace TorqueOS_Services.Services
                 Categoria = dto.Categoria?.Trim() ?? (dto.Tipo == TipoLancamento.Receita ? "Serviços / Mão de Obra" : "Despesas Gerais"),
                 ID_Servico = dto.ID_Servico,
                 ID_Cliente = dto.ID_Cliente,
+                ID_MovimentacaoEstoque = dto.ID_MovimentacaoEstoque,
                 Observacoes = dto.Observacoes?.Trim(),
                 DataCadastro = DateTime.Now
             };

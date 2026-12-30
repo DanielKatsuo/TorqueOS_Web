@@ -19,7 +19,7 @@
             <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Registro completo do proprietário, frota e histórico de atendimentos.</p>
         </div>
         <div class="flex flex-wrap items-center gap-gutter-sm">
-            <a href="@Url.Action("Index", "Clientes")" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+            <a href="@Url.Action("Index", "Clientes")" onclick="return voltarPaginaAnterior(event, this.getAttribute('href'))" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
                 <span>Voltar</span>
             </a>

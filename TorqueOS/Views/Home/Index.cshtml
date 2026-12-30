@@ -325,12 +325,7 @@
 
         <!-- Fila & Alertas Card -->
         <section class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] border border-light-outline-variant/30 dark:border-dark-outline-variant flex flex-col gap-gutter-md">
-            <div class="flex items-center justify-between">
-                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Fila &amp; Alertas</h2>
-                <a asp-controller="Servicos" asp-action="Cadastrar" aria-label="Nova ordem de serviço" title="Nova O.S." class="flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-light-on-surface transition-colors">
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
-                </a>
-            </div>
+            <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Fila &amp; Alertas</h2>
 
             <div class="flex flex-col gap-gutter-sm">
                 @if (qtdPecasBaixas > 0)

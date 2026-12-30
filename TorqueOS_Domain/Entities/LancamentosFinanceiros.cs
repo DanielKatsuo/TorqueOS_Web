@@ -48,6 +48,9 @@ namespace TorqueOS_Domain.Entities
         public int? ID_Cliente { get; set; }
         public Clientes? Cliente { get; set; }
 
+        public int? ID_MovimentacaoEstoque { get; set; }
+        public MovimentacoesEstoque? MovimentacaoEstoque { get; set; }
+
         public string? Observacoes { get; set; }
         public DateTime DataCadastro { get; set; } = DateTime.Now;
     }

@@ -241,7 +241,7 @@
 
         public string GetRailClass(string controllerName)
         {
-            const string activeClass = "bg-light-surface-container-lowest text-light-on-surface shadow-sm transition-transform duration-state-change hover:scale-105";
+            const string activeClass = "bg-light-surface-container-lowest text-light-on-surface shadow-sm transition-colors duration-state-change";
             const string inactiveClass = "text-light-on-primary/85 hover:text-light-on-primary hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change";
             return IsMenuActive(controllerName) ? activeClass : inactiveClass;
         }
@@ -332,99 +332,149 @@
         </header>
 
         <!-- Left Azure Ascent / Abyssal Navy Navigation Rail (Desktop >= lg) -->
-        <aside aria-label="Navegação Principal" class="hidden lg:flex lg:w-[72px] lg:h-full text-light-on-primary flex-col items-center justify-between py-3 shrink-0 gap-2 overflow-y-auto no-scrollbar">
+        <aside aria-label="Navegação Principal" class="sidebar-rail hidden lg:flex lg:h-full text-light-on-primary flex-col justify-between py-3 px-[14px] shrink-0 gap-2 overflow-y-auto overflow-x-hidden no-scrollbar">
             <!-- Brand Mark + Nav Links -->
-            <div class="flex flex-col items-center gap-4 shrink-0">
-                <a asp-controller="Home" asp-action="Index" aria-label="TorqueOS Home" title="TorqueOS" class="flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest/15 hover:bg-light-surface-container-lowest/25 transition-colors duration-state-change shrink-0">
-                    <partial name="_Logo" model='"w-6 h-6 text-light-on-primary"' />
+            <div class="flex flex-col gap-4 w-full shrink-0">
+                <a asp-controller="Home" asp-action="Index" aria-label="TorqueOS Home" title="TorqueOS" class="flex items-center w-full h-10 rounded-full bg-light-surface-container-lowest/15 hover:bg-light-surface-container-lowest/25 transition-colors duration-state-change overflow-hidden shrink-0">
+                    <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                        <partial name="_Logo" model='"w-6 h-6 text-light-on-primary"' />
+                    </span>
+                    <span class="sidebar-rail-label font-headline text-title-md text-light-on-primary pr-3 tracking-tight">TorqueOS</span>
                 </a>
 
-                <nav aria-label="Menu do Sistema" class="flex flex-col items-center gap-1.5">
+                <nav aria-label="Menu do Sistema" class="flex flex-col gap-1.5 w-full">
                     @if (User.TemAcessoModulo(ModuloSistema.Dashboard))
                     {
-                        <a asp-controller="Home" asp-action="Index" aria-label="Dashboard" title="Dashboard" aria-current="@(IsMenuActive("Home") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Home")">
-                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Home") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">dashboard</span>
+                        <a asp-controller="Home" asp-action="Index" aria-label="Dashboard" title="Dashboard" aria-current="@(IsMenuActive("Home") ? "page" : null)" class="flex items-center w-full h-10 rounded-md overflow-hidden @GetRailClass("Home")">
+                            <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Home") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">dashboard</span>
+                            </span>
+                            <span class="sidebar-rail-label font-label text-label-lg pr-3 truncate">Dashboard</span>
                         </a>
                     }
 
                     @if (User.TemAcessoModulo(ModuloSistema.Clientes))
                     {
-                        <a asp-controller="Clientes" asp-action="Index" aria-label="Clientes" title="Clientes" aria-current="@(IsMenuActive("Clientes") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Clientes")">
-                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Clientes") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">group</span>
+                        <a asp-controller="Clientes" asp-action="Index" aria-label="Clientes" title="Clientes" aria-current="@(IsMenuActive("Clientes") ? "page" : null)" class="flex items-center w-full h-10 rounded-md overflow-hidden @GetRailClass("Clientes")">
+                            <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Clientes") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">group</span>
+                            </span>
+                            <span class="sidebar-rail-label font-label text-label-lg pr-3 truncate">Clientes</span>
                         </a>
                     }
 
                     @if (User.TemAcessoModulo(ModuloSistema.Veiculos))
                     {
-                        <a asp-controller="Veiculos" asp-action="Index" aria-label="Veículos" title="Veículos" aria-current="@(IsMenuActive("Veiculos") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Veiculos")">
-                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Veiculos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">directions_car</span>
+                        <a asp-controller="Veiculos" asp-action="Index" aria-label="Veículos" title="Veículos" aria-current="@(IsMenuActive("Veiculos") ? "page" : null)" class="flex items-center w-full h-10 rounded-md overflow-hidden @GetRailClass("Veiculos")">
+                            <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Veiculos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">directions_car</span>
+                            </span>
+                            <span class="sidebar-rail-label font-label text-label-lg pr-3 truncate">Veículos</span>
                         </a>
                     }
 
                     @if (User.TemAcessoModulo(ModuloSistema.OrdensServico))
                     {
-                        <a asp-controller="Servicos" asp-action="Index" aria-label="Ordens de Serviço" title="Ordens de Serviço" aria-current="@(IsMenuActive("Servicos") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Servicos")">
-                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Servicos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">build</span>
+                        <a asp-controller="Servicos" asp-action="Index" aria-label="Ordens de Serviço" title="Ordens de Serviço" aria-current="@(IsMenuActive("Servicos") ? "page" : null)" class="flex items-center w-full h-10 rounded-md overflow-hidden @GetRailClass("Servicos")">
+                            <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Servicos") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">build</span>
+                            </span>
+                            <span class="sidebar-rail-label font-label text-label-lg pr-3 truncate">Ordens de Serviço</span>
                         </a>
                     }
 
                     @if (User.TemAcessoModulo(ModuloSistema.Financeiro))
                     {
-                        <a asp-controller="Financeiro" asp-action="Index" aria-label="Financeiro" title="Financeiro" aria-current="@(IsMenuActive("Financeiro") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Financeiro")">
-                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Financeiro") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">account_balance_wallet</span>
+                        <a asp-controller="Financeiro" asp-action="Index" aria-label="Financeiro" title="Financeiro" aria-current="@(IsMenuActive("Financeiro") ? "page" : null)" class="flex items-center w-full h-10 rounded-md overflow-hidden @GetRailClass("Financeiro")">
+                            <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Financeiro") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">account_balance_wallet</span>
+                            </span>
+                            <span class="sidebar-rail-label font-label text-label-lg pr-3 truncate">Financeiro</span>
                         </a>
                     }
 
                     @if (User.TemAcessoModulo(ModuloSistema.Estoque))
                     {
-                        <a asp-controller="Estoque" asp-action="Index" aria-label="Estoque" title="Estoque" aria-current="@(IsMenuActive("Estoque") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Estoque")">
-                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Estoque") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">inventory_2</span>
+                        <a asp-controller="Estoque" asp-action="Index" aria-label="Estoque" title="Estoque" aria-current="@(IsMenuActive("Estoque") ? "page" : null)" class="flex items-center w-full h-10 rounded-md overflow-hidden @GetRailClass("Estoque")">
+                            <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Estoque") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">inventory_2</span>
+                            </span>
+                            <span class="sidebar-rail-label font-label text-label-lg pr-3 truncate">Estoque</span>
                         </a>
                     }
 
                     @if (User.TemAcessoModulo(ModuloSistema.Usuarios))
                     {
-                        <a asp-controller="Usuarios" asp-action="Index" aria-label="Usuários e Permissões" title="Usuários e Permissões" aria-current="@(IsMenuActive("Usuarios") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Usuarios")">
-                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Usuarios") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">manage_accounts</span>
+                        <a asp-controller="Usuarios" asp-action="Index" aria-label="Usuários e Permissões" title="Usuários e Permissões" aria-current="@(IsMenuActive("Usuarios") ? "page" : null)" class="flex items-center w-full h-10 rounded-md overflow-hidden @GetRailClass("Usuarios")">
+                            <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Usuarios") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">manage_accounts</span>
+                            </span>
+                            <span class="sidebar-rail-label font-label text-label-lg pr-3 truncate">Usuários</span>
                         </a>
                     }
 
                     @if (User.TemAcessoModulo(ModuloSistema.PerfilEmpresa))
                     {
-                        <a asp-controller="Empresa" asp-action="Index" aria-label="Perfil da Empresa" title="Perfil da Empresa" aria-current="@(IsMenuActive("Empresa") ? "page" : null)" class="flex items-center justify-center w-10 h-10 rounded-md @GetRailClass("Empresa")">
-                            <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Empresa") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">storefront</span>
+                        <a asp-controller="Empresa" asp-action="Index" aria-label="Perfil da Empresa" title="Perfil da Empresa" aria-current="@(IsMenuActive("Empresa") ? "page" : null)" class="flex items-center w-full h-10 rounded-md overflow-hidden @GetRailClass("Empresa")">
+                            <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[21px]" style="@(IsMenuActive("Empresa") ? "font-variation-settings: 'FILL' 1;" : "")" aria-hidden="true">storefront</span>
+                            </span>
+                            <span class="sidebar-rail-label font-label text-label-lg pr-3 truncate">Perfil da Empresa</span>
                         </a>
                     }
                 </nav>
             </div>
 
             <!-- Bottom Utility Controls -->
-            <div class="flex flex-col items-center gap-2 shrink-0">
-                <button type="button" onclick="abrirBuscaGlobal()" aria-label="Busca Global (Ctrl + K)" title="Busca Global (Ctrl + K)" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/90 hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change cursor-pointer">
-                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">search</span>
+            <div class="flex flex-col gap-1.5 w-full shrink-0">
+                <button type="button" onclick="abrirBuscaGlobal()" aria-label="Busca Global (Ctrl + K)" title="Busca Global (Ctrl + K)" class="flex items-center w-full h-10 rounded-md text-light-on-primary/90 hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change overflow-hidden cursor-pointer">
+                    <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">search</span>
+                    </span>
+                    <span class="sidebar-rail-label font-label text-label-sm pr-3 truncate">Busca Global</span>
                 </button>
 
-                <button type="button" id="theme-toggle" data-theme-toggle aria-label="Alternar tema" title="Alternar tema" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/90 hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change cursor-pointer">
-                    <span class="material-symbols-outlined text-[19px] hidden dark:inline-block" aria-hidden="true">light_mode</span>
-                    <span class="material-symbols-outlined text-[19px] inline-block dark:hidden" aria-hidden="true">dark_mode</span>
+                <button type="button" id="theme-toggle" data-theme-toggle aria-label="Alternar tema" title="Alternar tema" class="flex items-center w-full h-10 rounded-md text-light-on-primary/90 hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change overflow-hidden cursor-pointer">
+                    <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[19px] hidden dark:inline-block" aria-hidden="true">light_mode</span>
+                        <span class="material-symbols-outlined text-[19px] inline-block dark:hidden" aria-hidden="true">dark_mode</span>
+                    </span>
+                    <span class="sidebar-rail-label font-label text-label-sm pr-3 truncate">
+                        <span class="hidden dark:inline">Modo Claro</span>
+                        <span class="inline dark:hidden">Modo Escuro</span>
+                    </span>
                 </button>
 
-                <a asp-controller="Seguranca" asp-action="AlterarSenha" aria-label="Alterar Senha" title="Alterar Senha" class="flex items-center justify-center w-9 h-9 rounded-full @(IsMenuActive("Seguranca") ? "bg-light-surface-container-lowest text-light-on-surface shadow-sm" : "text-light-on-primary/85 hover:bg-light-surface-container-lowest/15") transition-colors duration-state-change">
-                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">tune</span>
+                <a asp-controller="Seguranca" asp-action="AlterarSenha" aria-label="Alterar Senha" title="Alterar Senha" class="flex items-center w-full h-10 rounded-md overflow-hidden @(IsMenuActive("Seguranca") ? "bg-light-surface-container-lowest text-light-on-surface shadow-sm" : "text-light-on-primary/85 hover:bg-light-surface-container-lowest/15") transition-colors duration-state-change">
+                    <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">tune</span>
+                    </span>
+                    <span class="sidebar-rail-label font-label text-label-sm pr-3 truncate">Alterar Senha</span>
                 </a>
 
-                <a asp-controller="Home" asp-action="Privacy" aria-label="Política de Privacidade (LGPD)" title="Política de Privacidade (LGPD)" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/85 hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change">
-                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">policy</span>
+                <a asp-controller="Home" asp-action="Privacy" aria-label="Política de Privacidade (LGPD)" title="Política de Privacidade (LGPD)" class="flex items-center w-full h-10 rounded-md text-light-on-primary/85 hover:bg-light-surface-container-lowest/15 transition-colors duration-state-change overflow-hidden">
+                    <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">policy</span>
+                    </span>
+                    <span class="sidebar-rail-label font-label text-label-sm pr-3 truncate">Privacidade (LGPD)</span>
                 </a>
 
-                <div title="@(User.Identity?.Name ?? "Administrador")" class="flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-primary font-headline text-label-lg shadow-sm select-none">
-                    @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "A")
+                <div title="@(User.Identity?.Name ?? "Administrador")" class="flex items-center w-full h-10 overflow-hidden select-none">
+                    <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                        <span class="flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-primary font-headline text-label-lg shadow-sm">
+                            @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "A")
+                        </span>
+                    </span>
+                    <span class="sidebar-rail-label font-label text-label-sm text-light-on-primary pr-3 truncate">@(User.Identity?.Name ?? "Administrador")</span>
                 </div>
 
-                <form method="post" asp-controller="Seguranca" asp-action="Logout" class="inline-flex">
+                <form method="post" asp-controller="Seguranca" asp-action="Logout" class="w-full">
                     @Html.AntiForgeryToken()
-                    <button type="submit" aria-label="Sair do sistema" title="Sair" class="flex items-center justify-center w-9 h-9 rounded-full text-light-on-primary/85 hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change cursor-pointer">
-                        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">logout</span>
+                    <button type="submit" aria-label="Sair do sistema" title="Sair" class="flex items-center w-full h-10 rounded-md text-light-on-primary/85 hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change overflow-hidden cursor-pointer">
+                        <span class="w-10 h-10 flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">logout</span>
+                        </span>
+                        <span class="sidebar-rail-label font-label text-label-sm pr-3 truncate">Sair do sistema</span>
                     </button>
                 </form>
             </div>
@@ -484,6 +534,21 @@
     <partial name="_ModalExclusao" />
     <partial name="_ModalSucesso" />
     <partial name="_ModalBuscaGlobal" />
+    @if (TempData["Sucesso"] != null || TempData["Erro"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                @if (TempData["Sucesso"] != null)
+                {
+                    <text>if (typeof notifcacaoSucesso === 'function') notifcacaoSucesso(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Sucesso"]!.ToString())));</text>
+                }
+                @if (TempData["Erro"] != null)
+                {
+                    <text>if (typeof notificacaoErro === 'function') notificacaoErro(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Erro"]!.ToString())));</text>
+                }
+            });
+        </script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

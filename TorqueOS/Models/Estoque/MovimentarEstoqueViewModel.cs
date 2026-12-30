@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 using TorqueOS_Domain.Entities;
 
@@ -20,5 +21,15 @@ namespace TorqueOS.Models.Estoque
 
         [StringLength(255, ErrorMessage = "A observação deve ter no máximo 255 caracteres.")]
         public string? Observacao { get; set; }
+
+        // Integração Financeira
+        public bool GerarLancamentoFinanceiro { get; set; }
+
+        [Range(0, 999999.99, ErrorMessage = "O preço unitário de venda deve ser positivo.")]
+        public decimal? ValorUnitarioVenda { get; set; }
+
+        public FormaPagamento FormaPagamento { get; set; } = FormaPagamento.Pix;
+        public bool JaPago { get; set; } = true;
+        public DateTime? DataVencimento { get; set; }
     }
 }

@@ -12,9 +12,9 @@
                 Atualize sua senha de acesso periodicamente para manter sua conta segura.
             </p>
         </div>
-        <a asp-controller="Home" asp-action="Index" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+        <a asp-controller="Home" asp-action="Index" onclick="return voltarPaginaAnterior(event, this.getAttribute('href'))" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-            <span>Voltar ao Dashboard</span>
+            <span>Voltar</span>
         </a>
     </header>
 
@@ -93,7 +93,7 @@
                 </div>
 
                 <div class="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant/40 dark:border-dark-outline-variant">
-                    <a asp-controller="Home" asp-action="Index" class="px-gutter-lg py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors font-label text-label-lg">
+                    <a asp-controller="Home" asp-action="Index" onclick="return voltarPaginaAnterior(event, this.getAttribute('href'))" class="px-gutter-lg py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors font-label text-label-lg">
                         Cancelar
                     </a>
                     <button type="submit" class="px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors font-label text-label-lg cursor-pointer">

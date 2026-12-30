@@ -61,17 +61,19 @@ namespace TorqueOS.Controllers
                 }
             }
 
-            // KPIs
-            var receitasPagas = lancamentosMes.Where(l => l.Tipo == TipoLancamento.Receita && l.Status == StatusLancamento.Pago).Sum(l => l.Valor);
-            var despesasPagas = lancamentosMes.Where(l => l.Tipo == TipoLancamento.Despesa && l.Status == StatusLancamento.Pago).Sum(l => l.Valor);
+            // KPIs (desconsiderando lançamentos cancelados para não distorcer faturamento/contas)
+            var lancamentosAtivos = lancamentosMes.Where(l => l.Status != StatusLancamento.Cancelado).ToList();
 
-            var totalAReceber = lancamentosMes.Where(l => l.Tipo == TipoLancamento.Receita).Sum(l => l.Valor);
-            var pendenteReceber = lancamentosMes.Where(l => l.Tipo == TipoLancamento.Receita && l.Status != StatusLancamento.Pago).Sum(l => l.Valor);
+            var receitasPagas = lancamentosAtivos.Where(l => l.Tipo == TipoLancamento.Receita && l.Status == StatusLancamento.Pago).Sum(l => l.Valor);
+            var despesasPagas = lancamentosAtivos.Where(l => l.Tipo == TipoLancamento.Despesa && l.Status == StatusLancamento.Pago).Sum(l => l.Valor);
 
-            var totalAPagar = lancamentosMes.Where(l => l.Tipo == TipoLancamento.Despesa).Sum(l => l.Valor);
-            var pendentePagar = lancamentosMes.Where(l => l.Tipo == TipoLancamento.Despesa && l.Status != StatusLancamento.Pago).Sum(l => l.Valor);
+            var totalAReceber = lancamentosAtivos.Where(l => l.Tipo == TipoLancamento.Receita).Sum(l => l.Valor);
+            var pendenteReceber = lancamentosAtivos.Where(l => l.Tipo == TipoLancamento.Receita && l.Status != StatusLancamento.Pago).Sum(l => l.Valor);
 
-            var totalAtrasado = lancamentosMes.Where(l => l.Tipo == TipoLancamento.Receita && l.Status == StatusLancamento.Atrasado).Sum(l => l.Valor);
+            var totalAPagar = lancamentosAtivos.Where(l => l.Tipo == TipoLancamento.Despesa).Sum(l => l.Valor);
+            var pendentePagar = lancamentosAtivos.Where(l => l.Tipo == TipoLancamento.Despesa && l.Status != StatusLancamento.Pago).Sum(l => l.Valor);
+
+            var totalAtrasado = lancamentosAtivos.Where(l => l.Tipo == TipoLancamento.Receita && l.Status == StatusLancamento.Atrasado).Sum(l => l.Valor);
 
             // Filtragem da lista para exibição
             var listaFiltrada = lancamentosMes.AsEnumerable();
@@ -97,23 +99,24 @@ namespace TorqueOS.Controllers
                 Categoria = l.Categoria,
                 ID_Servico = l.ID_Servico,
                 ID_Cliente = l.ID_Cliente,
+                ID_MovimentacaoEstoque = l.ID_MovimentacaoEstoque,
                 ClienteNome = l.Cliente?.Nome,
                 VeiculoInfo = l.Servico?.ID_Veiculo != null ? $"{l.Servico.ID_Veiculo.Modelo} ({l.Servico.ID_Veiculo.Placa})" : null,
                 Observacoes = l.Observacoes
             }).ToList();
 
-            // Cálculo DRE do Mês
+            // Cálculo DRE do Mês (somente lançamentos ativos / não cancelados)
             var dre = new DREViewModel
             {
-                ReceitaBruta = lancamentosMes.Where(l => l.Tipo == TipoLancamento.Receita).Sum(l => l.Valor),
-                CustoPecasInsumos = lancamentosMes.Where(l => l.Tipo == TipoLancamento.Despesa && (l.Categoria?.ToLower().Contains("peça") == true || l.Categoria?.ToLower().Contains("peca") == true || l.Categoria?.ToLower().Contains("fornecedor") == true)).Sum(l => l.Valor),
-                DespesasOperacionais = lancamentosMes.Where(l => l.Tipo == TipoLancamento.Despesa && !(l.Categoria?.ToLower().Contains("peça") == true || l.Categoria?.ToLower().Contains("peca") == true || l.Categoria?.ToLower().Contains("fornecedor") == true)).Sum(l => l.Valor)
+                ReceitaBruta = lancamentosAtivos.Where(l => l.Tipo == TipoLancamento.Receita).Sum(l => l.Valor),
+                CustoPecasInsumos = lancamentosAtivos.Where(l => l.Tipo == TipoLancamento.Despesa && (l.Categoria?.ToLower().Contains("peça") == true || l.Categoria?.ToLower().Contains("peca") == true || l.Categoria?.ToLower().Contains("fornecedor") == true || l.Categoria?.ToLower().Contains("estoque") == true)).Sum(l => l.Valor),
+                DespesasOperacionais = lancamentosAtivos.Where(l => l.Tipo == TipoLancamento.Despesa && !(l.Categoria?.ToLower().Contains("peça") == true || l.Categoria?.ToLower().Contains("peca") == true || l.Categoria?.ToLower().Contains("fornecedor") == true || l.Categoria?.ToLower().Contains("estoque") == true)).Sum(l => l.Valor)
             };
 
             // Categorias agrupadas DRE
             if (dre.ReceitaBruta > 0)
             {
-                dre.DetalhamentoReceitas = lancamentosMes
+                dre.DetalhamentoReceitas = lancamentosAtivos
                     .Where(l => l.Tipo == TipoLancamento.Receita)
                     .GroupBy(l => string.IsNullOrEmpty(l.Categoria) ? "Outros" : l.Categoria)
                     .Select(g => new DRECategoriaItem
@@ -129,7 +132,7 @@ namespace TorqueOS.Controllers
             var totalDespesas = dre.CustoPecasInsumos + dre.DespesasOperacionais;
             if (totalDespesas > 0)
             {
-                dre.DetalhamentoDespesas = lancamentosMes
+                dre.DetalhamentoDespesas = lancamentosAtivos
                     .Where(l => l.Tipo == TipoLancamento.Despesa)
                     .GroupBy(l => string.IsNullOrEmpty(l.Categoria) ? "Outros" : l.Categoria)
                     .Select(g => new DRECategoriaItem

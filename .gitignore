@@ -361,4 +361,33 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# ==========================================================================
+# TorqueOS - IDEs, Sistema Operacional, Segredos e Arquivos Locais
+# ==========================================================================
+
+# IDEs (JetBrains Rider / VS Code)
+.idea/
+.vscode/
+*.sln.iml
+
+# Sistema Operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Variáveis de ambiente e configurações locais/sensíveis
+.env
+.env.*
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/appsettings.*.local.json
+**/secrets.json
 /TorqueOS/appsettings.json
+
+# Protótipos, prints locais e scripts auxiliares (não vão para o repositório)
+assets/
+stitch_screens/
+download_screens.ps1
+*.exe
+*.zip

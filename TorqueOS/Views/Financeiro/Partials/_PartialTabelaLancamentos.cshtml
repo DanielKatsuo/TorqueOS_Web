@@ -48,6 +48,10 @@
                                 {
                                     <a href="/Servicos/Visualizar/@item.ID_Servico" class="ml-1 text-primary underline">OS #@item.ID_Servico.Value.ToString("D5")</a>
                                 }
+                                else if (item.ID_MovimentacaoEstoque.HasValue)
+                                {
+                                    <a href="/Estoque" class="ml-1 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">Estoque</a>
+                                }
                             </p>
                             <p class="font-mono text-base font-bold tabular-nums @(isReceitaMob ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")">
                                 @(isReceitaMob ? "+" : "-") @item.Valor.ToString("C2")
@@ -159,6 +163,13 @@
                                 @if (item.ID_Servico.HasValue)
                                 {
                                     <a href="/Servicos/Visualizar/@item.ID_Servico" aria-label="Visualizar Ordem de Serviço #@item.ID_Servico.Value.ToString("D5")" class="text-xs text-primary hover:underline font-mono tabular-nums">OS #@item.ID_Servico.Value.ToString("D5")</a>
+                                }
+                                else if (item.ID_MovimentacaoEstoque.HasValue)
+                                {
+                                    <a href="/Estoque" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
+                                        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">inventory_2</span>
+                                        <span>Estoque</span>
+                                    </a>
                                 }
                                 else if (string.IsNullOrEmpty(item.ClienteNome))
                                 {

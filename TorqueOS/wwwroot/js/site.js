@@ -158,8 +158,19 @@ function formatarMoeda(valor) {
 
 function parseMoedaParaFloat(str) {
     if (str === null || str === undefined || str === '') return 0;
-    if (typeof str === 'number') return str;
-    let clean = String(str).replace(/[^\d,-]/g, '').replace(',', '.');
+    if (typeof str === 'number') return isNaN(str) ? 0 : str;
+    let clean = String(str).replace(/R\$/gi, '').replace(/[\s\u00A0]/g, '').trim();
+    if (!clean) return 0;
+    if (clean.includes('.') && clean.includes(',')) {
+        if (clean.lastIndexOf(',') > clean.lastIndexOf('.')) {
+            clean = clean.replace(/\./g, '').replace(',', '.');
+        } else {
+            clean = clean.replace(/,/g, '');
+        }
+    } else if (clean.includes(',')) {
+        clean = clean.replace(',', '.');
+    }
+    clean = clean.replace(/[^\d.-]/g, '');
     let num = parseFloat(clean);
     return isNaN(num) ? 0 : num;
 }
@@ -167,16 +178,15 @@ function parseMoedaParaFloat(str) {
 function aplicarMascaraMoedaInput(input) {
     if (!input) return;
     if (input.value && !input.value.startsWith('R$')) {
-        let clean = input.value.replace(/\./g, '').replace(',', '.');
-        let initialNum = parseFloat(clean);
-        if (!isNaN(initialNum)) {
+        let initialNum = parseMoedaParaFloat(input.value);
+        if (!isNaN(initialNum) && initialNum > 0) {
             input.value = formatarMoeda(initialNum);
         }
     }
 
     input.addEventListener('input', function (e) {
         let raw = e.target.value.replace(/\D/g, '');
-        if (!raw) {
+        if (!raw || parseInt(raw, 10) === 0) {
             e.target.value = '';
             return;
         }
@@ -187,10 +197,12 @@ function aplicarMascaraMoedaInput(input) {
     input.addEventListener('blur', function (e) {
         if (!e.target.value) return;
         let raw = e.target.value.replace(/\D/g, '');
-        if (raw) {
-            let num = (parseInt(raw, 10) / 100).toFixed(2);
-            e.target.value = Number(num).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        if (!raw || parseInt(raw, 10) === 0) {
+            e.target.value = '';
+            return;
         }
+        let num = (parseInt(raw, 10) / 100).toFixed(2);
+        e.target.value = Number(num).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     });
 }
 
@@ -532,15 +544,24 @@ function initCustomDropdowns(container = document) {
             }
         });
 
-        select.addEventListener('change', () => {
-            const opt = select.options[select.selectedIndex];
-            if (opt) {
-                labelSpan.textContent = opt.text;
-                populateOptions();
-            }
-        });
+        function syncCustomDropdown() {
+            const opt = select.options[select.selectedIndex] || select.options[0];
+            labelSpan.textContent = opt ? opt.text : 'Selecione…';
+            populateOptions();
+        }
+
+        select._syncCustomDropdown = syncCustomDropdown;
+
+        select.addEventListener('change', syncCustomDropdown);
     });
 }
+
+window.refreshCustomDropdown = function (selectEl) {
+    if (!selectEl) return;
+    if (typeof selectEl._syncCustomDropdown === 'function') {
+        selectEl._syncCustomDropdown();
+    }
+};
 
 document.addEventListener('click', (e) => {
     if (!e.target.closest('.custom-select-wrapper')) {
@@ -636,6 +657,196 @@ function initMobileAccountMenu() {
         }
     });
 }
+
+// ==========================================
+// ⬅️ Navegação de Retorno (Voltar à Tela Anterior)
+// ==========================================
+window.voltarPaginaAnterior = function (event, fallbackUrl) {
+    if (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+            return true;
+        }
+        event.preventDefault();
+    }
+
+    try {
+        const ref = document.referrer;
+        if (ref) {
+            const refUrl = new URL(ref, window.location.origin);
+            if (refUrl.origin === window.location.origin && refUrl.href !== window.location.href && window.history.length > 1) {
+                window.history.back();
+                return false;
+            }
+        }
+    } catch (e) {
+        // Segue para o fallback abaixo
+    }
+
+    if (fallbackUrl) {
+        window.location.href = fallbackUrl;
+    } else if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        window.location.href = '/Home';
+    }
+    return false;
+};
+
+// ==========================================
+// ⏳ Loading Global em Botões & Skeleton Loaders
+// ==========================================
+const _TORQUE_BTN_SPINNER = '<svg class="animate-spin h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+
+window.setButtonLoading = function (btn, isLoading, loadingText = null) {
+    if (!btn || btn.tagName !== 'BUTTON') return;
+    // Ignora botões que já possuem seu próprio #spinner interno gerenciado manualmente
+    if (btn.querySelector('#spinner')) return;
+
+    if (isLoading) {
+        if (btn.dataset.loadingActive === 'true') return;
+        btn.dataset.loadingActive = 'true';
+        btn.dataset.originalHtml = btn.innerHTML;
+        btn.dataset.originalWidth = btn.style.minWidth || '';
+        const rect = btn.getBoundingClientRect();
+        if (rect.width > 0) btn.style.minWidth = `${Math.ceil(rect.width)}px`;
+
+        const text = loadingText || btn.dataset.loadingText || 'Processando…';
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        btn.classList.add('opacity-80', 'cursor-wait');
+        btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2">${_TORQUE_BTN_SPINNER}<span>${text}</span></span>`;
+    } else {
+        if (btn.dataset.loadingActive !== 'true') return;
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+        btn.classList.remove('opacity-80', 'cursor-wait');
+        btn.style.minWidth = btn.dataset.originalWidth || '';
+        if (btn.dataset.originalHtml !== undefined) {
+            btn.innerHTML = btn.dataset.originalHtml;
+        }
+        delete btn.dataset.loadingActive;
+    }
+};
+
+(function initGlobalButtonLoading() {
+    let lastActionBtn = null;
+    let lastActionAt = 0;
+
+    function registerActionButton(btn) {
+        if (!btn || btn.tagName !== 'BUTTON' || btn.dataset.noAutoLoading === 'true') return;
+        if (btn.closest('.sidebar-rail') && btn.type !== 'submit') return;
+        lastActionBtn = btn;
+        lastActionAt = Date.now();
+    }
+
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('button');
+        if (btn) registerActionButton(btn);
+    }, true);
+
+    document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (!form || form.dataset.noAutoLoading === 'true') return;
+        const btn = e.submitter || form.querySelector('button[type="submit"]');
+        if (btn) registerActionButton(btn);
+
+        // Formulários nativos (não interceptados via preventDefault)
+        if (!e.defaultPrevented && btn) {
+            window.setButtonLoading(btn, true, btn.dataset.loadingText || 'Enviando…');
+        }
+    }, false);
+
+    // Intercepta fetch de escrita (POST/PUT/DELETE) para aplicar loading automático no botão acionador
+    const currentFetch = window.fetch;
+    window.fetch = function (input, init) {
+        const method = ((init && init.method) || 'GET').toUpperCase();
+        let trackedBtn = null;
+
+        if (!/^(GET|HEAD|OPTIONS|TRACE)$/.test(method) && lastActionBtn && (Date.now() - lastActionAt) < 500) {
+            if (document.body.contains(lastActionBtn) && !lastActionBtn.disabled && lastActionBtn.dataset.loadingActive !== 'true') {
+                trackedBtn = lastActionBtn;
+                lastActionBtn = null;
+                window.setButtonLoading(trackedBtn, true);
+            }
+        }
+
+        const promise = currentFetch.apply(this, arguments);
+        if (trackedBtn) {
+            promise.finally(() => window.setButtonLoading(trackedBtn, false));
+        }
+        return promise;
+    };
+
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            document.querySelectorAll('button[data-loading-active="true"]').forEach(btn => {
+                window.setButtonLoading(btn, false);
+            });
+        }
+    });
+})();
+
+window.renderTableSkeleton = function (cols = 5, rows = 5) {
+    const mobileCards = Array.from({ length: Math.min(rows, 4) }).map(() => `
+        <div class="p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3">
+                <div class="space-y-2 flex-1">
+                    <div class="skeleton-shimmer h-3.5 w-24"></div>
+                    <div class="skeleton-shimmer h-4 w-3/4"></div>
+                </div>
+                <div class="skeleton-shimmer h-6 w-16 rounded-full"></div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div class="skeleton-shimmer h-4 w-28"></div>
+                <div class="flex gap-1.5">
+                    <div class="skeleton-shimmer h-8 w-8 rounded-full"></div>
+                    <div class="skeleton-shimmer h-8 w-8 rounded-full"></div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    const headerCells = Array.from({ length: cols }).map((_, idx) =>
+        `<th class="p-4"><div class="skeleton-shimmer h-3 ${idx === cols - 1 ? 'w-14 mx-auto' : 'w-20'}"></div></th>`
+    ).join('');
+
+    const bodyRows = Array.from({ length: rows }).map((_, rIdx) => {
+        const widths = ['w-24', 'w-40', 'w-28', 'w-20', 'w-24', 'w-20', 'w-16', 'w-20'];
+        const cells = Array.from({ length: cols }).map((__, cIdx) => {
+            const w = widths[(cIdx + rIdx) % widths.length];
+            return `<td class="p-4"><div class="skeleton-shimmer h-4 ${cIdx === cols - 1 ? 'w-20 mx-auto' : w}"></div></td>`;
+        }).join('');
+        return `<tr>${cells}</tr>`;
+    }).join('');
+
+    return `
+        <div role="status" aria-label="Carregando registros…" class="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-xl border border-light-outline-variant/40 dark:border-dark-outline-variant shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] overflow-hidden">
+            <div class="md:hidden divide-y divide-slate-200 dark:divide-slate-800">${mobileCards}</div>
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+                        <tr>${headerCells}</tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">${bodyRows}</tbody>
+                </table>
+            </div>
+        </div>`;
+};
+
+window.renderListSkeleton = function (rows = 4) {
+    return Array.from({ length: rows }).map(() => `
+        <div class="p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-between gap-3">
+            <div class="space-y-2 flex-1">
+                <div class="skeleton-shimmer h-4 w-48"></div>
+                <div class="skeleton-shimmer h-3 w-32"></div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="skeleton-shimmer h-6 w-20"></div>
+                <div class="skeleton-shimmer h-9 w-20 rounded-lg"></div>
+            </div>
+        </div>
+    `).join('');
+};
 
 // Inicialização
 function initApp() {

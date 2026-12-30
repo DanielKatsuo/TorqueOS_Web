@@ -11,4 +11,7 @@
   <Folder Name="/4 - Infra/">
     <Project Path="TorqueOS_Infra/TorqueOS_Infra.csproj" />
   </Folder>
+  <Folder Name="/5 - Tests/">
+    <Project Path="TorqueOS_Tests/TorqueOS_Tests.csproj" />
+  </Folder>
 </Solution>

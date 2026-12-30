@@ -1,4 +1,4 @@
-<!-- Modal de Entrada / Ajuste Rápido de Estoque -->
+<!-- Modal de Entrada / Venda / Ajuste Rápido de Estoque -->
 <div id="modalMovimentacao" role="dialog" aria-modal="true" aria-labelledby="modalMovTitulo" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center hidden bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-2xl shadow-2xl overflow-y-auto max-h-[92dvh] my-auto transform transition-all">
         <!-- Header -->
@@ -12,7 +12,7 @@
                     <p id="modalMovPecaNome" class="text-xs text-slate-500 dark:text-slate-400 font-medium">Peça Selecionada</p>
                 </div>
             </div>
-            <button onclick="fecharModalMovimentacao()" type="button" aria-label="Fechar modal de movimentação" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <button onclick="fecharModalMovimentacao()" type="button" aria-label="Fechar modal de movimentação" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
             </button>
         </div>
@@ -21,17 +21,19 @@
         <form id="formMovimentacao" onsubmit="salvarMovimentacao(event)" class="p-6 space-y-4">
             @Html.AntiForgeryToken()
             <input type="hidden" id="mov_peca_id" name="ID_Peca" />
+            <input type="hidden" id="mov_tipo" name="Tipo" value="1" />
 
             <!-- Tipo de Movimentação -->
             <div>
-                <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="mov_tipo">
+                <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="mov_operacao">
                     Tipo de Operação *
                 </label>
-                <select id="mov_tipo" name="Tipo" onchange="aoMudarTipoMovimentacao()" aria-label="Tipo de Operação"
-                        class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold focus:ring-2 focus:ring-primary focus:outline-none">
-                    <option value="1">➕ Entrada / Compra (Adiciona ao saldo)</option>
-                    <option value="2">➖ Saída Avulsa (Subtrai do saldo)</option>
-                    <option value="3">🔄 Ajuste de Balanço / Inventário (Novo saldo real)</option>
+                <select id="mov_operacao" onchange="aoMudarTipoMovimentacao()" aria-label="Tipo de Operação"
+                        class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold focus:border-primary">
+                    <option value="entrada">Entrada / Compra (Adiciona ao saldo)</option>
+                    <option value="venda">Venda Direta / Balcão (Baixa saldo + Receita)</option>
+                    <option value="saida">Saída Avulsa / Uso Interno (Apenas baixa saldo)</option>
+                    <option value="ajuste">Ajuste de Balanço / Inventário (Novo saldo real)</option>
                 </select>
             </div>
 
@@ -42,18 +44,68 @@
                 </label>
                 <div class="relative">
                     <input type="number" id="mov_qtd" name="Quantidade" step="0.01" min="0.01" required placeholder="0.00" inputmode="decimal"
-                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium tabular-nums focus:ring-2 focus:ring-primary focus:outline-none" />
+                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium tabular-nums focus:border-primary" />
                     <span id="mov_unidade_badge" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">UN</span>
                 </div>
             </div>
 
-            <!-- Novo Preço de Custo (Opcional na entrada) -->
+            <!-- Preço de Custo Unitário (Entrada / Compra) -->
             <div id="containerNovoCusto">
                 <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="mov_custo">
-                    Atualizar Preço de Custo (R$)
+                    Preço de Custo Unitário (R$)
                 </label>
-                <input type="text" id="mov_custo" name="NovoPrecoCusto" placeholder="R$ 0,00 (Opcional)" autocomplete="off" inputmode="decimal"
-                       class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium tabular-nums focus:ring-2 focus:ring-primary focus:outline-none" />
+                <input type="text" id="mov_custo" name="NovoPrecoCusto" placeholder="R$ 0,00" autocomplete="off" inputmode="decimal"
+                       class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium tabular-nums focus:border-primary" />
+            </div>
+
+            <!-- Preço de Venda Unitário (Venda Direta / Balcão) -->
+            <div id="containerPrecoVenda" style="display: none;">
+                <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="mov_venda">
+                    Preço de Venda Unitário (R$) *
+                </label>
+                <input type="text" id="mov_venda" name="ValorUnitarioVenda" placeholder="R$ 0,00" autocomplete="off" inputmode="decimal"
+                       class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium tabular-nums focus:border-primary" />
+            </div>
+
+            <!-- Integração Financeira -->
+            <div id="containerFinanceiroMov" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input type="checkbox" id="mov_gerar_financeiro" name="GerarLancamentoFinanceiro" value="true" checked onchange="atualizarResumoFinanceiroMov()"
+                               class="rounded-sm text-light-primary focus:ring-light-primary h-4 w-4 border-slate-300 dark:border-slate-600 cursor-pointer" />
+                        <span id="lblMovFinanceiro" class="text-xs font-bold text-slate-700 dark:text-slate-200">Gerar Despesa no Financeiro</span>
+                    </label>
+                    <span id="mov_total_financeiro" class="font-mono text-sm font-bold text-rose-600 dark:text-rose-400 tabular-nums">R$ 0,00</span>
+                </div>
+
+                <div id="mov_campos_financeiros" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1" for="mov_forma_pagamento">Pagamento</label>
+                        <select id="mov_forma_pagamento" name="FormaPagamento"
+                                class="w-full h-10 px-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200">
+                            <option value="2" selected>Pix</option>
+                            <option value="1">Dinheiro</option>
+                            <option value="3">Cartão Crédito</option>
+                            <option value="4">Cartão Débito</option>
+                            <option value="5">Boleto</option>
+                            <option value="6">Transferência</option>
+                            <option value="7">Outro</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1" for="mov_ja_pago">Situação</label>
+                        <select id="mov_ja_pago" name="JaPago"
+                                class="w-full h-10 px-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200">
+                            <option value="true" selected>Liquidado (Hoje)</option>
+                            <option value="false">Pendente (A Prazo)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1" for="mov_vencimento">Vencimento</label>
+                        <input type="date" id="mov_vencimento" name="DataVencimento" value="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               class="w-full h-10 px-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-800 dark:text-slate-200 tabular-nums" />
+                    </div>
+                </div>
             </div>
 
             <!-- Motivo / Observação -->
@@ -62,15 +114,15 @@
                     Motivo / Observação / Nº Nota Fiscal
                 </label>
                 <input type="text" id="mov_obs" name="Observacao" placeholder="Ex: NF 12345 Fornecedor ABC"
-                       class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
+                       class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:border-primary" />
             </div>
 
             <!-- Footer / Ações -->
             <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
-                <button onclick="fecharModalMovimentacao()" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <button onclick="fecharModalMovimentacao()" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
                     Cancelar
                 </button>
-                <button type="submit" id="btnSalvarMov" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-2 shadow-lg shadow-emerald-600/20">
+                <button type="submit" id="btnSalvarMov" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-2 shadow-lg shadow-emerald-600/20 cursor-pointer">
                     <span class="material-symbols-outlined text-base" aria-hidden="true">check</span>
                     <span>Confirmar Movimentação</span>
                 </button>

@@ -39,13 +39,29 @@ body {
 }
 
 /* Foco visível global em elementos interativos via teclado (Azure Ascent) */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+:where(a, button, summary, [tabindex], input[type="checkbox"], input[type="radio"]):focus-visible {
     outline: 2px solid #125FFF !important;
     outline-offset: 2px !important;
 }
 
-.dark :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+.dark :where(a, button, summary, [tabindex], input[type="checkbox"], input[type="radio"]):focus-visible {
     outline-color: #58A6FF !important;
+}
+
+/* Campos de texto, select e textarea: remove retângulo de outline e destaca apenas a borda normal */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]), select, textarea):focus,
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]), select, textarea):focus-visible {
+    outline: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    box-shadow: none !important;
+}
+
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not(.border-0), select:not(.border-0), textarea:not(.border-0)):focus {
+    border-color: #125FFF !important;
+}
+
+.dark :where(input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not(.border-0), select:not(.border-0), textarea:not(.border-0)):focus {
+    border-color: #58A6FF !important;
 }
 
 /* Otimização de toque em telas móveis e híbridas */
@@ -242,5 +258,58 @@ select option {
     select,
     textarea {
         font-size: 16px !important;
+    }
+}
+
+/* Sidebar Rail expansível ao passar o mouse com animação suave */
+@media (min-width: 1024px) {
+    .sidebar-rail {
+        width: 68px;
+        transition: width 260ms cubic-bezier(0.2, 0, 0, 1);
+        will-change: width;
+    }
+
+    .sidebar-rail:hover,
+    .sidebar-rail:focus-within {
+        width: 236px;
+    }
+
+    .sidebar-rail-label {
+        opacity: 0;
+        transform: translateX(-6px);
+        white-space: nowrap;
+        pointer-events: none;
+        transition: opacity 150ms ease, transform 200ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .sidebar-rail:hover .sidebar-rail-label,
+    .sidebar-rail:focus-within .sidebar-rail-label {
+        opacity: 1;
+        transform: translateX(0);
+        transition: opacity 200ms ease 60ms, transform 240ms cubic-bezier(0.2, 0, 0, 1) 40ms;
+    }
+}
+
+/* Skeleton Loader Shimmer (Light & Dark) */
+@keyframes torqueSkeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.skeleton-shimmer {
+    background: linear-gradient(90deg, #E2EFFF 25%, #EDF5FF 50%, #E2EFFF 75%);
+    background-size: 200% 100%;
+    animation: torqueSkeletonShimmer 1.4s ease-in-out infinite;
+    border-radius: 8px;
+}
+
+.dark .skeleton-shimmer {
+    background: linear-gradient(90deg, #0D3651 25%, #155682 50%, #0D3651 75%);
+    background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer {
+        animation: none !important;
     }
 }

@@ -31,12 +31,25 @@ namespace TorqueOS.Controllers
         {
             var ativas = _context.Peca.AsNoTracking().Where(p => p.Ativo);
 
-            var categorias = await ativas
+            var categoriasCadastradas = await _context.CategoriaPeca
+                .AsNoTracking()
+                .Where(c => c.Ativo && !string.IsNullOrEmpty(c.Nome))
+                .Select(c => c.Nome)
+                .ToListAsync();
+
+            var categoriasPecas = await ativas
                 .Where(p => !string.IsNullOrEmpty(p.Categoria))
                 .Select(p => p.Categoria)
                 .Distinct()
-                .OrderBy(c => c)
                 .ToListAsync();
+
+            var categorias = categoriasCadastradas
+                .Concat(categoriasPecas)
+                .Select(c => c.Trim())
+                .Where(c => !string.IsNullOrEmpty(c))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(c => c, StringComparer.OrdinalIgnoreCase)
+                .ToList();
 
             var totalItens = await ativas.CountAsync();
             var totalAlerta = await ativas.CountAsync(p => p.QuantidadeAtual <= p.QuantidadeMinima);
@@ -119,11 +132,21 @@ namespace TorqueOS.Controllers
                     QuantidadeAtual = model.QuantidadeAtual,
                     QuantidadeMinima = model.QuantidadeMinima,
                     PrecoCusto = model.PrecoCusto,
-                    PrecoVenda = model.PrecoVenda
+                    PrecoVenda = model.PrecoVenda,
+                    GerarDespesaEstoqueInicial = model.GerarDespesaEstoqueInicial,
+                    FormaPagamento = model.FormaPagamento,
+                    JaPago = model.JaPago,
+                    DataVencimento = model.DataVencimento.HasValue ? DateOnly.FromDateTime(model.DataVencimento.Value) : null
                 };
 
                 int? usuarioId = ObterUsuarioIdLogado();
-                await _pecasService.CadastrarPeca(dto, usuarioId);
+                var strategy = _context.Database.CreateExecutionStrategy();
+                await strategy.ExecuteAsync(async () =>
+                {
+                    await using var tx = await _context.Database.BeginTransactionAsync();
+                    await _pecasService.CadastrarPeca(dto, usuarioId);
+                    await tx.CommitAsync();
+                });
 
                 return Json(new { success = true, message = "Peça cadastrada com sucesso!" });
             }
@@ -244,13 +267,29 @@ namespace TorqueOS.Controllers
                     Quantidade = model.Quantidade,
                     NovoPrecoCusto = model.NovoPrecoCusto,
                     Observacao = model.Observacao,
-                    ID_Usuario = ObterUsuarioIdLogado()
+                    ID_Usuario = ObterUsuarioIdLogado(),
+                    GerarLancamentoFinanceiro = model.GerarLancamentoFinanceiro,
+                    ValorUnitarioVenda = model.ValorUnitarioVenda,
+                    FormaPagamento = model.FormaPagamento,
+                    JaPago = model.JaPago,
+                    DataVencimento = model.DataVencimento.HasValue ? DateOnly.FromDateTime(model.DataVencimento.Value) : null
                 };
 
-                var ok = await _pecasService.MovimentarEstoque(dto);
+                bool ok = false;
+                var strategy = _context.Database.CreateExecutionStrategy();
+                await strategy.ExecuteAsync(async () =>
+                {
+                    await using var tx = await _context.Database.BeginTransactionAsync();
+                    ok = await _pecasService.MovimentarEstoque(dto);
+                    await tx.CommitAsync();
+                });
+
                 if (ok)
                 {
-                    return Json(new { success = true, message = "Movimentação de estoque realizada com sucesso!" });
+                    var msgFinanceiro = dto.GerarLancamentoFinanceiro
+                        ? (dto.Tipo == TipoMovimentacao.Entrada ? " e despesa lançada no Financeiro!" : " e receita lançada no Financeiro!")
+                        : "!";
+                    return Json(new { success = true, message = $"Movimentação de estoque realizada com sucesso{msgFinanceiro}" });
                 }
                 return Json(new { success = false, message = "Falha ao registrar movimentação." });
             }
@@ -314,6 +353,142 @@ namespace TorqueOS.Controllers
             {
                 _logger.LogError(ex, "Erro no autocomplete de peças.");
                 return BadRequest("Não foi possível buscar peças.");
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ObterCategorias()
+        {
+            try
+            {
+                var cadastradas = await _context.CategoriaPeca
+                    .AsNoTracking()
+                    .Where(c => c.Ativo && !string.IsNullOrEmpty(c.Nome))
+                    .OrderBy(c => c.Nome)
+                    .Select(c => new { id = c.ID_Categoria, nome = c.Nome })
+                    .ToListAsync();
+
+                var nomesExistentes = new HashSet<string>(
+                    cadastradas.Select(c => c.nome.Trim()),
+                    StringComparer.OrdinalIgnoreCase);
+
+                var legadas = await _context.Peca
+                    .AsNoTracking()
+                    .Where(p => p.Ativo && !string.IsNullOrEmpty(p.Categoria))
+                    .Select(p => p.Categoria)
+                    .Distinct()
+                    .ToListAsync();
+
+                var resultado = cadastradas.ToList();
+                foreach (var nome in legadas.Select(n => n.Trim()).Where(n => !string.IsNullOrEmpty(n)))
+                {
+                    if (nomesExistentes.Add(nome))
+                    {
+                        resultado.Add(new { id = 0, nome });
+                    }
+                }
+
+                return Json(resultado.OrderBy(c => c.nome, StringComparer.OrdinalIgnoreCase));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao obter categorias de produtos.");
+                return StatusCode(500, "Não foi possível carregar as categorias.");
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CadastrarCategoria([FromForm] string? nome)
+        {
+            var nomeLimpo = (nome ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(nomeLimpo))
+            {
+                return Json(new { success = false, message = "Informe o nome da categoria." });
+            }
+
+            if (nomeLimpo.Length > 60)
+            {
+                return Json(new { success = false, message = "O nome da categoria deve ter no máximo 60 caracteres." });
+            }
+
+            try
+            {
+                var nomeLower = nomeLimpo.ToLower();
+                var existente = await _context.CategoriaPeca
+                    .FirstOrDefaultAsync(c => c.Nome.ToLower() == nomeLower);
+
+                if (existente != null)
+                {
+                    if (existente.Ativo)
+                    {
+                        return Json(new { success = false, message = $"A categoria \"{existente.Nome}\" já está cadastrada." });
+                    }
+
+                    existente.Nome = nomeLimpo;
+                    existente.Ativo = true;
+                    _context.CategoriaPeca.Update(existente);
+                    await _context.SaveChangesAsync();
+
+                    return Json(new
+                    {
+                        success = true,
+                        message = "Categoria reativada com sucesso!",
+                        categoria = new { id = existente.ID_Categoria, nome = existente.Nome }
+                    });
+                }
+
+                var novaCategoria = new CategoriaPeca
+                {
+                    Nome = nomeLimpo,
+                    Ativo = true,
+                    DataCriacao = DateTime.UtcNow
+                };
+
+                await _context.CategoriaPeca.AddAsync(novaCategoria);
+                await _context.SaveChangesAsync();
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Categoria cadastrada com sucesso!",
+                    categoria = new { id = novaCategoria.ID_Categoria, nome = novaCategoria.Nome }
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao cadastrar categoria de produto.");
+                return Json(new { success = false, message = "Não foi possível cadastrar a categoria no momento." });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ExcluirCategoria(int id)
+        {
+            if (id <= 0)
+            {
+                return Json(new { success = false, message = "Categoria inválida." });
+            }
+
+            try
+            {
+                var categoria = await _context.CategoriaPeca.FirstOrDefaultAsync(c => c.ID_Categoria == id);
+                if (categoria == null)
+                {
+                    return Json(new { success = false, message = "Categoria não encontrada." });
+                }
+
+                categoria.Ativo = false;
+                _context.CategoriaPeca.Update(categoria);
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Categoria removida com sucesso!" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao remover categoria {Id}.", id);
+                return Json(new { success = false, message = "Não foi possível remover a categoria no momento." });
             }
         }
 

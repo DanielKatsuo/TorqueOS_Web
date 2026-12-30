@@ -187,6 +187,50 @@ app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
+app.MapGet("/health/db", async (
+    HttpContext httpContext,
+    DataContext db,
+    IConfiguration config,
+    ILoggerFactory loggerFactory,
+    CancellationToken ct) =>
+{
+    var expectedToken = config["HealthCheck:Token"] ?? Environment.GetEnvironmentVariable("HEALTH_CHECK_TOKEN");
+    if (!string.IsNullOrWhiteSpace(expectedToken))
+    {
+        var providedToken = httpContext.Request.Headers["X-Health-Token"].FirstOrDefault() ?? string.Empty;
+        var expectedBytes = System.Text.Encoding.UTF8.GetBytes(expectedToken);
+        var providedBytes = System.Text.Encoding.UTF8.GetBytes(providedToken);
+        if (expectedBytes.Length != providedBytes.Length ||
+            !System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(expectedBytes, providedBytes))
+        {
+            return Results.Unauthorized();
+        }
+    }
+
+    try
+    {
+        await db.Database.ExecuteSqlRawAsync("SELECT 1", ct);
+        return Results.Ok(new
+        {
+            status = "ok",
+            database = "reachable",
+            timestampUtc = DateTime.UtcNow
+        });
+    }
+    catch (Exception ex)
+    {
+        loggerFactory.CreateLogger("HealthCheck").LogError(ex, "Falha no health check do banco de dados.");
+        return Results.Json(
+            new
+            {
+                status = "unhealthy",
+                database = "unreachable",
+                timestampUtc = DateTime.UtcNow
+            },
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+}).AllowAnonymous();
+
 app.MapStaticAssets();
 
 app.MapControllerRoute(
@@ -194,12 +238,16 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-// Inicialização segura (somente se credenciais forem fornecidas via configuração/ambiente)
+// Aplica migrations pendentes e executa inicialização segura (seed admin + ambiente demo)
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<DataContext>();
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasherService>();
     var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbInitializer");
+    if (context.Database.IsRelational())
+    {
+        await context.Database.MigrateAsync();
+    }
     await DbInitializer.SeedAdminAsync(context, hasher, builder.Configuration, logger);
 }
 

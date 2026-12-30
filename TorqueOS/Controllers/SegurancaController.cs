@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,12 +13,20 @@ using TorqueOS.Models.Seguranca;
 using TorqueOS_Domain.DTOs.Seguranca;
 using TorqueOS_Domain.Entities;
 using TorqueOS_Domain.Interfaces.Services;
+using TorqueOS_Infra.Data;
 
 namespace TorqueOS.Controllers
 {
-    public class SegurancaController(ISegurancaService segurancaService) : Controller
+    public class SegurancaController(
+        ISegurancaService segurancaService,
+        DataContext context,
+        IPasswordHasherService passwordHasher,
+        ILogger<SegurancaController> logger) : Controller
     {
         private readonly ISegurancaService _segurancaService = segurancaService;
+        private readonly DataContext _context = context;
+        private readonly IPasswordHasherService _passwordHasher = passwordHasher;
+        private readonly ILogger<SegurancaController> _logger = logger;
 
         [HttpGet]
         [AllowAnonymous]
@@ -71,6 +80,40 @@ namespace TorqueOS.Controllers
             }
 
             return RedirecionarParaPrimeiroModuloPermitido(usuario.IsDono, usuario.ModulosPermitidos);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> LoginDemo()
+        {
+            try
+            {
+                var usuarioDemo = await DbInitializer.GarantirAmbienteDemoAsync(_context, _passwordHasher, _logger);
+
+                var dto = new UsuarioAutenticadoDTO
+                {
+                    IdUsuario = usuarioDemo.ID_Usuario,
+                    EmpresaId = usuarioDemo.EmpresaId,
+                    NomeEmpresa = usuarioDemo.Empresa?.NomeFantasia ?? DbInitializer.DemoEmpresaNome,
+                    Nome = usuarioDemo.Nome ?? "Visitante Demo",
+                    Email = usuarioDemo.Email ?? DbInitializer.DemoEmail,
+                    Perfil = usuarioDemo.Perfil,
+                    IsDono = usuarioDemo.IsDono,
+                    SecurityStamp = usuarioDemo.SecurityStamp ?? Guid.NewGuid().ToString("N"),
+                    ModulosPermitidos = ModuloSistemaHelper.Todos.ToList()
+                };
+
+                await EmitirCookieAutenticacaoAsync(dto, lembrarMe: false);
+                TempData["Sucesso"] = "Você entrou no ambiente de demonstração com dados fictícios. Fique à vontade para explorar!";
+                return RedirectToAction("Index", "Home");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao iniciar sessão de demonstração.");
+                TempData["Erro"] = "Não foi possível iniciar o acesso demo no momento. Tente novamente.";
+                return RedirectToAction("Login", "Seguranca");
+            }
         }
 
         [HttpPost]

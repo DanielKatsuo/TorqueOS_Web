@@ -184,3 +184,41 @@
     };
 </script>
 <link rel="stylesheet" href="~/css/torqueos.css" asp-append-version="true" />
+<script>
+    (function () {
+        const SPINNER_SVG = '<svg class="animate-spin h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+
+        function ativarLoadingBotao(btn) {
+            if (!btn || btn.dataset.loadingActive === 'true') return;
+            btn.dataset.loadingActive = 'true';
+            btn.dataset.originalHtml = btn.innerHTML;
+            const texto = btn.dataset.loadingText || 'Carregando…';
+            btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
+            btn.classList.add('opacity-80', 'cursor-wait');
+            btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2">${SPINNER_SVG}<span>${texto}</span></span>`;
+        }
+
+        document.addEventListener('submit', function (e) {
+            if (e.defaultPrevented) return;
+            const form = e.target;
+            if (!form || form.dataset.noAutoLoading === 'true') return;
+            const btn = e.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+            if (btn && btn.tagName === 'BUTTON') {
+                ativarLoadingBotao(btn);
+            }
+        });
+
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                document.querySelectorAll('button[data-loading-active="true"]').forEach(btn => {
+                    btn.disabled = false;
+                    btn.removeAttribute('aria-busy');
+                    btn.classList.remove('opacity-80', 'cursor-wait');
+                    if (btn.dataset.originalHtml) btn.innerHTML = btn.dataset.originalHtml;
+                    delete btn.dataset.loadingActive;
+                });
+            }
+        });
+    })();
+</script>

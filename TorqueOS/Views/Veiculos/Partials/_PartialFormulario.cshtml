@@ -8,7 +8,7 @@
                 Vincule o veículo ao proprietário e informe placa, marca, modelo e ano.
             </p>
         </div>
-        <a href="/Veiculos" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+        <a href="/Veiculos" onclick="return voltarPaginaAnterior(event, this.getAttribute('href'))" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
             <span>Voltar</span>
         </a>
@@ -71,7 +71,7 @@
             </div>
 
             <div class="flex items-center justify-end gap-gutter-sm mt-gutter-xl pt-gutter-md border-t border-light-outline-variant/40 dark:border-dark-outline-variant">
-                <a href="/Veiculos" class="px-gutter-lg py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors font-label text-label-lg">Cancelar</a>
+                <a href="/Veiculos" onclick="return voltarPaginaAnterior(event, this.getAttribute('href'))" class="px-gutter-lg py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors font-label text-label-lg">Cancelar</a>
                 <button id="btnSubmit" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors font-label text-label-lg cursor-pointer">
                     <svg id="spinner" class="hidden animate-spin h-4 w-4 text-light-on-primary" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>

@@ -15,6 +15,7 @@ namespace TorqueOS_Domain.DTOs.Financeiro
         public string Categoria { get; set; } = string.Empty;
         public int? ID_Servico { get; set; }
         public int? ID_Cliente { get; set; }
+        public int? ID_MovimentacaoEstoque { get; set; }
         public string? Observacoes { get; set; }
     }
 

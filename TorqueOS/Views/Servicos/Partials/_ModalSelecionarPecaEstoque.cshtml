@@ -1,0 +1,232 @@
+<!-- Modal de Seleção de Produtos do Estoque para a Ordem de Serviço -->
+<div id="modalCatalogoEstoque" role="dialog" aria-modal="true" aria-labelledby="modalCatalogoEstoqueTitulo" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden max-h-[90dvh] my-auto flex flex-col">
+        <!-- Header -->
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-xl" aria-hidden="true">inventory_2</span>
+                </div>
+                <div>
+                    <h3 id="modalCatalogoEstoqueTitulo" class="text-base font-bold font-display tracking-tight text-slate-900 dark:text-white">Selecionar Produtos do Estoque</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Busque por nome, SKU ou categoria e inclua diretamente nos itens da O.S.</p>
+                </div>
+            </div>
+            <button type="button" onclick="fecharModalCatalogoEstoque()" aria-label="Fechar catálogo do estoque" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+            </button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 flex flex-col sm:flex-row gap-3 shrink-0">
+            <div class="relative flex-1">
+                <span class="material-symbols-outlined text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] pointer-events-none" aria-hidden="true">search</span>
+                <input type="text" id="catalogo_filtro_termo" placeholder="Buscar produto por nome ou SKU…" autocomplete="off"
+                       class="w-full h-11 pl-10 pr-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm focus:border-primary" />
+            </div>
+            <div class="sm:w-56 shrink-0">
+                <select id="catalogo_filtro_categoria" aria-label="Filtrar produtos por categoria"
+                        class="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium">
+                    <option value="">Todas as Categorias</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Lista de Produtos -->
+        <div id="catalogo_lista_container" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-2.5 min-h-[240px]">
+            <div class="py-10 text-center text-sm text-slate-400 italic">Carregando produtos do estoque…</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900 flex items-center justify-between gap-3 shrink-0">
+            <span id="catalogo_contador" class="text-xs text-slate-500 dark:text-slate-400 font-medium"></span>
+            <button type="button" onclick="fecharModalCatalogoEstoque()" class="px-5 py-2 rounded-xl text-xs font-bold bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300/80 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition cursor-pointer">
+                Concluir
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        let catalogoDebounce = null;
+        let catalogoPecasAtuais = [];
+
+        function escapeCat(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function carregarCategoriasCatalogo() {
+            return fetch('/Servicos/ObterCategoriasEstoque')
+                .then(r => r.ok ? r.json() : [])
+                .then(categorias => {
+                    const select = document.getElementById('catalogo_filtro_categoria');
+                    if (!select) return;
+                    const atual = select.value;
+                    select.innerHTML = '<option value="">Todas as Categorias</option>';
+                    (categorias || []).forEach(cat => {
+                        const opt = document.createElement('option');
+                        opt.value = cat;
+                        opt.textContent = cat;
+                        if (atual && cat.toLowerCase() === atual.toLowerCase()) opt.selected = true;
+                        select.appendChild(opt);
+                    });
+                    if (typeof refreshCustomDropdown === 'function') {
+                        refreshCustomDropdown(select);
+                    }
+                })
+                .catch(err => console.error('Erro ao carregar categorias do estoque:', err));
+        }
+
+        function carregarProdutosCatalogo() {
+            const container = document.getElementById('catalogo_lista_container');
+            const contador = document.getElementById('catalogo_contador');
+            const termo = (document.getElementById('catalogo_filtro_termo')?.value || '').trim();
+            const categoria = document.getElementById('catalogo_filtro_categoria')?.value || '';
+
+            if (container) {
+                container.innerHTML = typeof renderListSkeleton === 'function'
+                    ? renderListSkeleton(5)
+                    : '<div class="py-10 text-center text-sm text-slate-400 italic">Carregando produtos do estoque…</div>';
+            }
+
+            const params = new URLSearchParams();
+            if (termo) params.set('termo', termo);
+            if (categoria) params.set('categoria', categoria);
+            params.set('limite', '80');
+
+            fetch(`/Servicos/BuscarPecasEstoque?${params.toString()}`)
+                .then(r => {
+                    if (!r.ok) throw new Error('Não foi possível carregar os produtos do estoque.');
+                    return r.json();
+                })
+                .then(pecas => {
+                    catalogoPecasAtuais = Array.isArray(pecas) ? pecas : [];
+                    if (contador) {
+                        contador.textContent = catalogoPecasAtuais.length === 1
+                            ? '1 produto encontrado'
+                            : `${catalogoPecasAtuais.length} produtos encontrados`;
+                    }
+                    renderizarCatalogo(catalogoPecasAtuais);
+                })
+                .catch(err => {
+                    if (container) {
+                        container.innerHTML = `<div class="py-10 text-center text-sm text-rose-500">${escapeCat(err.message)}</div>`;
+                    }
+                });
+        }
+
+        function renderizarCatalogo(pecas) {
+            const container = document.getElementById('catalogo_lista_container');
+            if (!container) return;
+
+            if (!pecas || pecas.length === 0) {
+                container.innerHTML = `
+                    <div class="py-10 text-center flex flex-col items-center gap-2 text-slate-500 dark:text-slate-400">
+                        <span class="material-symbols-outlined text-3xl opacity-50" aria-hidden="true">inventory_2</span>
+                        <p class="text-sm font-medium">Nenhum produto encontrado no estoque com os filtros informados.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = pecas.map((p, idx) => {
+                const saldo = Number(p.quantidadeAtual || 0);
+                const preco = Number(p.precoVenda || 0);
+                const badgeClass = saldo <= 0
+                    ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                    : (p.estaAbaixoDoMinimo
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                        : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400');
+
+                return `
+                    <div class="p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-primary/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-semibold text-sm text-slate-900 dark:text-white truncate">${escapeCat(p.nome)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary">${escapeCat(p.categoria || 'Geral')}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5 mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                <span class="font-mono">SKU: ${escapeCat(p.sku)}</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass}">
+                                    Saldo: ${saldo} ${escapeCat(p.unidade || 'UN')}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                            <div class="text-right mr-1">
+                                <div class="font-mono text-sm font-bold text-slate-900 dark:text-white tabular-nums">${preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>
+                                <div class="text-[10px] text-slate-400">por ${escapeCat(p.unidade || 'UN')}</div>
+                            </div>
+                            <input type="number" id="catalogo_qtd_${idx}" value="1" min="0.01" step="any" aria-label="Quantidade de ${escapeCat(p.nome)}"
+                                   class="w-20 h-9 px-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-mono text-center tabular-nums" />
+                            <button type="button" data-catalogo-idx="${idx}" onclick="window.incluirPecaDoCatalogo(${idx}, this)"
+                                    class="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer shrink-0">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                                <span>Incluir</span>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        window.incluirPecaDoCatalogo = function (idx, btnEl) {
+            const peca = catalogoPecasAtuais[idx];
+            if (!peca) return;
+
+            const qtdInput = document.getElementById(`catalogo_qtd_${idx}`);
+            const qtd = parseFloat(String(qtdInput?.value || '1').replace(',', '.'));
+            if (isNaN(qtd) || qtd <= 0) {
+                if (typeof notificaoAviso === 'function') notificaoAviso('Informe uma quantidade válida.');
+                qtdInput?.focus();
+                return;
+            }
+
+            if (typeof window.adicionarPecaEstoqueNaOS === 'function') {
+                window.adicionarPecaEstoqueNaOS(peca, qtd, () => {
+                    if (btnEl) {
+                        const originalHtml = btnEl.innerHTML;
+                        btnEl.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span><span>Incluído</span>';
+                        btnEl.classList.remove('bg-primary', 'hover:bg-primary-hover');
+                        btnEl.classList.add('bg-emerald-600');
+                        setTimeout(() => {
+                            btnEl.innerHTML = originalHtml;
+                            btnEl.classList.remove('bg-emerald-600');
+                            btnEl.classList.add('bg-primary', 'hover:bg-primary-hover');
+                        }, 1100);
+                    }
+                });
+            }
+        };
+
+        window.abrirModalCatalogoEstoque = function () {
+            const termoEl = document.getElementById('catalogo_filtro_termo');
+            if (termoEl) termoEl.value = '';
+            abrirModalAcessivel('modalCatalogoEstoque', 'catalogo_filtro_termo');
+            carregarCategoriasCatalogo().then(carregarProdutosCatalogo);
+        };
+
+        window.fecharModalCatalogoEstoque = function () {
+            fecharModalAcessivel('modalCatalogoEstoque');
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const termoEl = document.getElementById('catalogo_filtro_termo');
+            const catEl = document.getElementById('catalogo_filtro_categoria');
+
+            if (termoEl) {
+                termoEl.addEventListener('input', function () {
+                    clearTimeout(catalogoDebounce);
+                    catalogoDebounce = setTimeout(carregarProdutosCatalogo, 250);
+                });
+            }
+            if (catEl) {
+                catEl.addEventListener('change', carregarProdutosCatalogo);
+            }
+        });
+    })();
+</script>

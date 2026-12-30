@@ -209,71 +209,76 @@ namespace TorqueOS.Controllers
 
                 var usuarioId = ObterUsuarioIdLogado();
 
-                await using var tx = await _context.Database.BeginTransactionAsync();
-
-                var servico = new Servicos
+                var strategy = _context.Database.CreateExecutionStrategy();
+                await strategy.ExecuteAsync(async () =>
                 {
-                    ID_Cliente = cliente,
-                    ID_Veiculo = veiculo,
-                    Status = (StatusServico)model.Status,
-                    Dt_Entrada = DateOnly.FromDateTime(model.Dt_Entrada),
-                    Dt_Saida = model.Dt_Saida.HasValue ? DateOnly.FromDateTime(model.Dt_Saida.Value) : null,
-                    Cod_Pedido = System.Security.Cryptography.RandomNumberGenerator.GetInt32(1000, 10000),
-                    Quilometragem = model.Quilometragem,
-                    DefeitoReclamado = model.DefeitoReclamado?.Trim(),
-                    Diagnostico = model.Diagnostico?.Trim(),
-                    Desconto = desconto
-                };
+                    await using var tx = await _context.Database.BeginTransactionAsync();
 
-                if (model.Quilometragem.HasValue && model.Quilometragem.Value > 0)
-                {
-                    veiculo.Quilometragem = model.Quilometragem.Value;
-                    _context.Veiculo.Update(veiculo);
-                }
-
-                _context.Servico.Add(servico);
-                await _context.SaveChangesAsync();
-
-                foreach (var item in itensDesserializados)
-                {
-                    var totalItem = item.Quantidade * item.ValorUnitario;
-                    var itemEntity = new ItensServico
+                    var servico = new Servicos
                     {
-                        ID_Servico = servico,
-                        Tipo = item.Tipo?.Trim(),
-                        Descricao = item.Descricao?.Trim(),
-                        Quantidade = item.Quantidade,
-                        Valor_Unitario = item.ValorUnitario,
-                        Valor_Total = totalItem,
-                        DT_Item = servico.Dt_Entrada,
-                        ID_Peca = item.ID_Peca
+                        ID_Cliente = cliente,
+                        ID_Veiculo = veiculo,
+                        Status = (StatusServico)model.Status,
+                        Dt_Entrada = DateOnly.FromDateTime(model.Dt_Entrada),
+                        Dt_Saida = model.Dt_Saida.HasValue ? DateOnly.FromDateTime(model.Dt_Saida.Value) : null,
+                        Cod_Pedido = System.Security.Cryptography.RandomNumberGenerator.GetInt32(1000, 10000),
+                        Quilometragem = model.Quilometragem,
+                        DefeitoReclamado = model.DefeitoReclamado?.Trim(),
+                        Diagnostico = model.Diagnostico?.Trim(),
+                        Desconto = desconto
                     };
-                    _context.ItemServico.Add(itemEntity);
 
-                    if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0)
+                    if (model.Quilometragem.HasValue && model.Quilometragem.Value > 0)
                     {
-                        await _pecasService.DebitarPecaPorServico(item.ID_Peca.Value, item.Quantidade, servico.ID_Servico, usuarioId);
+                        veiculo.Quilometragem = model.Quilometragem.Value;
+                        _context.Veiculo.Update(veiculo);
                     }
-                }
-                await _context.SaveChangesAsync();
 
-                var valorTotalFinal = Math.Max(0, valorTotalItens - desconto);
+                    _context.Servico.Add(servico);
+                    await _context.SaveChangesAsync();
 
-                if (servico.Status == StatusServico.Concluido && valorTotalFinal > 0)
-                {
-                    await _financeiroService.SincronizarStatusServicoFinanceiro(
-                        servico.ID_Servico,
-                        StatusServico.Concluido,
-                        valorTotalFinal,
-                        servico.Dt_Saida,
-                        cliente.ID_Cliente
-                    );
-                }
+                    foreach (var item in itensDesserializados)
+                    {
+                        var totalItem = item.Quantidade * item.ValorUnitario;
+                        var itemEntity = new ItensServico
+                        {
+                            ID_Servico = servico,
+                            Tipo = item.Tipo?.Trim(),
+                            Descricao = item.Descricao?.Trim(),
+                            Quantidade = item.Quantidade,
+                            Valor_Unitario = item.ValorUnitario,
+                            Valor_Total = totalItem,
+                            DT_Item = servico.Dt_Entrada,
+                            ID_Peca = item.ID_Peca
+                        };
+                        _context.ItemServico.Add(itemEntity);
 
-                await tx.CommitAsync();
+                        if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0)
+                        {
+                            await _pecasService.DebitarPecaPorServico(item.ID_Peca.Value, item.Quantidade, servico.ID_Servico, usuarioId);
+                        }
+                    }
+                    await _context.SaveChangesAsync();
+
+                    var valorTotalFinal = Math.Max(0, valorTotalItens - desconto);
+
+                    if (servico.Status == StatusServico.Concluido && valorTotalFinal > 0)
+                    {
+                        await _financeiroService.SincronizarStatusServicoFinanceiro(
+                            servico.ID_Servico,
+                            StatusServico.Concluido,
+                            valorTotalFinal,
+                            servico.Dt_Saida,
+                            cliente.ID_Cliente
+                        );
+                    }
+
+                    await tx.CommitAsync();
+                });
+
                 return Ok();
             }
-            catch (InvalidOperationException ex)
+            catch (InvalidOperationException ex) when (EhErroDeNegocio(ex))
             {
                 return BadRequest(ex.Message);
             }
@@ -316,7 +321,8 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                _logger.LogError(ex, "Erro ao visualizar serviço {Id}.", id);
+                return BadRequest("Não foi possível carregar os detalhes da ordem de serviço no momento.");
             }
         }
 
@@ -339,23 +345,27 @@ namespace TorqueOS.Controllers
                 }
 
                 var usuarioId = ObterUsuarioIdLogado();
-                await using var tx = await _context.Database.BeginTransactionAsync();
-
-                await _financeiroService.RemoverLancamentoPorServico(id);
-
-                var itens = await _context.ItemServico.Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id).ToListAsync();
-                foreach (var item in itens)
+                var strategy = _context.Database.CreateExecutionStrategy();
+                await strategy.ExecuteAsync(async () =>
                 {
-                    if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0 && (item.Quantidade ?? 0) > 0)
-                    {
-                        await _pecasService.EstornarPecaPorServico(item.ID_Peca.Value, item.Quantidade!.Value, id, usuarioId);
-                    }
-                }
-                _context.ItemServico.RemoveRange(itens);
+                    await using var tx = await _context.Database.BeginTransactionAsync();
 
-                _context.Servico.Remove(servico);
-                await _context.SaveChangesAsync();
-                await tx.CommitAsync();
+                    await _financeiroService.RemoverLancamentoPorServico(id);
+
+                    var itens = await _context.ItemServico.Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id).ToListAsync();
+                    foreach (var item in itens)
+                    {
+                        if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0 && (item.Quantidade ?? 0) > 0)
+                        {
+                            await _pecasService.EstornarPecaPorServico(item.ID_Peca.Value, item.Quantidade!.Value, id, usuarioId);
+                        }
+                    }
+                    _context.ItemServico.RemoveRange(itens);
+
+                    _context.Servico.Remove(servico);
+                    await _context.SaveChangesAsync();
+                    await tx.CommitAsync();
+                });
 
                 return Ok();
             }
@@ -469,7 +479,8 @@ namespace TorqueOS.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                _logger.LogError(ex, "Erro ao carregar edição do serviço {Id}.", id);
+                return BadRequest("Não foi possível carregar os dados da ordem de serviço para edição.");
             }
         }
 
@@ -521,80 +532,85 @@ namespace TorqueOS.Controllers
                 if (servico == null) return NotFound("Serviço não encontrado");
 
                 var usuarioId = ObterUsuarioIdLogado();
-                await using var tx = await _context.Database.BeginTransactionAsync();
-
-                servico.Dt_Saida = model.Dt_Saida.HasValue ? DateOnly.FromDateTime(model.Dt_Saida.Value) : null;
-                servico.Quilometragem = model.Quilometragem;
-                servico.DefeitoReclamado = model.DefeitoReclamado?.Trim();
-                servico.Diagnostico = model.Diagnostico?.Trim();
-                servico.Desconto = desconto;
-
-                if (servico.ID_Veiculo != null && model.Quilometragem.HasValue && model.Quilometragem.Value > 0)
+                var strategy = _context.Database.CreateExecutionStrategy();
+                await strategy.ExecuteAsync(async () =>
                 {
-                    var veic = await _context.Veiculo.FirstOrDefaultAsync(v => v.ID_Veiculo == servico.ID_Veiculo.ID_Veiculo);
-                    if (veic != null)
+                    await using var tx = await _context.Database.BeginTransactionAsync();
+
+                    servico.Dt_Saida = model.Dt_Saida.HasValue ? DateOnly.FromDateTime(model.Dt_Saida.Value) : null;
+                    servico.Quilometragem = model.Quilometragem;
+                    servico.DefeitoReclamado = model.DefeitoReclamado?.Trim();
+                    servico.Diagnostico = model.Diagnostico?.Trim();
+                    servico.Desconto = desconto;
+
+                    if (servico.ID_Veiculo != null && model.Quilometragem.HasValue && model.Quilometragem.Value > 0)
                     {
-                        veic.Quilometragem = model.Quilometragem.Value;
-                        _context.Veiculo.Update(veic);
+                        var veic = await _context.Veiculo.FirstOrDefaultAsync(v => v.ID_Veiculo == servico.ID_Veiculo.ID_Veiculo);
+                        if (veic != null)
+                        {
+                            veic.Quilometragem = model.Quilometragem.Value;
+                            _context.Veiculo.Update(veic);
+                        }
                     }
-                }
 
-                var itensAntigos = await _context.ItemServico.Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id).ToListAsync();
-                foreach (var oldItem in itensAntigos)
-                {
-                    if (oldItem.ID_Peca.HasValue && oldItem.ID_Peca.Value > 0 && (oldItem.Quantidade ?? 0) > 0)
+                    var itensAntigos = await _context.ItemServico.Where(i => i.ID_Servico != null && i.ID_Servico.ID_Servico == id).ToListAsync();
+                    foreach (var oldItem in itensAntigos)
                     {
-                        await _pecasService.EstornarPecaPorServico(oldItem.ID_Peca.Value, oldItem.Quantidade!.Value, id, usuarioId);
+                        if (oldItem.ID_Peca.HasValue && oldItem.ID_Peca.Value > 0 && (oldItem.Quantidade ?? 0) > 0)
+                        {
+                            await _pecasService.EstornarPecaPorServico(oldItem.ID_Peca.Value, oldItem.Quantidade!.Value, id, usuarioId);
+                        }
                     }
-                }
-                _context.ItemServico.RemoveRange(itensAntigos);
+                    _context.ItemServico.RemoveRange(itensAntigos);
 
-                foreach (var item in itensDesserializados)
-                {
-                    var totalItem = item.Quantidade * item.ValorUnitario;
-                    var itemEntity = new ItensServico
+                    foreach (var item in itensDesserializados)
                     {
-                        ID_Servico = servico,
-                        Tipo = item.Tipo?.Trim(),
-                        Descricao = item.Descricao?.Trim(),
-                        Quantidade = item.Quantidade,
-                        Valor_Unitario = item.ValorUnitario,
-                        Valor_Total = totalItem,
-                        DT_Item = servico.Dt_Entrada,
-                        ID_Peca = item.ID_Peca
-                    };
-                    _context.ItemServico.Add(itemEntity);
+                        var totalItem = item.Quantidade * item.ValorUnitario;
+                        var itemEntity = new ItensServico
+                        {
+                            ID_Servico = servico,
+                            Tipo = item.Tipo?.Trim(),
+                            Descricao = item.Descricao?.Trim(),
+                            Quantidade = item.Quantidade,
+                            Valor_Unitario = item.ValorUnitario,
+                            Valor_Total = totalItem,
+                            DT_Item = servico.Dt_Entrada,
+                            ID_Peca = item.ID_Peca
+                        };
+                        _context.ItemServico.Add(itemEntity);
 
-                    if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0)
-                    {
-                        await _pecasService.DebitarPecaPorServico(item.ID_Peca.Value, item.Quantidade, id, usuarioId);
+                        if (item.ID_Peca.HasValue && item.ID_Peca.Value > 0)
+                        {
+                            await _pecasService.DebitarPecaPorServico(item.ID_Peca.Value, item.Quantidade, id, usuarioId);
+                        }
                     }
-                }
 
-                _context.Servico.Update(servico);
-                await _context.SaveChangesAsync();
+                    _context.Servico.Update(servico);
+                    await _context.SaveChangesAsync();
 
-                var valorTotalNovoLiquido = Math.Max(0, valorTotalNovo - desconto);
+                    var valorTotalNovoLiquido = Math.Max(0, valorTotalNovo - desconto);
 
-                if (servico.Status == StatusServico.Concluido)
-                {
-                    await _financeiroService.SincronizarStatusServicoFinanceiro(
-                        id,
-                        StatusServico.Concluido,
-                        valorTotalNovoLiquido,
-                        servico.Dt_Saida,
-                        servico.ID_Cliente?.ID_Cliente
-                    );
-                }
-                else
-                {
-                    await _financeiroService.SincronizarValorServicoFinanceiro(id, valorTotalNovoLiquido);
-                }
+                    if (servico.Status == StatusServico.Concluido)
+                    {
+                        await _financeiroService.SincronizarStatusServicoFinanceiro(
+                            id,
+                            StatusServico.Concluido,
+                            valorTotalNovoLiquido,
+                            servico.Dt_Saida,
+                            servico.ID_Cliente?.ID_Cliente
+                        );
+                    }
+                    else
+                    {
+                        await _financeiroService.SincronizarValorServicoFinanceiro(id, valorTotalNovoLiquido);
+                    }
 
-                await tx.CommitAsync();
+                    await tx.CommitAsync();
+                });
+
                 return Ok();
             }
-            catch (InvalidOperationException ex)
+            catch (InvalidOperationException ex) when (EhErroDeNegocio(ex))
             {
                 return BadRequest(ex.Message);
             }
@@ -640,6 +656,93 @@ namespace TorqueOS.Controllers
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> BuscarPecasEstoque(string? termo = null, string? categoria = null, int limite = 50)
+        {
+            try
+            {
+                limite = Math.Clamp(limite, 1, 100);
+                var query = _context.Peca
+                    .AsNoTracking()
+                    .Where(p => p.Ativo);
+
+                if (!string.IsNullOrWhiteSpace(categoria) && !categoria.Equals("Todas", StringComparison.OrdinalIgnoreCase))
+                {
+                    var cat = categoria.Trim().ToLower();
+                    query = query.Where(p => p.Categoria != null && p.Categoria.ToLower() == cat);
+                }
+
+                if (!string.IsNullOrWhiteSpace(termo))
+                {
+                    var t = termo.Trim().ToLower();
+                    query = query.Where(p =>
+                        (p.Nome != null && p.Nome.ToLower().Contains(t)) ||
+                        (p.CodigoSKU != null && p.CodigoSKU.ToLower().Contains(t)) ||
+                        (p.Categoria != null && p.Categoria.ToLower().Contains(t)));
+                }
+
+                var pecas = await query
+                    .OrderBy(p => p.Nome)
+                    .Take(limite)
+                    .Select(p => new
+                    {
+                        id = p.ID_Peca,
+                        sku = p.CodigoSKU,
+                        nome = p.Nome,
+                        categoria = p.Categoria,
+                        unidade = p.UnidadeMedida,
+                        precoVenda = p.PrecoVenda,
+                        precoCusto = p.PrecoCusto,
+                        quantidadeAtual = p.QuantidadeAtual,
+                        quantidadeMinima = p.QuantidadeMinima,
+                        estaAbaixoDoMinimo = p.QuantidadeAtual <= p.QuantidadeMinima
+                    })
+                    .ToListAsync();
+
+                return Json(pecas);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao buscar peças do estoque para a ordem de serviço.");
+                return StatusCode(500, "Não foi possível carregar os produtos do estoque.");
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ObterCategoriasEstoque()
+        {
+            try
+            {
+                var cadastradas = await _context.CategoriaPeca
+                    .AsNoTracking()
+                    .Where(c => c.Ativo && !string.IsNullOrEmpty(c.Nome))
+                    .Select(c => c.Nome)
+                    .ToListAsync();
+
+                var dasPecas = await _context.Peca
+                    .AsNoTracking()
+                    .Where(p => p.Ativo && !string.IsNullOrEmpty(p.Categoria))
+                    .Select(p => p.Categoria)
+                    .Distinct()
+                    .ToListAsync();
+
+                var categorias = cadastradas
+                    .Concat(dasPecas)
+                    .Select(c => c.Trim())
+                    .Where(c => !string.IsNullOrEmpty(c))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(c => c, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                return Json(categorias);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao obter categorias de estoque para a ordem de serviço.");
+                return StatusCode(500, "Não foi possível carregar as categorias.");
+            }
+        }
+
         private int? ObterUsuarioIdLogado()
         {
             var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -678,6 +781,12 @@ namespace TorqueOS.Controllers
             }
 
             return (true, null, itens);
+        }
+
+        private static bool EhErroDeNegocio(InvalidOperationException ex)
+        {
+            var ns = ex.TargetSite?.DeclaringType?.Namespace;
+            return !string.IsNullOrEmpty(ns) && ns.StartsWith("TorqueOS", StringComparison.Ordinal);
         }
     }
 

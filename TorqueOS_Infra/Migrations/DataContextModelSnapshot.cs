@@ -63,6 +63,40 @@ namespace TorqueOS_Infra.Migrations
                     b.ToTable("Acesso", (string)null);
                 });
 
+            modelBuilder.Entity("TorqueOS_Domain.Entities.CategoriaPeca", b =>
+                {
+                    b.Property<int>("ID_Categoria")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ID_Categoria"));
+
+                    b.Property<bool>("Ativo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTime>("DataCriacao")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("EmpresaId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.HasKey("ID_Categoria");
+
+                    b.HasIndex("EmpresaId");
+
+                    b.HasIndex("EmpresaId", "Nome")
+                        .IsUnique();
+
+                    b.ToTable("CategoriaPeca", (string)null);
+                });
+
             modelBuilder.Entity("TorqueOS_Domain.Entities.Clientes", b =>
                 {
                     b.Property<int>("ID_Cliente")
@@ -239,6 +273,9 @@ namespace TorqueOS_Infra.Migrations
                     b.Property<int?>("ID_Cliente")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("ID_MovimentacaoEstoque")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("ID_Servico")
                         .HasColumnType("integer");
 
@@ -260,6 +297,8 @@ namespace TorqueOS_Infra.Migrations
                     b.HasIndex("EmpresaId");
 
                     b.HasIndex("ID_Cliente");
+
+                    b.HasIndex("ID_MovimentacaoEstoque");
 
                     b.HasIndex("ID_Servico");
 
@@ -605,6 +644,17 @@ namespace TorqueOS_Infra.Migrations
                     b.Navigation("ID_Usuario");
                 });
 
+            modelBuilder.Entity("TorqueOS_Domain.Entities.CategoriaPeca", b =>
+                {
+                    b.HasOne("TorqueOS_Domain.Entities.Empresa", "Empresa")
+                        .WithMany()
+                        .HasForeignKey("EmpresaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Empresa");
+                });
+
             modelBuilder.Entity("TorqueOS_Domain.Entities.Clientes", b =>
                 {
                     b.HasOne("TorqueOS_Domain.Entities.Empresa", "Empresa")
@@ -645,6 +695,11 @@ namespace TorqueOS_Infra.Migrations
                         .HasForeignKey("ID_Cliente")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("TorqueOS_Domain.Entities.MovimentacoesEstoque", "MovimentacaoEstoque")
+                        .WithMany()
+                        .HasForeignKey("ID_MovimentacaoEstoque")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("TorqueOS_Domain.Entities.Servicos", "Servico")
                         .WithMany()
                         .HasForeignKey("ID_Servico")
@@ -653,6 +708,8 @@ namespace TorqueOS_Infra.Migrations
                     b.Navigation("Cliente");
 
                     b.Navigation("Empresa");
+
+                    b.Navigation("MovimentacaoEstoque");
 
                     b.Navigation("Servico");
                 });

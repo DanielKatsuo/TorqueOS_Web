@@ -11,10 +11,16 @@
             Catálogo de insumos, saldo atual, alertas de estoque baixo e movimentações
         </p>
     </div>
-    <button onclick="abrirModalNovaPeca()" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-lg py-2.5 font-label text-label-lg transition-colors shadow-sm cursor-pointer">
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
-        <span>Nova Peça / Insumo</span>
-    </button>
+    <div class="flex flex-wrap items-center gap-gutter-sm">
+        <button onclick="abrirModalCategoria()" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high px-gutter-md py-2.5 font-label text-label-lg transition-colors shadow-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">category</span>
+            <span>Nova Categoria</span>
+        </button>
+        <button onclick="abrirModalNovaPeca()" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-lg py-2.5 font-label text-label-lg transition-colors shadow-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>Nova Peça / Insumo</span>
+        </button>
+    </div>
 </header>
 
 <!-- Cards de KPIs do Estoque -->
@@ -111,12 +117,19 @@
 </div>
 
 <!-- Container da Tabela Dinâmica -->
-<div id="tabelaContainer" aria-live="polite" class="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-xl border border-light-outline-variant/40 dark:border-dark-outline-variant shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] overflow-hidden">
-    <div class="p-8 text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">Carregando catálogo de estoque…</div>
+<div id="tabelaContainer" aria-live="polite">
+    <div role="status" aria-label="Carregando catálogo de estoque…" class="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-xl border border-light-outline-variant/40 dark:border-dark-outline-variant shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] overflow-hidden p-4 space-y-3">
+        <div class="skeleton-shimmer h-10 w-full"></div>
+        <div class="skeleton-shimmer h-12 w-full"></div>
+        <div class="skeleton-shimmer h-12 w-full"></div>
+        <div class="skeleton-shimmer h-12 w-full"></div>
+        <div class="skeleton-shimmer h-12 w-full"></div>
+    </div>
 </div>
 
 <!-- Modais Parciais -->
 <partial name="Partials/_ModalCadastroPeca" />
+<partial name="Partials/_ModalCadastroCategoria" />
 <partial name="Partials/_ModalMovimentacao" />
 <partial name="Partials/_ModalHistorico" />
 
@@ -136,13 +149,23 @@
             if (apenasAlertaInicial === 'true') document.getElementById('filtroApenasAlerta').checked = true;
 
             carregarTabela(paginaInicial);
+            carregarCategorias();
 
             aplicarMascaraMoedaInput(document.getElementById('peca_custo'));
             aplicarMascaraMoedaInput(document.getElementById('peca_venda'));
             aplicarMascaraMoedaInput(document.getElementById('mov_custo'));
+            aplicarMascaraMoedaInput(document.getElementById('mov_venda'));
 
-            document.getElementById('peca_custo')?.addEventListener('input', calcularMargemLucro);
+            document.getElementById('peca_custo')?.addEventListener('input', () => {
+                calcularMargemLucro();
+                atualizarDespesaInicialPeca();
+            });
             document.getElementById('peca_venda')?.addEventListener('input', calcularMargemLucro);
+            document.getElementById('peca_qtd_atual')?.addEventListener('input', atualizarDespesaInicialPeca);
+
+            document.getElementById('mov_qtd')?.addEventListener('input', atualizarResumoFinanceiroMov);
+            document.getElementById('mov_custo')?.addEventListener('input', atualizarResumoFinanceiroMov);
+            document.getElementById('mov_venda')?.addEventListener('input', atualizarResumoFinanceiroMov);
         });
 
         function aoDigitarPesquisa() {
@@ -166,14 +189,181 @@
 
             const url = `/Estoque/ObterTabela?pagina=${pagina}&termoPesquisa=${encodeURIComponent(termo)}&categoria=${encodeURIComponent(categoria)}&apenasAbaixoDoMinimo=${apenasAlerta}`;
 
+            const tabelaEl = document.getElementById('tabelaContainer');
+            if (tabelaEl && typeof renderTableSkeleton === 'function') {
+                tabelaEl.innerHTML = renderTableSkeleton(8, 6);
+            }
+
             fetch(url)
                 .then(res => res.text())
                 .then(html => {
-                    document.getElementById('tabelaContainer').innerHTML = html;
+                    document.getElementById('tabelaContainer').innerHTML = `<div class="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-xl border border-light-outline-variant/40 dark:border-dark-outline-variant shadow-[0_10px_30px_-10px_rgba(16,29,40,0.06)] overflow-hidden">${html}</div>`;
                 })
                 .catch(err => {
                     console.error('Erro ao carregar tabela:', err);
                 });
+        }
+
+        // --- Funções de Categorias ---
+        let categoriasCache = [];
+
+        function carregarCategorias(valorSelecionado = null) {
+            return fetch('/Estoque/ObterCategorias')
+                .then(res => {
+                    if (!res.ok) throw new Error('Erro ao carregar categorias.');
+                    return res.json();
+                })
+                .then(categorias => {
+                    categoriasCache = Array.isArray(categorias) ? categorias : [];
+                    atualizarDropdownsCategorias(valorSelecionado);
+                    renderizarListaCategoriasModal();
+                    return categoriasCache;
+                })
+                .catch(err => {
+                    console.error('Erro ao carregar categorias:', err);
+                    return categoriasCache;
+                });
+        }
+
+        function atualizarDropdownsCategorias(valorPecaSelecionado = null) {
+            const selectPeca = document.getElementById('peca_categoria');
+            if (selectPeca) {
+                const valorAtual = valorPecaSelecionado !== null ? valorPecaSelecionado : selectPeca.value;
+                selectPeca.innerHTML = '<option value="">Selecione uma categoria…</option>';
+
+                let encontrouAtual = !valorAtual;
+                categoriasCache.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.nome;
+                    opt.textContent = cat.nome;
+                    if (valorAtual && cat.nome.toLowerCase() === valorAtual.toLowerCase()) {
+                        opt.selected = true;
+                        encontrouAtual = true;
+                    }
+                    selectPeca.appendChild(opt);
+                });
+
+                if (valorAtual && !encontrouAtual) {
+                    const optExtra = document.createElement('option');
+                    optExtra.value = valorAtual;
+                    optExtra.textContent = valorAtual;
+                    optExtra.selected = true;
+                    selectPeca.appendChild(optExtra);
+                }
+
+                refreshCustomDropdown(selectPeca);
+            }
+
+            const selectFiltro = document.getElementById('filtroCategoria');
+            if (selectFiltro) {
+                const filtroAtual = selectFiltro.value;
+                selectFiltro.innerHTML = '<option value="">Todas as Categorias</option>';
+                categoriasCache.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.nome;
+                    opt.textContent = cat.nome;
+                    if (filtroAtual && cat.nome.toLowerCase() === filtroAtual.toLowerCase()) {
+                        opt.selected = true;
+                    }
+                    selectFiltro.appendChild(opt);
+                });
+
+                refreshCustomDropdown(selectFiltro);
+            }
+        }
+
+        function renderizarListaCategoriasModal() {
+            const container = document.getElementById('listaCategoriasModal');
+            const contador = document.getElementById('contadorCategorias');
+            if (!container) return;
+
+            if (contador) contador.textContent = categoriasCache.length;
+
+            if (categoriasCache.length === 0) {
+                container.innerHTML = '<span class="text-xs text-slate-400 italic">Nenhuma categoria cadastrada ainda.</span>';
+                return;
+            }
+
+            container.innerHTML = categoriasCache.map(cat => {
+                const btnRemover = cat.id > 0
+                    ? `<button type="button" onclick="excluirCategoria(${cat.id}, '${escapeHtmlEstoque(cat.nome).replace(/'/g, "\\'")}')" aria-label="Remover categoria ${escapeHtmlEstoque(cat.nome)}" title="Remover categoria" class="ml-1 text-slate-400 hover:text-rose-500 transition cursor-pointer inline-flex items-center">
+                           <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                       </button>`
+                    : '';
+
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                            <span>${escapeHtmlEstoque(cat.nome)}</span>
+                            ${btnRemover}
+                        </span>`;
+            }).join('');
+        }
+
+        function abrirModalCategoria() {
+            document.getElementById('formCategoria').reset();
+            abrirModalAcessivel('modalCadastroCategoria', 'categoria_nome');
+            carregarCategorias();
+        }
+
+        function fecharModalCategoria() {
+            fecharModalAcessivel('modalCadastroCategoria');
+        }
+
+        function salvarCategoria(e) {
+            e.preventDefault();
+            const form = document.getElementById('formCategoria');
+            const inputNome = document.getElementById('categoria_nome');
+            const btn = document.getElementById('btnSalvarCategoria');
+            const nome = (inputNome?.value || '').trim();
+
+            if (!nome) {
+                notificaoAviso('Informe o nome da categoria.');
+                return;
+            }
+
+            const formData = new FormData(form);
+            formData.set('nome', nome);
+
+            if (btn) btn.disabled = true;
+
+            fetch('/Estoque/CadastrarCategoria', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    notifcacaoSucesso(data.message || 'Categoria cadastrada com sucesso!');
+                    form.reset();
+                    carregarCategorias();
+                    inputNome?.focus();
+                } else {
+                    notificacaoErro(data.message || 'Não foi possível cadastrar a categoria.');
+                }
+            })
+            .catch(err => notificacaoErro('Erro de comunicação: ' + err.message))
+            .finally(() => {
+                if (btn) btn.disabled = false;
+            });
+        }
+
+        function excluirCategoria(id, nome) {
+            const token = document.querySelector('#formCategoria input[name="__RequestVerificationToken"]')?.value || '';
+            fetch(`/Estoque/ExcluirCategoria/${id}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    notifcacaoSucesso(data.message || `Categoria "${nome}" removida.`);
+                    carregarCategorias();
+                } else {
+                    notificacaoErro(data.message || 'Erro ao remover categoria.');
+                }
+            })
+            .catch(err => notificacaoErro('Erro: ' + err.message));
         }
 
         // --- Funções do Modal de Cadastro / Edição ---
@@ -186,23 +376,48 @@
             document.getElementById('btnSalvarPecaTexto').innerText = 'Salvar Peça';
             document.getElementById('containerQtdInicial').style.display = 'block';
             document.getElementById('peca_qtd_atual').removeAttribute('disabled');
+            const chkDespInicial = document.getElementById('peca_gerar_despesa_inicial');
+            if (chkDespInicial) chkDespInicial.checked = false;
+            refreshCustomDropdown(document.getElementById('peca_unidade'));
             calcularMargemLucro();
+            atualizarDespesaInicialPeca();
 
-            abrirModalAcessivel('modalCadastroPeca');
+            carregarCategorias('').then(() => {
+                abrirModalAcessivel('modalCadastroPeca');
+            });
+        }
+
+        function atualizarDespesaInicialPeca() {
+            const container = document.getElementById('containerDespesaInicial');
+            const totalEl = document.getElementById('peca_custo_inicial_total');
+            const idPeca = parseInt(document.getElementById('peca_id')?.value || '0') || 0;
+            const qtd = parseFloat(String(document.getElementById('peca_qtd_atual')?.value || '0').replace(',', '.')) || 0;
+            const custo = parseMoedaParaFloat(document.getElementById('peca_custo')?.value || '');
+            const total = qtd * custo;
+
+            if (container) {
+                container.style.display = (idPeca === 0 && qtd > 0 && custo > 0) ? 'block' : 'none';
+            }
+            if (totalEl) {
+                totalEl.textContent = formatarMoeda(total) || 'R$ 0,00';
+            }
         }
 
         function abrirModalEditar(id) {
-            fetch(`/Estoque/ObterParaEdicao/${id}`)
-                .then(res => {
+            Promise.all([
+                fetch(`/Estoque/ObterParaEdicao/${id}`).then(res => {
                     if (!res.ok) throw new Error('Falha ao obter dados da peça.');
                     return res.json();
-                })
-                .then(data => {
+                }),
+                carregarCategorias()
+            ])
+                .then(([data]) => {
                     document.getElementById('peca_id').value = data.iD_Peca;
                     document.getElementById('peca_sku').value = data.codigoSKU;
                     document.getElementById('peca_nome').value = data.nome;
-                    document.getElementById('peca_categoria').value = data.categoria;
+                    atualizarDropdownsCategorias(data.categoria);
                     document.getElementById('peca_unidade').value = data.unidadeMedida;
+                    refreshCustomDropdown(document.getElementById('peca_unidade'));
                     document.getElementById('peca_qtd_minima').value = data.quantidadeMinima;
                     document.getElementById('peca_custo').value = formatarMoeda(data.precoCusto);
                     document.getElementById('peca_venda').value = formatarMoeda(data.precoVenda);
@@ -210,6 +425,8 @@
                     document.getElementById('modalPecaTitulo').innerText = `Editar Peça: ${data.nome}`;
                     document.getElementById('btnSalvarPecaTexto').innerText = 'Salvar Alterações';
                     document.getElementById('containerQtdInicial').style.display = 'none';
+                    const containerDesp = document.getElementById('containerDespesaInicial');
+                    if (containerDesp) containerDesp.style.display = 'none';
 
                     calcularMargemLucro();
                     abrirModalAcessivel('modalCadastroPeca');
@@ -240,6 +457,11 @@
 
         function salvarPeca(e) {
             e.preventDefault();
+            const categoriaSelecionada = (document.getElementById('peca_categoria')?.value || '').trim();
+            if (!categoriaSelecionada) {
+                notificaoAviso('Selecione uma categoria para a peça.');
+                return;
+            }
             const form = document.getElementById('formPeca');
             const formData = new FormData(form);
 
@@ -248,6 +470,9 @@
 
             formData.set('PrecoCusto', custo.toString().replace('.', ','));
             formData.set('PrecoVenda', venda.toString().replace('.', ','));
+
+            const chkDespInicial = document.getElementById('peca_gerar_despesa_inicial');
+            formData.set('GerarDespesaEstoqueInicial', chkDespInicial && chkDespInicial.checked ? 'true' : 'false');
 
             const id = parseInt(document.getElementById('peca_id').value) || 0;
             const url = id > 0 ? `/Estoque/SalvarEdicao/${id}` : '/Estoque/CadastrarPeca';
@@ -270,13 +495,27 @@
         }
 
         // --- Funções do Modal de Movimentação Rápida ---
-        function abrirModalMovimentacaoRapida(idPeca, nomePeca, unidade, precoCusto) {
+        let movPrecoCustoPadrao = 0;
+        let movPrecoVendaPadrao = 0;
+
+        function abrirModalMovimentacaoRapida(idPeca, nomePeca, unidade, precoCusto, precoVenda) {
             document.getElementById('formMovimentacao').reset();
+            movPrecoCustoPadrao = Number(precoCusto || 0);
+            movPrecoVendaPadrao = Number(precoVenda || 0);
+
             document.getElementById('mov_peca_id').value = idPeca;
             document.getElementById('modalMovPecaNome').innerText = `${nomePeca} (${unidade})`;
             document.getElementById('mov_unidade_badge').innerText = unidade;
+            document.getElementById('mov_operacao').value = 'entrada';
             document.getElementById('mov_tipo').value = '1';
-            document.getElementById('mov_custo').value = precoCusto > 0 ? formatarMoeda(precoCusto) : '';
+            document.getElementById('mov_custo').value = movPrecoCustoPadrao > 0 ? formatarMoeda(movPrecoCustoPadrao) : '';
+            document.getElementById('mov_venda').value = movPrecoVendaPadrao > 0 ? formatarMoeda(movPrecoVendaPadrao) : '';
+            document.getElementById('mov_forma_pagamento').value = '2';
+            document.getElementById('mov_ja_pago').value = 'true';
+
+            refreshCustomDropdown(document.getElementById('mov_operacao'));
+            refreshCustomDropdown(document.getElementById('mov_forma_pagamento'));
+            refreshCustomDropdown(document.getElementById('mov_ja_pago'));
             aoMudarTipoMovimentacao();
 
             abrirModalAcessivel('modalMovimentacao');
@@ -287,19 +526,75 @@
         }
 
         function aoMudarTipoMovimentacao() {
-            const tipo = document.getElementById('mov_tipo').value;
+            const operacao = document.getElementById('mov_operacao').value;
+            const inputTipo = document.getElementById('mov_tipo');
             const lblQtd = document.getElementById('lblMovQtd');
             const containerCusto = document.getElementById('containerNovoCusto');
+            const containerVenda = document.getElementById('containerPrecoVenda');
+            const containerFin = document.getElementById('containerFinanceiroMov');
+            const chkFin = document.getElementById('mov_gerar_financeiro');
+            const lblFin = document.getElementById('lblMovFinanceiro');
 
-            if (tipo === '1') {
+            if (operacao === 'entrada') {
+                inputTipo.value = '1';
                 lblQtd.innerText = 'Quantidade a Adicionar *';
                 containerCusto.style.display = 'block';
-            } else if (tipo === '2') {
+                containerVenda.style.display = 'none';
+                containerFin.style.display = 'block';
+                chkFin.checked = true;
+                lblFin.innerText = 'Gerar Despesa no Financeiro';
+            } else if (operacao === 'venda') {
+                inputTipo.value = '2';
+                lblQtd.innerText = 'Quantidade Vendida *';
+                containerCusto.style.display = 'none';
+                containerVenda.style.display = 'block';
+                containerFin.style.display = 'block';
+                chkFin.checked = true;
+                lblFin.innerText = 'Gerar Receita no Financeiro (Venda Balcão)';
+            } else if (operacao === 'saida') {
+                inputTipo.value = '2';
                 lblQtd.innerText = 'Quantidade a Retirar *';
                 containerCusto.style.display = 'none';
-            } else if (tipo === '3') {
+                containerVenda.style.display = 'none';
+                containerFin.style.display = 'none';
+                chkFin.checked = false;
+            } else if (operacao === 'ajuste') {
+                inputTipo.value = '3';
                 lblQtd.innerText = 'Novo Saldo Real em Estoque *';
                 containerCusto.style.display = 'none';
+                containerVenda.style.display = 'none';
+                containerFin.style.display = 'none';
+                chkFin.checked = false;
+            }
+
+            atualizarResumoFinanceiroMov();
+        }
+
+        function atualizarResumoFinanceiroMov() {
+            const operacao = document.getElementById('mov_operacao')?.value;
+            const chkFin = document.getElementById('mov_gerar_financeiro');
+            const camposFin = document.getElementById('mov_campos_financeiros');
+            const totalEl = document.getElementById('mov_total_financeiro');
+
+            const ativo = chkFin && chkFin.checked && (operacao === 'entrada' || operacao === 'venda');
+            if (camposFin) {
+                camposFin.style.display = ativo ? 'grid' : 'none';
+            }
+
+            const qtd = parseFloat(String(document.getElementById('mov_qtd')?.value || '0').replace(',', '.')) || 0;
+            let unitario = 0;
+            if (operacao === 'entrada') {
+                unitario = parseMoedaParaFloat(document.getElementById('mov_custo')?.value || '') || movPrecoCustoPadrao;
+            } else if (operacao === 'venda') {
+                unitario = parseMoedaParaFloat(document.getElementById('mov_venda')?.value || '') || movPrecoVendaPadrao;
+            }
+
+            const total = qtd * unitario;
+            if (totalEl) {
+                totalEl.textContent = formatarMoeda(total) || 'R$ 0,00';
+                totalEl.className = operacao === 'venda'
+                    ? 'font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums'
+                    : 'font-mono text-sm font-bold text-rose-600 dark:text-rose-400 tabular-nums';
             }
         }
 
@@ -307,14 +602,27 @@
             e.preventDefault();
             const form = document.getElementById('formMovimentacao');
             const formData = new FormData(form);
+            const operacao = document.getElementById('mov_operacao').value;
 
             const custoRaw = document.getElementById('mov_custo').value;
-            if (custoRaw && custoRaw.trim() !== '') {
+            if (operacao === 'entrada' && custoRaw && custoRaw.trim() !== '') {
                 const custo = parseMoedaParaFloat(custoRaw);
                 formData.set('NovoPrecoCusto', custo.toString().replace('.', ','));
             } else {
                 formData.delete('NovoPrecoCusto');
             }
+
+            const vendaRaw = document.getElementById('mov_venda').value;
+            if (operacao === 'venda' && vendaRaw && vendaRaw.trim() !== '') {
+                const venda = parseMoedaParaFloat(vendaRaw);
+                formData.set('ValorUnitarioVenda', venda.toString().replace('.', ','));
+            } else {
+                formData.delete('ValorUnitarioVenda');
+            }
+
+            const chkFin = document.getElementById('mov_gerar_financeiro');
+            const gerarFin = chkFin && chkFin.checked && (operacao === 'entrada' || operacao === 'venda');
+            formData.set('GerarLancamentoFinanceiro', gerarFin ? 'true' : 'false');
 
             fetch('/Estoque/Movimentar', {
                 method: 'POST',
@@ -346,7 +654,16 @@
         function abrirModalHistorico(idPeca, nomePeca) {
             document.getElementById('modalHistPecaNome').textContent = nomePeca;
             const corpo = document.getElementById('tabelaHistoricoCorpo');
-            corpo.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400 italic">Carregando histórico…</td></tr>';
+            corpo.innerHTML = Array.from({ length: 4 }).map(() => `
+                <tr>
+                    <td class="p-3"><div class="skeleton-shimmer h-4 w-24"></div></td>
+                    <td class="p-3"><div class="skeleton-shimmer h-5 w-16 rounded-full"></div></td>
+                    <td class="p-3"><div class="skeleton-shimmer h-4 w-12 ml-auto"></div></td>
+                    <td class="p-3"><div class="skeleton-shimmer h-4 w-12 ml-auto"></div></td>
+                    <td class="p-3"><div class="skeleton-shimmer h-4 w-12 ml-auto"></div></td>
+                    <td class="p-3"><div class="skeleton-shimmer h-4 w-36"></div></td>
+                    <td class="p-3"><div class="skeleton-shimmer h-4 w-20"></div></td>
+                </tr>`).join('');
             abrirModalAcessivel('modalHistorico');
 
             fetch(`/Estoque/ObterHistorico/${idPeca}`)

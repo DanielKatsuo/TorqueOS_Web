@@ -24,6 +24,7 @@ namespace TorqueOS_Infra.Data
         public DbSet<ItensServico> ItemServico { get; set; }
         public DbSet<LancamentosFinanceiros> LancamentoFinanceiro { get; set; }
         public DbSet<Pecas> Peca { get; set; }
+        public DbSet<CategoriaPeca> CategoriaPeca { get; set; }
         public DbSet<MovimentacoesEstoque> MovimentacaoEstoque { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -183,6 +184,14 @@ namespace TorqueOS_Infra.Data
                       .IsRequired(false)
                       .OnDelete(DeleteBehavior.SetNull);
 
+                entity.HasOne(l => l.MovimentacaoEstoque)
+                      .WithMany()
+                      .HasForeignKey(l => l.ID_MovimentacaoEstoque)
+                      .IsRequired(false)
+                      .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasIndex(l => l.ID_MovimentacaoEstoque);
+
                 entity.HasQueryFilter(l => CurrentEmpresaId.HasValue && l.EmpresaId == CurrentEmpresaId.Value);
             });
             #endregion
@@ -210,6 +219,26 @@ namespace TorqueOS_Infra.Data
                       .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasQueryFilter(p => CurrentEmpresaId.HasValue && p.EmpresaId == CurrentEmpresaId.Value);
+            });
+            #endregion
+
+            #region CategoriaPeca
+            modelBuilder.Entity<CategoriaPeca>(entity =>
+            {
+                entity.ToTable("CategoriaPeca");
+                entity.HasKey(c => c.ID_Categoria);
+                entity.Property(c => c.EmpresaId).IsRequired();
+                entity.HasIndex(c => c.EmpresaId);
+                entity.Property(c => c.Nome).IsRequired().HasMaxLength(60);
+                entity.HasIndex(c => new { c.EmpresaId, c.Nome }).IsUnique();
+                entity.Property(c => c.Ativo).HasDefaultValue(true);
+
+                entity.HasOne(c => c.Empresa)
+                      .WithMany()
+                      .HasForeignKey(c => c.EmpresaId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasQueryFilter(c => CurrentEmpresaId.HasValue && c.EmpresaId == CurrentEmpresaId.Value);
             });
             #endregion
 

@@ -1,4 +1,6 @@
+using System;
 using System.ComponentModel.DataAnnotations;
+using TorqueOS_Domain.Entities;
 
 namespace TorqueOS.Models.Estoque
 {
@@ -34,5 +36,11 @@ namespace TorqueOS.Models.Estoque
         public decimal PrecoVenda { get; set; } = 0;
 
         public bool Ativo { get; set; } = true;
+
+        // Integração Financeira opcional para o estoque inicial
+        public bool GerarDespesaEstoqueInicial { get; set; }
+        public FormaPagamento FormaPagamento { get; set; } = FormaPagamento.Pix;
+        public bool JaPago { get; set; } = true;
+        public DateTime? DataVencimento { get; set; }
     }
 }

@@ -44,7 +44,7 @@
                         <p class="font-bold text-base text-slate-900 dark:text-white tabular-nums">@peca.PrecoVenda.ToString("C2")</p>
                     </div>
                     <div class="flex items-center gap-1">
-                        <button type="button" data-nome="@peca.Nome" data-unidade="@peca.UnidadeMedida" onclick="abrirModalMovimentacaoRapida(@peca.ID_Peca, this.dataset.nome, this.dataset.unidade, @peca.PrecoCusto.ToString(System.Globalization.CultureInfo.InvariantCulture))" aria-label="Entrada ou ajuste rápido para @peca.Nome" class="w-9 h-9 rounded-full bg-tint-success dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center cursor-pointer">
+                        <button type="button" data-nome="@peca.Nome" data-unidade="@peca.UnidadeMedida" onclick="abrirModalMovimentacaoRapida(@peca.ID_Peca, this.dataset.nome, this.dataset.unidade, @peca.PrecoCusto.ToString(System.Globalization.CultureInfo.InvariantCulture), @peca.PrecoVenda.ToString(System.Globalization.CultureInfo.InvariantCulture))" aria-label="Movimentar estoque de @peca.Nome" class="w-9 h-9 rounded-full bg-tint-success dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center cursor-pointer">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_shopping_cart</span>
                         </button>
                         <button type="button" data-nome="@peca.Nome" onclick="abrirModalHistorico(@peca.ID_Peca, this.dataset.nome)" aria-label="Ver extrato de @peca.Nome" class="w-9 h-9 rounded-full bg-tint-info dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 inline-flex items-center justify-center cursor-pointer">
@@ -141,7 +141,7 @@
                         <td class="p-4 text-center">
                             <div class="flex items-center justify-center gap-1">
                                 <!-- Botão Entrada Rápida -->
-                                <button type="button" data-nome="@peca.Nome" data-unidade="@peca.UnidadeMedida" onclick="abrirModalMovimentacaoRapida(@peca.ID_Peca, this.dataset.nome, this.dataset.unidade, @peca.PrecoCusto.ToString(System.Globalization.CultureInfo.InvariantCulture))" title="Entrada / Ajuste Rápido" aria-label="Entrada ou ajuste rápido para @peca.Nome" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-500/10 transition-colors">
+                                <button type="button" data-nome="@peca.Nome" data-unidade="@peca.UnidadeMedida" onclick="abrirModalMovimentacaoRapida(@peca.ID_Peca, this.dataset.nome, this.dataset.unidade, @peca.PrecoCusto.ToString(System.Globalization.CultureInfo.InvariantCulture), @peca.PrecoVenda.ToString(System.Globalization.CultureInfo.InvariantCulture))" title="Entrada / Venda / Ajuste" aria-label="Movimentar estoque de @peca.Nome" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-500/10 transition-colors cursor-pointer">
                                     <span class="material-symbols-outlined text-lg" aria-hidden="true">add_shopping_cart</span>
                                 </button>
                                 <!-- Botão Histórico -->

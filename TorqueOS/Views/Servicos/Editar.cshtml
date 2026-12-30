@@ -21,7 +21,7 @@
         <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Editar Ordem de Serviço</h1>
         <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Atualize status, diagnóstico técnico, peças, serviços e valores.</p>
     </div>
-    <a href="/Servicos/Index" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
+    <a href="/Servicos/Index" onclick="return voltarPaginaAnterior(event, this.getAttribute('href'))" class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-gutter-md py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors">
         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
         <span>Voltar</span>
     </a>
@@ -124,7 +124,16 @@
 
     <!-- Itens do Serviço Subform -->
     <div class="p-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
-        <h2 class="text-lg font-bold font-display tracking-tight text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">Itens do Serviço</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+                <h2 class="text-lg font-bold font-display tracking-tight text-slate-800 dark:text-slate-100">Itens do Serviço</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Selecione produtos do estoque (com baixa automática) ou inclua itens avulsos e mão de obra.</p>
+            </div>
+            <button type="button" onclick="abrirModalCatalogoEstoque()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-primary/10 hover:bg-primary text-primary hover:text-white border border-primary/25 transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">inventory_2</span>
+                <span>Selecionar do Estoque</span>
+            </button>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-start mb-8">
             <div class="lg:col-span-1">
                 <div class="flex items-center justify-between mb-2 h-5">
@@ -140,15 +149,21 @@
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" for="item_desc">Descrição / Peça</label>
                     <span id="badge-estoque-disp" class="hidden text-xs font-semibold font-mono tabular-nums"></span>
                 </div>
-                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl h-11 px-4 text-slate-800 dark:text-slate-200" id="item_desc" placeholder="Buscar peça ou digitar..." type="text" autocomplete="off" />
+                <div class="relative">
+                    <span class="material-symbols-outlined text-slate-400 text-[18px] absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                    <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary rounded-xl h-11 pl-9 pr-8 text-slate-800 dark:text-slate-200" id="item_desc" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options-peca" placeholder="Buscar no estoque ou digitar…" type="text" autocomplete="off" />
+                    <button type="button" id="btn-limpar-peca" onclick="limparPecaSelecionada()" aria-label="Limpar peça selecionada" title="Limpar peça vinculada" class="hidden absolute top-1/2 right-2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition cursor-pointer">
+                        <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+                    </button>
+                </div>
                 <input type="hidden" id="item_id_peca" value="" />
-                <ul id="options-peca" class="hidden absolute left-0 right-0 z-30 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-48 overflow-y-auto mt-1 text-xs"></ul>
+                <ul id="options-peca" role="listbox" aria-label="Sugestões de peças do estoque" class="hidden absolute left-0 right-0 z-30 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-56 overflow-y-auto mt-1 text-xs"></ul>
             </div>
             <div>
                 <div class="flex items-center justify-between mb-2 h-5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" for="item_qtd">Quantidade</label>
                 </div>
-                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary rounded-xl h-11 px-4 text-slate-800 dark:text-slate-200 font-mono tabular-nums" id="item_qtd" placeholder="0" type="number" step="1" min="1" value="1" oninput="validarEstoqueDigitado()" />
+                <input class="w-full bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary rounded-xl h-11 px-4 text-slate-800 dark:text-slate-200 font-mono tabular-nums" id="item_qtd" placeholder="1" type="number" step="any" min="0.01" value="1" oninput="validarEstoqueDigitado()" />
             </div>
             <div>
                 <div class="flex items-center justify-between mb-2 h-5">
@@ -200,7 +215,7 @@
                         </td>
                         <td class="p-2">
                             <div class="relative max-w-[140px]">
-                                <input type="text" id="input_desconto" value="@(Model.Desconto.HasValue && Model.Desconto.Value > 0 ? Model.Desconto.Value.ToString("N2") : "")" placeholder="R$ 0,00" inputmode="decimal" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-emerald-500 focus:ring-emerald-500 rounded-lg h-8 px-2 text-xs font-mono tabular-nums text-slate-800 dark:text-slate-200" oninput="aoAlterarDesconto()" />
+                                <input type="text" id="input_desconto" value="@(Model.Desconto.HasValue && Model.Desconto.Value > 0 ? Model.Desconto.Value.ToString("N2") : "")" placeholder="R$ 0,00" inputmode="decimal" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-emerald-500 focus:ring-emerald-500 rounded-lg h-8 px-2 text-xs font-mono tabular-nums text-slate-800 dark:text-slate-200" />
                                 <input type="hidden" id="Desconto" name="Desconto" value="@(Model.Desconto ?? 0)" />
                             </div>
                         </td>
@@ -218,7 +233,7 @@
 
     <!-- Actions -->
     <div class="flex items-center justify-end gap-4 mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
-        <button onclick="history.back()" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors cursor-pointer" type="button">Cancelar</button>
+        <button onclick="voltarPaginaAnterior(event, '/Servicos/Index')" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors cursor-pointer" type="button">Cancelar</button>
         <button id="btnSubmit" class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-primary hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all flex items-center gap-2 cursor-pointer" type="submit">
             <svg id="spinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -228,6 +243,8 @@
         </button>
     </div>
 </form>
+
+<partial name="Partials/_ModalSelecionarPecaEstoque" />
 
 @section Scripts {
     <script>
@@ -240,7 +257,12 @@
 
         // --- MÁSCARA DE MOEDA ---
         aplicarMascaraMoedaInput(document.getElementById('item_valor'));
-        aplicarMascaraMoedaInput(document.getElementById('input_desconto'));
+        const inputDescontoEl = document.getElementById('input_desconto');
+        aplicarMascaraMoedaInput(inputDescontoEl);
+        if (inputDescontoEl) {
+            inputDescontoEl.addEventListener('input', aoAlterarDesconto);
+            inputDescontoEl.addEventListener('blur', aoAlterarDesconto);
+        }
 
         // --- SELECT CUSTOMIZADOS ---
         function setupCustomSelect(inputId, hiddenId, listId, urlSearch, onSelectCallback = null) {
@@ -323,93 +345,141 @@
         const inputDesc = document.getElementById('item_desc');
         const listPeca = document.getElementById('options-peca');
         const badgeEstoque = document.getElementById('badge-estoque-disp');
+        const btnLimparPeca = document.getElementById('btn-limpar-peca');
 
-        function aoMudarTipoItem() {
-            const tipo = document.getElementById('item_tipo').value;
+        function escapeHtmlEdit(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function limparPecaSelecionada(manterTexto = false) {
+            if (!manterTexto) {
+                inputDesc.value = '';
+                document.getElementById('item_valor').value = '';
+            }
             document.getElementById('item_id_peca').value = '';
             estoquePecaSelecionada = null;
             badgeEstoque.classList.add('hidden');
+            btnLimparPeca?.classList.add('hidden');
             listPeca.classList.add('hidden');
+            inputDesc.setAttribute('aria-expanded', 'false');
+        }
+
+        function aoMudarTipoItem() {
+            const tipo = document.getElementById('item_tipo').value;
+            limparPecaSelecionada(true);
 
             if (tipo === 'Peça') {
-                inputDesc.placeholder = "Buscar peça no estoque ou digitar...";
+                inputDesc.placeholder = "Buscar no estoque ou digitar…";
             } else {
                 inputDesc.placeholder = "Ex: Troca de pastilhas / Alinhamento";
             }
         }
 
+        function buscarPecasAutocomplete(termo) {
+            const tipo = document.getElementById('item_tipo').value;
+            if (tipo !== 'Peça') return;
+
+            fetch(`/Servicos/BuscarPecasEstoque?termo=${encodeURIComponent(termo || '')}&limite=20`)
+                .then(r => {
+                    if (!r.ok) throw new Error('Falha ao buscar estoque.');
+                    return r.json();
+                })
+                .then(data => {
+                    listPeca.innerHTML = '';
+                    if (!data || data.length === 0) {
+                        const emptyLi = document.createElement('li');
+                        emptyLi.className = 'px-3 py-3 text-slate-500 dark:text-slate-400 italic text-center';
+                        emptyLi.textContent = termo
+                            ? 'Nenhuma peça encontrada no estoque — você pode continuar digitando como item avulso.'
+                            : 'Nenhuma peça cadastrada no estoque.';
+                        listPeca.appendChild(emptyLi);
+                        listPeca.classList.remove('hidden');
+                        inputDesc.setAttribute('aria-expanded', 'true');
+                        return;
+                    }
+
+                    data.forEach(p => {
+                        const li = document.createElement('li');
+                        li.setAttribute('role', 'option');
+                        li.className = 'px-3 py-2 hover:bg-primary/10 cursor-pointer flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700/50 last:border-0';
+
+                        const corEstoque = p.quantidadeAtual <= 0 ? 'text-rose-500 font-bold' : (p.estaAbaixoDoMinimo ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400');
+
+                        li.innerHTML = `
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtmlEdit(p.nome)}</div>
+                                <div class="text-[10px] text-slate-400">SKU: ${escapeHtmlEdit(p.sku)} · ${escapeHtmlEdit(p.categoria || 'Geral')}</div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="font-bold text-slate-900 dark:text-white tabular-nums">${Number(p.precoVenda || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>
+                                <div class="text-[10px] ${corEstoque} tabular-nums">Estoque: ${Number(p.quantidadeAtual || 0)} ${escapeHtmlEdit(p.unidade || 'UN')}</div>
+                            </div>
+                        `;
+
+                        li.addEventListener('click', () => {
+                            inputDesc.value = `${p.sku} - ${p.nome}`;
+                            document.getElementById('item_id_peca').value = p.id;
+                            document.getElementById('item_valor').value = formatarMoeda(Number(p.precoVenda || 0));
+
+                            estoquePecaSelecionada = Number(p.quantidadeAtual || 0);
+                            badgeEstoque.innerText = `(Estoque: ${estoquePecaSelecionada} ${p.unidade || 'UN'})`;
+                            badgeEstoque.className = `text-xs font-semibold ${estoquePecaSelecionada <= 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`;
+                            badgeEstoque.classList.remove('hidden');
+                            btnLimparPeca?.classList.remove('hidden');
+
+                            listPeca.classList.add('hidden');
+                            inputDesc.setAttribute('aria-expanded', 'false');
+                            validarEstoqueDigitado();
+                        });
+
+                        listPeca.appendChild(li);
+                    });
+
+                    listPeca.classList.remove('hidden');
+                    inputDesc.setAttribute('aria-expanded', 'true');
+                })
+                .catch(e => console.error('Erro no autocomplete de peças:', e));
+        }
+
+        inputDesc.addEventListener('focus', function () {
+            if (document.getElementById('item_tipo').value !== 'Peça') return;
+            if (!document.getElementById('item_id_peca').value) {
+                buscarPecasAutocomplete(this.value.trim());
+            }
+        });
+
         inputDesc.addEventListener('input', function () {
             const tipo = document.getElementById('item_tipo').value;
+            if (document.getElementById('item_id_peca').value) {
+                document.getElementById('item_id_peca').value = '';
+                estoquePecaSelecionada = null;
+                badgeEstoque.classList.add('hidden');
+                btnLimparPeca?.classList.add('hidden');
+            }
+
             if (tipo !== 'Peça') return;
 
             clearTimeout(debounceTimerPeca);
             const termo = this.value.trim();
-
-            if (termo.length < 1) {
-                listPeca.classList.add('hidden');
-                return;
-            }
-
-            debounceTimerPeca = setTimeout(() => {
-                fetch(`/Estoque/ObterPecasAutocomplete?termo=${encodeURIComponent(termo)}`)
-                    .then(r => r.json())
-                    .then(data => {
-                        listPeca.innerHTML = '';
-                        if (!data || data.length === 0) {
-                            listPeca.classList.add('hidden');
-                            return;
-                        }
-
-                        data.forEach(p => {
-                            const li = document.createElement('li');
-                            li.className = 'px-3 py-2 hover:bg-primary/10 cursor-pointer flex items-center justify-between border-b border-slate-100 dark:border-slate-700/50 last:border-0';
-                            
-                            const corEstoque = p.quantidadeAtual <= 0 ? 'text-rose-500 font-bold' : (p.estaAbaixoDoMinimo ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400');
-
-                            li.innerHTML = `
-                                <div>
-                                    <div class="font-bold text-slate-800 dark:text-slate-100">${escapeHtmlEdit(p.nome)}</div>
-                                    <div class="text-[10px] text-slate-400">SKU: ${escapeHtmlEdit(p.sku)} | ${escapeHtmlEdit(p.categoria)}</div>
-                                </div>
-                                <div class="text-right">
-                                    <div class="font-bold text-slate-900 dark:text-white">R$ ${Number(p.precoVenda || 0).toFixed(2).replace('.', ',')}</div>
-                                    <div class="text-[10px] ${corEstoque}">Estoque: ${Number(p.quantidadeAtual || 0)} ${escapeHtmlEdit(p.unidade)}</div>
-                                </div>
-                            `;
-
-                            li.addEventListener('click', () => {
-                                inputDesc.value = `${p.sku} - ${p.nome}`;
-                                document.getElementById('item_id_peca').value = p.id;
-                                document.getElementById('item_valor').value = p.precoVenda.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                                
-                                estoquePecaSelecionada = p.quantidadeAtual;
-                                badgeEstoque.innerText = `(Estoque: ${p.quantidadeAtual} ${p.unidade})`;
-                                badgeEstoque.className = `text-xs font-semibold ${p.quantidadeAtual <= 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`;
-                                badgeEstoque.classList.remove('hidden');
-
-                                listPeca.classList.add('hidden');
-                                validarEstoqueDigitado();
-                            });
-
-                            listPeca.appendChild(li);
-                        });
-
-                        listPeca.classList.remove('hidden');
-                    })
-                    .catch(e => console.error('Erro no autocomplete de peças:', e));
-            }, 250);
+            debounceTimerPeca = setTimeout(() => buscarPecasAutocomplete(termo), 220);
         });
 
         document.addEventListener('click', function(e) {
             if (!inputDesc.contains(e.target) && !listPeca.contains(e.target)) {
                 listPeca.classList.add('hidden');
+                inputDesc.setAttribute('aria-expanded', 'false');
             }
         });
 
         function validarEstoqueDigitado() {
             const idPeca = document.getElementById('item_id_peca').value;
             const qtdInput = document.getElementById('item_qtd');
-            const qtd = parseFloat(qtdInput.value) || 0;
+            const qtd = parseFloat(String(qtdInput.value || '0').replace(',', '.')) || 0;
 
             if (idPeca && estoquePecaSelecionada !== null) {
                 if (qtd > estoquePecaSelecionada) {
@@ -424,11 +494,51 @@
             }
         }
 
+        window.adicionarPecaEstoqueNaOS = function (peca, qtd, onAdded) {
+            const desc = `${peca.sku} - ${peca.nome}`;
+            const saldo = Number(peca.quantidadeAtual || 0);
+            const valor = Number(peca.precoVenda || 0);
+
+            function confirmarInclusao() {
+                servicoItens.push({
+                    tipo: 'Peça',
+                    descricao: desc,
+                    quantidade: qtd,
+                    valorUnitario: valor,
+                    id_Peca: peca.id
+                });
+                renderItens();
+                if (typeof onAdded === 'function') onAdded();
+            }
+
+            if (qtd > saldo) {
+                abrirModalConfirmacao(
+                    "Estoque Insuficiente",
+                    `A quantidade solicitada (${qtd}) é maior que o saldo em estoque disponível (${saldo}). Deseja adicionar o item mesmo assim?`,
+                    [
+                        { label: "Peça / Insumo", value: desc },
+                        { label: "Qtd Solicitada", value: qtd.toString() },
+                        { label: "Saldo Disponível", value: saldo.toString() }
+                    ],
+                    confirmarInclusao,
+                    {
+                        tipo: 'warning',
+                        icone: 'warning',
+                        btnIcone: 'add_shopping_cart',
+                        textoBotao: 'Adicionar Mesmo Assim'
+                    }
+                );
+                return;
+            }
+
+            confirmarInclusao();
+        };
+
         // --- GERENCIAMENTO DE ITENS ---
         document.getElementById('btnAddItem').addEventListener('click', () => {
             const tipo = document.getElementById('item_tipo').value;
             const desc = document.getElementById('item_desc').value.trim();
-            const qtd = parseInt(document.getElementById('item_qtd').value);
+            const qtd = parseFloat(String(document.getElementById('item_qtd').value || '').replace(',', '.'));
             const valor = parseMoedaParaFloat(document.getElementById('item_valor').value);
             const idPeca = document.getElementById('item_id_peca').value ? parseInt(document.getElementById('item_id_peca').value) : null;
 
@@ -458,14 +568,10 @@
                 };
 
                 servicoItens.push(item);
-                
+
                 // Limpa campos
-                document.getElementById('item_desc').value = '';
-                document.getElementById('item_id_peca').value = '';
+                limparPecaSelecionada(false);
                 document.getElementById('item_qtd').value = '1';
-                document.getElementById('item_valor').value = '';
-                estoquePecaSelecionada = null;
-                badgeEstoque.classList.add('hidden');
 
                 renderItens();
             }
@@ -498,7 +604,7 @@
         function renderItens() {
             const tbody = document.querySelector('#itensTable tbody');
             const emptyRow = document.getElementById('emptyRow');
-            
+
             // Remove existing item rows
             const rows = tbody.querySelectorAll('tr:not(#emptyRow)');
             rows.forEach(r => r.remove());
@@ -509,15 +615,6 @@
                 return;
             }
 
-            function escapeHtmlEdit(str) {
-                return String(str ?? '')
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
-            }
-
             emptyRow.classList.add('hidden');
             let total = 0;
 
@@ -526,20 +623,25 @@
                 const descricao = item.descricao || item.Descricao || '';
                 const quantidade = Number(item.quantidade ?? item.Quantidade ?? 1);
                 const valorUnitario = Number(item.valorUnitario ?? item.ValorUnitario ?? 0);
+                const idPecaVinculada = item.id_Peca ?? item.iD_Peca ?? item.ID_Peca ?? null;
                 const itemTotal = quantidade * valorUnitario;
                 total += itemTotal;
+
+                const badgeEstoqueItem = idPecaVinculada
+                    ? '<span class="ml-2 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">Estoque</span>'
+                    : '';
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors';
                 tr.innerHTML = `
                     <td class="p-4 text-sm text-slate-700 dark:text-slate-300">${escapeHtmlEdit(tipo)}</td>
-                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300 font-medium">${escapeHtmlEdit(descricao)}</td>
+                    <td class="p-4 text-sm text-slate-700 dark:text-slate-300 font-medium">${escapeHtmlEdit(descricao)}${badgeEstoqueItem}</td>
                     <td class="p-4 text-sm text-slate-700 dark:text-slate-300 tabular-nums">${quantidade}</td>
                     <td class="p-4 text-sm text-slate-700 dark:text-slate-300 tabular-nums">${valorUnitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                     <td class="p-4 text-sm font-semibold text-slate-900 dark:text-white tabular-nums">${itemTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                     <td class="p-4 text-center">
-                        <button type="button" onclick="removeItem(${index})" class="p-1 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/30 rounded transition-colors">
-                            <span class="material-symbols-outlined text-base">delete</span>
+                        <button type="button" onclick="removeItem(${index})" aria-label="Remover item ${escapeHtmlEdit(descricao)}" class="p-1 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/30 rounded transition-colors cursor-pointer">
+                            <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
                         </button>
                     </td>
                 `;
@@ -600,7 +702,8 @@
                 return;
             }
 
-            // Set JSON input
+            // Sincroniza totais/desconto e JSON antes do envio
+            recalcularTotais();
             document.getElementById('ItensJson').value = JSON.stringify(servicoItens);
 
             const btn = document.getElementById('btnSubmit');

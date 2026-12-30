@@ -14,7 +14,7 @@
     <!-- Cabeçalho -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
         <div class="flex items-start gap-3 min-w-0">
-            <a asp-controller="Veiculos" asp-action="Index" aria-label="Voltar para Veículos" class="mt-0.5 w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant inline-flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors shrink-0">
+            <a asp-controller="Veiculos" asp-action="Index" onclick="return voltarPaginaAnterior(event, this.getAttribute('href'))" aria-label="Voltar" class="mt-0.5 w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant inline-flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors shrink-0">
                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
             </a>
             <div class="min-w-0">

@@ -46,19 +46,10 @@
                     <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5" for="peca_categoria">
                         Categoria *
                     </label>
-                    <input type="text" id="peca_categoria" name="Categoria" required placeholder="Ex: Filtros, Freios, Óleos"
-                           list="listaCategorias"
-                           class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none" />
-                    <datalist id="listaCategorias">
-                        <option value="Filtros"></option>
-                        <option value="Freios"></option>
-                        <option value="Lubrificantes"></option>
-                        <option value="Suspensão"></option>
-                        <option value="Motor"></option>
-                        <option value="Elétrica"></option>
-                        <option value="Pneus"></option>
-                        <option value="Geral"></option>
-                    </datalist>
+                    <select id="peca_categoria" name="Categoria" aria-label="Categoria do produto"
+                            class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none">
+                        <option value="">Selecione uma categoria…</option>
+                    </select>
                 </div>
 
                 <!-- Unidade de Medida -->
@@ -120,6 +111,18 @@
                 <div class="font-bold">
                     <span id="margemReais" class="text-emerald-600 dark:text-emerald-400 tabular-nums">R$ 0,00</span>
                     <span id="margemPercentual" class="text-slate-500 dark:text-slate-400 ml-1 tabular-nums">(0%)</span>
+                </div>
+            </div>
+
+            <!-- Opção de lançar custo do estoque inicial no Financeiro (apenas no cadastro) -->
+            <div id="containerDespesaInicial" style="display: none;" class="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input type="checkbox" id="peca_gerar_despesa_inicial" name="GerarDespesaEstoqueInicial" value="true"
+                               class="rounded-sm text-light-primary focus:ring-light-primary h-4 w-4 border-slate-300 dark:border-slate-600 cursor-pointer" />
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Lançar custo do estoque inicial como Despesa no Financeiro</span>
+                    </label>
+                    <span id="peca_custo_inicial_total" class="font-mono text-xs font-bold text-rose-600 dark:text-rose-400 tabular-nums">R$ 0,00</span>
                 </div>
             </div>
 

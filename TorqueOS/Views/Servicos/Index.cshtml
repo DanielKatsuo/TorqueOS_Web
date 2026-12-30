@@ -48,6 +48,9 @@
             }
             window.history.replaceState({}, "", url);
 
+            if (typeof renderTableSkeleton === 'function') {
+                $("#gridContainer").html(renderTableSkeleton(6, 6));
+            }
             $("#gridContainer").load(`/Servicos/ObterTabela?pagina=${pagina}&termoPesquisa=${encodeURIComponent(busca)}`);
         }
 

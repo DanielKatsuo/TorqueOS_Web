@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using TorqueOS_Domain.DTOs.Financeiro;
 using TorqueOS_Domain.DTOs.Pecas;
 using TorqueOS_Domain.Entities;
 using TorqueOS_Domain.Interfaces.Infra;
@@ -9,9 +10,12 @@ using TorqueOS_Domain.Interfaces.Services;
 
 namespace TorqueOS_Services.Services
 {
-    public class PecasService(IPecasRepository pecasRepository) : IPecasService
+    public class PecasService(
+        IPecasRepository pecasRepository,
+        IFinanceiroService? financeiroService = null) : IPecasService
     {
         private readonly IPecasRepository _pecasRepository = pecasRepository;
+        private readonly IFinanceiroService? _financeiroService = financeiroService;
 
         public async Task<Pecas> CadastrarPeca(CadastrarPecaDTO dto, int? idUsuario = null)
         {
@@ -56,6 +60,29 @@ namespace TorqueOS_Services.Services
                     DataMovimentacao = DateTime.UtcNow
                 };
                 await _pecasRepository.AdicionarMovimentacao(movInicial);
+
+                if (dto.GerarDespesaEstoqueInicial && pecaSalva.PrecoCusto > 0 && _financeiroService != null)
+                {
+                    var valorTotal = Math.Round(pecaSalva.QuantidadeAtual * pecaSalva.PrecoCusto, 2);
+                    if (valorTotal > 0)
+                    {
+                        var hoje = DateOnly.FromDateTime(DateTime.Now);
+                        var vencimento = dto.DataVencimento ?? hoje;
+                        await _financeiroService.CadastrarLancamento(new CadastrarLancamentoDTO
+                        {
+                            Tipo = TipoLancamento.Despesa,
+                            Descricao = $"Compra de Estoque Inicial: {pecaSalva.Nome} ({pecaSalva.QuantidadeAtual:0.##} {pecaSalva.UnidadeMedida})",
+                            Valor = valorTotal,
+                            DataVencimento = vencimento,
+                            DataPagamento = dto.JaPago ? hoje : null,
+                            Status = dto.JaPago ? StatusLancamento.Pago : StatusLancamento.Pendente,
+                            FormaPagamento = dto.FormaPagamento,
+                            Categoria = "Compra de Peças / Estoque",
+                            ID_MovimentacaoEstoque = movInicial.ID_Movimentacao,
+                            Observacoes = $"SKU: {pecaSalva.CodigoSKU} · Estoque inicial ({pecaSalva.QuantidadeAtual:0.##} × R$ {pecaSalva.PrecoCusto:N2})"
+                        });
+                    }
+                }
             }
 
             return pecaSalva;
@@ -170,6 +197,14 @@ namespace TorqueOS_Services.Services
             peca.QuantidadeAtual = saldoPosterior;
             await _pecasRepository.Update(peca);
 
+            var observacaoPadrao = dto.Tipo switch
+            {
+                TipoMovimentacao.Entrada => "Entrada / Compra de estoque",
+                TipoMovimentacao.Saida when dto.GerarLancamentoFinanceiro => "Venda direta / Balcão",
+                TipoMovimentacao.Saida => "Saída avulsa de estoque",
+                _ => "Ajuste manual"
+            };
+
             var movimentacao = new MovimentacoesEstoque
             {
                 ID_Peca = peca.ID_Peca,
@@ -178,12 +213,72 @@ namespace TorqueOS_Services.Services
                 SaldoAnterior = saldoAnterior,
                 SaldoPosterior = saldoPosterior,
                 ID_Servico = dto.ID_Servico,
-                Observacao = string.IsNullOrWhiteSpace(dto.Observacao) ? (dto.Tipo == TipoMovimentacao.Entrada ? "Entrada de estoque" : "Ajuste manual") : dto.Observacao.Trim(),
+                Observacao = string.IsNullOrWhiteSpace(dto.Observacao) ? observacaoPadrao : dto.Observacao.Trim(),
                 ID_Usuario = dto.ID_Usuario,
                 DataMovimentacao = DateTime.UtcNow
             };
 
             await _pecasRepository.AdicionarMovimentacao(movimentacao);
+
+            if (dto.GerarLancamentoFinanceiro && !dto.ID_Servico.HasValue && _financeiroService != null)
+            {
+                var hoje = DateOnly.FromDateTime(DateTime.Now);
+                var vencimento = dto.DataVencimento ?? hoje;
+
+                if (dto.Tipo == TipoMovimentacao.Entrada)
+                {
+                    var custoUnitario = (dto.NovoPrecoCusto.HasValue && dto.NovoPrecoCusto.Value > 0)
+                        ? dto.NovoPrecoCusto.Value
+                        : peca.PrecoCusto;
+                    var valorTotal = Math.Round(dto.Quantidade * custoUnitario, 2);
+
+                    if (valorTotal > 0)
+                    {
+                        await _financeiroService.CadastrarLancamento(new CadastrarLancamentoDTO
+                        {
+                            Tipo = TipoLancamento.Despesa,
+                            Descricao = $"Compra de Estoque: {peca.Nome} ({dto.Quantidade:0.##} {peca.UnidadeMedida})",
+                            Valor = valorTotal,
+                            DataVencimento = vencimento,
+                            DataPagamento = dto.JaPago ? hoje : null,
+                            Status = dto.JaPago ? StatusLancamento.Pago : StatusLancamento.Pendente,
+                            FormaPagamento = dto.FormaPagamento,
+                            Categoria = "Compra de Peças / Estoque",
+                            ID_MovimentacaoEstoque = movimentacao.ID_Movimentacao,
+                            Observacoes = string.IsNullOrWhiteSpace(dto.Observacao)
+                                ? $"SKU: {peca.CodigoSKU} · {dto.Quantidade:0.##} × R$ {custoUnitario:N2}"
+                                : $"SKU: {peca.CodigoSKU} · {dto.Observacao.Trim()}"
+                        });
+                    }
+                }
+                else if (dto.Tipo == TipoMovimentacao.Saida)
+                {
+                    var precoUnitario = (dto.ValorUnitarioVenda.HasValue && dto.ValorUnitarioVenda.Value > 0)
+                        ? dto.ValorUnitarioVenda.Value
+                        : peca.PrecoVenda;
+                    var valorTotal = Math.Round(dto.Quantidade * precoUnitario, 2);
+
+                    if (valorTotal > 0)
+                    {
+                        await _financeiroService.CadastrarLancamento(new CadastrarLancamentoDTO
+                        {
+                            Tipo = TipoLancamento.Receita,
+                            Descricao = $"Venda Balcão: {peca.Nome} ({dto.Quantidade:0.##} {peca.UnidadeMedida})",
+                            Valor = valorTotal,
+                            DataVencimento = vencimento,
+                            DataPagamento = dto.JaPago ? hoje : null,
+                            Status = dto.JaPago ? StatusLancamento.Pago : StatusLancamento.Pendente,
+                            FormaPagamento = dto.FormaPagamento,
+                            Categoria = "Venda de Peças (Balcão)",
+                            ID_MovimentacaoEstoque = movimentacao.ID_Movimentacao,
+                            Observacoes = string.IsNullOrWhiteSpace(dto.Observacao)
+                                ? $"SKU: {peca.CodigoSKU} · {dto.Quantidade:0.##} × R$ {precoUnitario:N2}"
+                                : $"SKU: {peca.CodigoSKU} · {dto.Observacao.Trim()}"
+                        });
+                    }
+                }
+            }
+
             return true;
         }
 
